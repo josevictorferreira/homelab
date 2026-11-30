@@ -685,6 +685,101 @@ provider = "antigravity-secondary"
 upstream_model = "gemini-4-hydrogen-sonar"
 max_tokens = 65536
 
+# Gemini 4 tier ids, served only to the Antigravity CLI identity Velox sends.
+# The tier in the upstream id is the default thinking level; a client
+# `reasoning_effort` overrides it. Probed live 2026-11-29: primary (AI Pro)
+# serves Argon, Carbon, Hydrogen and Neon; secondary serves Hydrogen only (its
+# catalog lists the other three as `-disabled` and they answer 404).
+[models.gemini-4-argon-low-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-argon-low"
+max_tokens = 65536
+
+[models.gemini-4-argon-medium-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-argon-medium"
+max_tokens = 65536
+
+[models.gemini-4-argon-high-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-argon-high"
+max_tokens = 65536
+
+[models.gemini-4-carbon-low-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-carbon-low"
+max_tokens = 65536
+
+[models.gemini-4-carbon-medium-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-carbon-medium"
+max_tokens = 65536
+
+[models.gemini-4-carbon-high-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-carbon-high"
+max_tokens = 65536
+
+[models.gemini-4-hydrogen-low-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-hydrogen-low"
+max_tokens = 65536
+
+[models.gemini-4-hydrogen-low-antigravity-secondary]
+provider = "antigravity-secondary"
+upstream_model = "gemini-4-hydrogen-low"
+max_tokens = 65536
+
+[models.gemini-4-hydrogen-medium-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-hydrogen-medium"
+max_tokens = 65536
+
+[models.gemini-4-hydrogen-medium-antigravity-secondary]
+provider = "antigravity-secondary"
+upstream_model = "gemini-4-hydrogen-medium"
+max_tokens = 65536
+
+[models.gemini-4-hydrogen-high-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-hydrogen-high"
+max_tokens = 65536
+
+[models.gemini-4-hydrogen-high-antigravity-secondary]
+provider = "antigravity-secondary"
+upstream_model = "gemini-4-hydrogen-high"
+max_tokens = 65536
+
+[models.gemini-4-hydrogen-xhigh-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-hydrogen-xhigh"
+max_tokens = 65536
+
+[models.gemini-4-hydrogen-xhigh-antigravity-secondary]
+provider = "antigravity-secondary"
+upstream_model = "gemini-4-hydrogen-xhigh"
+max_tokens = 65536
+
+[models.gemini-4-neon-low-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-neon-low"
+max_tokens = 65536
+
+[models.gemini-4-neon-medium-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-neon-medium"
+max_tokens = 65536
+
+[models.gemini-4-neon-high-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-neon-high"
+max_tokens = 65536
+
+[models.gemini-4-neon-xhigh-antigravity-primary]
+provider = "antigravity-primary"
+upstream_model = "gemini-4-neon-xhigh"
+max_tokens = 65536
+
 # Embeddings. 1024 dimensions, which is what poise's photo_analyses.embedding
 # vector column is declared as.
 [models.voyage-3]
@@ -864,6 +959,84 @@ strategy = "round-robin"
 targets = [
   { model = "gemini-4-hydrogen-sonar-antigravity-primary" },
   { model = "gemini-4-hydrogen-sonar-antigravity-secondary" },
+]
+
+[combos.gemini-4-argon-low]
+targets = [
+  { model = "gemini-4-argon-low-antigravity-primary" },
+]
+
+[combos.gemini-4-argon-medium]
+targets = [
+  { model = "gemini-4-argon-medium-antigravity-primary" },
+]
+
+[combos.gemini-4-argon-high]
+targets = [
+  { model = "gemini-4-argon-high-antigravity-primary" },
+]
+
+[combos.gemini-4-carbon-low]
+targets = [
+  { model = "gemini-4-carbon-low-antigravity-primary" },
+]
+
+[combos.gemini-4-carbon-medium]
+targets = [
+  { model = "gemini-4-carbon-medium-antigravity-primary" },
+]
+
+[combos.gemini-4-carbon-high]
+targets = [
+  { model = "gemini-4-carbon-high-antigravity-primary" },
+]
+
+[combos.gemini-4-hydrogen-low]
+strategy = "round-robin"
+targets = [
+  { model = "gemini-4-hydrogen-low-antigravity-primary" },
+  { model = "gemini-4-hydrogen-low-antigravity-secondary" },
+]
+
+[combos.gemini-4-hydrogen-medium]
+strategy = "round-robin"
+targets = [
+  { model = "gemini-4-hydrogen-medium-antigravity-primary" },
+  { model = "gemini-4-hydrogen-medium-antigravity-secondary" },
+]
+
+[combos.gemini-4-hydrogen-high]
+strategy = "round-robin"
+targets = [
+  { model = "gemini-4-hydrogen-high-antigravity-primary" },
+  { model = "gemini-4-hydrogen-high-antigravity-secondary" },
+]
+
+[combos.gemini-4-hydrogen-xhigh]
+strategy = "round-robin"
+targets = [
+  { model = "gemini-4-hydrogen-xhigh-antigravity-primary" },
+  { model = "gemini-4-hydrogen-xhigh-antigravity-secondary" },
+]
+
+[combos.gemini-4-neon-low]
+targets = [
+  { model = "gemini-4-neon-low-antigravity-primary" },
+]
+
+[combos.gemini-4-neon-medium]
+targets = [
+  { model = "gemini-4-neon-medium-antigravity-primary" },
+]
+
+[combos.gemini-4-neon-high]
+targets = [
+  { model = "gemini-4-neon-high-antigravity-primary" },
+]
+
+[combos.gemini-4-neon-xhigh]
+targets = [
+  { model = "gemini-4-neon-xhigh-antigravity-primary" },
 ]
 
 [combos.radagast]
