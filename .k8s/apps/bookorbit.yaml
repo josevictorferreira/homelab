@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: bookorbit
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 52c5901a5c1801a392a88cca0d8cca10b325bf1c
+    kubenix/hash: 0d290caa34fa30c8068d090bc5a51ab6ef73f46f
     kubenix/module-instance: bookorbit
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -59,7 +59,7 @@ spec:
           envFrom:
             - secretRef:
                 name: bookorbit-config
-          image: ghcr.io/bookorbit/bookorbit:3.10.0@sha256:507a84c08c100244c27bce68ce59670da5dc8c3bc9054dd4aea3630977c42885
+          image: ghcr.io/bookorbit/bookorbit:3.11.0@sha256:4ae50b649a3625a799761bbdf9dfb8fff8e6ea83cb83a09df5f2bcd68b4e243e
           imagePullPolicy: IfNotPresent
           livenessProbe:
             httpGet:
@@ -143,7 +143,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: bookorbit
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 52c5901a5c1801a392a88cca0d8cca10b325bf1c
+    kubenix/hash: 0d290caa34fa30c8068d090bc5a51ab6ef73f46f
     kubenix/module-instance: bookorbit
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -171,7 +171,7 @@ metadata:
     app.kubernetes.io/name: bookorbit
     app.kubernetes.io/service: bookorbit
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 52c5901a5c1801a392a88cca0d8cca10b325bf1c
+    kubenix/hash: 0d290caa34fa30c8068d090bc5a51ab6ef73f46f
     kubenix/module-instance: bookorbit
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -200,7 +200,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: bookorbit
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 52c5901a5c1801a392a88cca0d8cca10b325bf1c
+    kubenix/hash: 0d290caa34fa30c8068d090bc5a51ab6ef73f46f
     kubenix/module-instance: bookorbit
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
