@@ -182,6 +182,21 @@ in
               }
             ];
           }
+          {
+            name = "add-acely-theme";
+            image = "ghcr.io/josevictorferreira/acely-identity:v0.1.0";
+            command = [
+              "sh"
+              "-c"
+              "cp /theme.jar /shared/acely-theme.jar"
+            ];
+            volumeMounts = [
+              {
+                name = "keycloak-providers";
+                mountPath = "/shared";
+              }
+            ];
+          }
         ];
       };
     };

@@ -4,6 +4,7 @@
 - **Keycloak** at `identity.josevictor.me`
   - Realm: `homelab`
   - Realm: `valoris` (Valoris app)
+  - Realm: `acely` (Acely app)
   - Chart: CloudPirates Keycloak 26.5.2
   - External DB: PostgreSQL-18
 
@@ -15,6 +16,7 @@
 | **Home Assistant** | `hass-oidc-auth` custom component -> Keycloak `homelab` realm; roles `homeassistant` / `homeassistantadmin` |
 | **Hermes Agent Dashboard** | `HERMES_DASHBOARD_OIDC_*` env vars -> Keycloak; currently runs `--insecure` |
 | **Valoris** | Keycloak `valoris` realm; Rails uses `KEYCLOAK_*` env vars for auth |
+| **Acely** | Keycloak `acely` realm; public PKCE client `acely-frontend` (`oidc-client-ts`), Flask backend verifies RS256 JWKS (`KEYCLOAK_*` env vars); theme `acely` |
 | **Oratoria** | Uses `oidc-client-ts`; likely front-end OIDC via Keycloak |
 | **Grafana** | `auth.generic_oauth` -> Keycloak `homelab` realm; client `grafana`; role mapping `grafana-admin` -> Admin |
 | **OpenClaw** | Uses OpenAI Codex OAuth (not Keycloak) |
