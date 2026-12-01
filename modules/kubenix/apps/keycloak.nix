@@ -184,7 +184,7 @@ in
           }
           {
             name = "add-acely-theme";
-            image = "ghcr.io/josevictorferreira/acely-identity:v0.1.0";
+            image = "ghcr.io/josevictorferreira/acely-identity:v0.1.1";
             command = [
               "sh"
               "-c"
