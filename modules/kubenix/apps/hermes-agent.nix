@@ -3,7 +3,7 @@
 let
   name = "hermes-agent";
   namespace = homelab.kubernetes.namespaces.applications;
-  image = "docker.io/nousresearch/hermes-agent:v0.23.5@sha256:e02c561e146cb9189ffaea3d6e9ff545abec6659400e96d6edf9e4d3897f26e9";
+  image = "docker.io/nousresearch/hermes-agent:v0.23.6@sha256:1baa7699ef3578af3292b740558f413459adb486b546192367da782877e7d547";
   envFromSecret = [
     { secretRef.name = "${name}-env"; }
   ];
