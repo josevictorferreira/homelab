@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 6962f6ba2a85ef7dd0225fe38aea80b021bf2fb4
+    kubenix/hash: af01235e3dc7b01ff9c4e2e39d2e9f4513e7e667
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -29,7 +29,7 @@ spec:
   template:
     metadata:
       annotations:
-        velox.josevictor.me/config-hash: f9bffabb64315c8f2d9dee1513dcbf519c05698c085fd8c0c204a0738d2846e7
+        velox.josevictor.me/config-hash: acdf0ecda32829dddd780e9bcd9e8aa4e86fa736767c0f936f8858c53803cfa1
         velox.josevictor.me/oauth-agent-config-hash: 56586bc48139688a6e1069f9a0d25d36f367e209b88ae0783de43c3b8f546df0
       labels:
         app.kubernetes.io/controller: main
@@ -214,7 +214,7 @@ metadata:
     app.kubernetes.io/name: velox
     app.kubernetes.io/service: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 6962f6ba2a85ef7dd0225fe38aea80b021bf2fb4
+    kubenix/hash: af01235e3dc7b01ff9c4e2e39d2e9f4513e7e667
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -243,7 +243,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 6962f6ba2a85ef7dd0225fe38aea80b021bf2fb4
+    kubenix/hash: af01235e3dc7b01ff9c4e2e39d2e9f4513e7e667
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -302,7 +302,12 @@ data:
     # a stalled stream after the head arrives. Reasoning models (e.g. gpt-5.6-luna
     # on gandalf) can spend 60-120s thinking on large contexts.
     time_to_first_byte_timeout_ms = 120000
-    stream_idle_timeout_ms = 180000
+    # Gemini (radagast) sends a tool call as one event once it is fully generated,
+    # so a large `write` is silent for its whole generation: a ~29k-token call sat
+    # right at 180s and died as "upstream stream stalled" three times out of four.
+    # Kept under Cilium's http-stream-idle-timeout (300s) so a real stall still ends
+    # with velox's in-band error instead of an Envoy reset.
+    stream_idle_timeout_ms = 280000
     # `models.<alias>.max_tokens` only fills in for a client that omits an output
     # ceiling, which pi never does: it sends 16384 on every agent turn whatever the
     # model, GLM spends that inside its own thinking block, and the answer comes
@@ -1590,7 +1595,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 6962f6ba2a85ef7dd0225fe38aea80b021bf2fb4
+    kubenix/hash: af01235e3dc7b01ff9c4e2e39d2e9f4513e7e667
   name: velox-config
   namespace: apps
 ---
@@ -1696,7 +1701,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 6962f6ba2a85ef7dd0225fe38aea80b021bf2fb4
+    kubenix/hash: af01235e3dc7b01ff9c4e2e39d2e9f4513e7e667
   name: velox-oauth-agent-config
   namespace: apps
 ---
@@ -1707,7 +1712,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 6962f6ba2a85ef7dd0225fe38aea80b021bf2fb4
+    kubenix/hash: af01235e3dc7b01ff9c4e2e39d2e9f4513e7e667
   name: velox-oauth-agent
   namespace: apps
 ---
@@ -1718,7 +1723,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 6962f6ba2a85ef7dd0225fe38aea80b021bf2fb4
+    kubenix/hash: af01235e3dc7b01ff9c4e2e39d2e9f4513e7e667
   name: velox-oauth-agent
   namespace: apps
 rules:
@@ -1740,7 +1745,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 6962f6ba2a85ef7dd0225fe38aea80b021bf2fb4
+    kubenix/hash: af01235e3dc7b01ff9c4e2e39d2e9f4513e7e667
   name: velox-oauth-agent
   namespace: apps
 roleRef:

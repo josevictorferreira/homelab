@@ -30,7 +30,12 @@ shutdown_grace_ms = 30000
 # a stalled stream after the head arrives. Reasoning models (e.g. gpt-5.6-luna
 # on gandalf) can spend 60-120s thinking on large contexts.
 time_to_first_byte_timeout_ms = 120000
-stream_idle_timeout_ms = 180000
+# Gemini (radagast) sends a tool call as one event once it is fully generated,
+# so a large `write` is silent for its whole generation: a ~29k-token call sat
+# right at 180s and died as "upstream stream stalled" three times out of four.
+# Kept under Cilium's http-stream-idle-timeout (300s) so a real stall still ends
+# with velox's in-band error instead of an Envoy reset.
+stream_idle_timeout_ms = 280000
 # `models.<alias>.max_tokens` only fills in for a client that omits an output
 # ceiling, which pi never does: it sends 16384 on every agent turn whatever the
 # model, GLM spends that inside its own thinking block, and the answer comes
