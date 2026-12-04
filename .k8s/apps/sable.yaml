@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sable
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: f72d129cd851a34fad0c0c67aec34f519d56922c
+    kubenix/hash: dc2312bcd9e52290abef4a95bba505507c2579a3
     kubenix/module-instance: sable
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -29,8 +29,8 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/configMaps: b36f50c140c521a8890ccd509d482b13f1f6f5f5ece75ef8747dbb418caf71ab
-        sable.josevictor.me/config-hash: c68b2b267b3e769a616eb6284d7f1f0f0f7f12c596c5820deba0364a80187e90
+        checksum/configMaps: f5e4583f9081798cf647d306d764ee38730ab568aa47c2149de70960157eaeda
+        sable.josevictor.me/config-hash: a8f67c02d4857dc11ac558e5af120d95a4d7712ffdeecf279cc383fe8b9de796
       labels:
         app.kubernetes.io/controller: main
         app.kubernetes.io/instance: sable
@@ -92,7 +92,7 @@ spec:
 ---
 apiVersion: v1
 data:
-  config.json: '{"allowCustomHomeservers":true,"branding":{"appName":"Sable"},"defaultHomeserver":0,"disableAccountSwitcher":false,"featuredCommunities":{"servers":[]},"hideUsernamePasswordFields":false,"homeserverList":["matrix.josevictor.me"]}'
+  config.json: '{"allowCustomHomeservers":true,"branding":{"appName":"Sable"},"defaultHomeserver":0,"disableAccountSwitcher":false,"featuredCommunities":{"servers":[]},"hideUsernamePasswordFields":false,"homeserverList":["matrix.josevictor.me"],"settingsDefaults":{"spaceSort":"recent"}}'
 kind: ConfigMap
 metadata:
   annotations:
@@ -103,7 +103,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sable
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: f72d129cd851a34fad0c0c67aec34f519d56922c
+    kubenix/hash: dc2312bcd9e52290abef4a95bba505507c2579a3
     kubenix/module-instance: sable
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -124,7 +124,7 @@ metadata:
     app.kubernetes.io/name: sable
     app.kubernetes.io/service: sable
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: f72d129cd851a34fad0c0c67aec34f519d56922c
+    kubenix/hash: dc2312bcd9e52290abef4a95bba505507c2579a3
     kubenix/module-instance: sable
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -153,7 +153,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sable
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: f72d129cd851a34fad0c0c67aec34f519d56922c
+    kubenix/hash: dc2312bcd9e52290abef4a95bba505507c2579a3
     kubenix/module-instance: sable
     kubenix/module-name: release
     kubenix/module-version: 1.0.0

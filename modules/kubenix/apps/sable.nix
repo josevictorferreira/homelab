@@ -24,6 +24,9 @@ let
     disableAccountSwitcher = false;
     hideUsernamePasswordFields = false;
     featuredCommunities.servers = [ ];
+    # Sort rooms inside spaces (e.g. the WhatsApp/Slack/Discord bridge spaces)
+    # by last activity instead of the space's own order.
+    settingsDefaults.spaceSort = "recent";
   };
 
   # A subPath-mounted ConfigMap is never refreshed by the kubelet (see
