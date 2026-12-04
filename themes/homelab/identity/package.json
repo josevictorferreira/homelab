@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "postinstall": "keycloakify sync-extensions",
     "dev": "vite",
     "build": "tsc && vite build && keycloakify build",
     "build:copy-jar": "cp dist_keycloak/keycloak-theme-for-kc-all-other-versions.jar ../dev/keycloak/themes/homelab-theme.jar",
@@ -11,11 +12,11 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@keycloakify/keycloak-account-ui": "^260601.0.0",
+    "@keycloakify/keycloak-account-ui": "~260700.0.4",
     "keycloakify": "^11.15.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "@keycloakify/keycloak-ui-shared": "~260601.0.0",
+    "@keycloakify/keycloak-ui-shared": "~260700.0.3",
     "@patternfly/patternfly": "^5.4.2",
     "@patternfly/react-core": "^5.4.14",
     "@patternfly/react-icons": "^5.4.2",
@@ -25,10 +26,19 @@
     "lodash-es": "^4.18.1",
     "react-hook-form": "^7.70.0",
     "react-i18next": "^16.5.1",
-    "react-router-dom": "^6.30.3",
-    "@keycloak/keycloak-admin-client": "26.6.1",
+    "react-router-dom": "^6.30.4",
+    "@keycloak/keycloak-admin-client": "26.7.0",
     "@patternfly/react-styles": "^5.4.1",
-    "oidc-spa": "~10.0.5"
+    "oidc-spa": "~10.2.17",
+    "@keycloakify/keycloak-admin-ui": "~260700.0.3",
+    "@dagrejs/dagre": "^1.1.8",
+    "@uiw/react-textarea-code-editor": "^3.1.1",
+    "file-saver": "^2.0.5",
+    "flat": "^6.0.1",
+    "jszip": "^3.10.1",
+    "p-debounce": "^5.1.0",
+    "reactflow": "^11.11.4",
+    "yaml": "^2.8.3"
   },
   "devDependencies": {
     "@storybook/addon-essentials": "^8.4.7",
@@ -42,6 +52,7 @@
     "tailwindcss": "^4.2.4",
     "typescript": "^5.2.2",
     "vite": "^5.0.8",
-    "@types/lodash-es": "^4.17.12"
+    "@types/lodash-es": "^4.17.12",
+    "@types/file-saver": "^2.0.7"
   }
 }

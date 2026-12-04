@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 36" role="img" aria-label="Homelab">
+  <defs>
+    <linearGradient id="hl-text" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05d9e8"/>
+      <stop offset="1" stop-color="#ff2a6d"/>
+    </linearGradient>
+    <filter id="hl-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g transform="translate(2 2)" fill="none" stroke="#05d9e8" stroke-width="2.5" stroke-linejoin="round" filter="url(#hl-glow)">
+    <path d="M4 28 L4 4 L12 4 L20 16 L12 28 Z"/>
+    <path d="M18 28 L22 20 L26 28"/>
+    <circle cx="22" cy="12" r="2" fill="#05d9e8" stroke="none"/>
+  </g>
+  <text x="44" y="26" fill="url(#hl-text)" font-family="Orbitron, 'Segoe UI', system-ui, sans-serif" font-size="20" font-weight="900" letter-spacing="5">HOMELAB</text>
+</svg>

@@ -1,0 +1,213 @@
+/*
+ * Homelab skin for the Keycloak admin console.
+ * Same palette and fonts as the login theme (src/login/main.css), applied
+ * on top of PatternFly's dark theme, which colorScheme.ts always enables.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+:root.pf-v5-theme-dark {
+  --homelab-canvas: #08080f;
+  --homelab-canvas-2: #0d0d1a;
+  --homelab-surface: #10111f;
+  --homelab-surface-2: #161829;
+  --homelab-fg: #d4d4ff;
+  --homelab-muted: #7a7a9e;
+  --homelab-accent: #ff2a6d;
+  --homelab-accent-deep: #d91e5c;
+  --homelab-accent-glow: rgba(255, 42, 109, 0.5);
+  --homelab-cyan: #05d9e8;
+  --homelab-cyan-light: #7ff3fb;
+  --homelab-cyan-glow: rgba(5, 217, 232, 0.5);
+  --homelab-border: rgba(5, 217, 232, 0.2);
+  --homelab-success: #00ff9f;
+  --homelab-error: #ff003c;
+  --homelab-warning: #ffcc00;
+
+  /* Surfaces */
+  --pf-v5-global--BackgroundColor--100: var(--homelab-surface);
+  --pf-v5-global--BackgroundColor--150: var(--homelab-surface-2);
+  --pf-v5-global--BackgroundColor--200: var(--homelab-canvas);
+  --pf-v5-global--BackgroundColor--300: var(--homelab-surface-2);
+  --pf-v5-global--BackgroundColor--400: #1f2236;
+  --pf-v5-global--BackgroundColor--light-100: var(--homelab-surface);
+  --pf-v5-global--BackgroundColor--light-200: var(--homelab-canvas);
+  --pf-v5-global--BackgroundColor--light-300: var(--homelab-surface-2);
+  --pf-v5-global--BackgroundColor--dark-100: var(--homelab-surface);
+  --pf-v5-global--BackgroundColor--dark-200: var(--homelab-canvas);
+  --pf-v5-global--BackgroundColor--dark-300: var(--homelab-surface-2);
+  --pf-v5-global--BackgroundColor--dark-400: #1f2236;
+
+  /* Text and borders */
+  --pf-v5-global--Color--100: var(--homelab-fg);
+  --pf-v5-global--Color--200: var(--homelab-muted);
+  --pf-v5-global--BorderColor--100: var(--homelab-border);
+  --pf-v5-global--BorderColor--200: var(--homelab-border);
+
+  /* Accent: pink for actions, cyan for links (as on the login page) */
+  --pf-v5-global--primary-color--100: var(--homelab-accent);
+  --pf-v5-global--primary-color--200: var(--homelab-accent-deep);
+  --pf-v5-global--primary-color--light-100: var(--homelab-accent);
+  --pf-v5-global--primary-color--dark-100: var(--homelab-accent);
+  --pf-v5-global--active-color--100: var(--homelab-cyan);
+  --pf-v5-global--link--Color: var(--homelab-cyan);
+  --pf-v5-global--link--Color--hover: var(--homelab-cyan-light);
+  --pf-v5-global--link--Color--visited: var(--homelab-cyan);
+  --pf-v5-global--link--Color--light: var(--homelab-cyan);
+  --pf-v5-global--link--Color--light--hover: var(--homelab-cyan-light);
+  --pf-v5-global--link--Color--dark: var(--homelab-cyan);
+  --pf-v5-global--link--Color--dark--hover: var(--homelab-cyan-light);
+
+  /* Status colors */
+  --pf-v5-global--success-color--100: var(--homelab-success);
+  --pf-v5-global--danger-color--100: var(--homelab-error);
+  --pf-v5-global--warning-color--100: var(--homelab-warning);
+  --pf-v5-global--info-color--100: var(--homelab-cyan);
+
+  /* Fonts */
+  --pf-v5-global--FontFamily--text: 'Rajdhani', system-ui, sans-serif;
+  --pf-v5-global--FontFamily--text--vf: 'Rajdhani', system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading: 'Orbitron', system-ui, sans-serif;
+  --pf-v5-global--FontFamily--heading--vf: 'Orbitron', system-ui, sans-serif;
+  --pf-v5-global--FontSize--md: 1.05rem;
+
+  background-color: var(--homelab-canvas);
+}
+
+/* Page background: the login page's faint grid */
+.pf-v5-theme-dark .pf-v5-c-page {
+  --pf-v5-c-page--BackgroundColor: var(--homelab-canvas);
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(255, 42, 109, 0.05) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(5, 217, 232, 0.05) 0%, transparent 50%),
+    linear-gradient(rgba(5, 217, 232, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(5, 217, 232, 0.04) 1px, transparent 1px);
+  background-size: auto, auto, 48px 48px, 48px 48px;
+  background-attachment: fixed;
+}
+
+/* Header bar */
+.pf-v5-theme-dark .pf-v5-c-masthead {
+  --pf-v5-c-masthead--BackgroundColor: rgba(8, 8, 15, 0.85);
+  border-bottom: 1px solid var(--homelab-border);
+  box-shadow: 0 0 24px rgba(5, 217, 232, 0.08);
+  backdrop-filter: blur(8px);
+}
+
+/* Sidebar */
+.pf-v5-theme-dark .pf-v5-c-page__sidebar {
+  --pf-v5-c-page__sidebar--BackgroundColor: var(--homelab-canvas-2);
+  border-right: 1px solid var(--homelab-border);
+}
+
+.pf-v5-theme-dark .pf-v5-c-nav .pf-v5-c-nav__link {
+  --pf-v5-c-nav__link--m-current--BackgroundColor: rgba(255, 42, 109, 0.12);
+  --pf-v5-c-nav__link--hover--BackgroundColor: rgba(5, 217, 232, 0.08);
+  --pf-v5-c-nav__link--m-current--after--BorderColor: var(--homelab-accent);
+  --pf-v5-c-nav__link--hover--after--BorderColor: var(--homelab-cyan);
+}
+
+.pf-v5-theme-dark .pf-v5-c-nav__section-title {
+  --pf-v5-c-nav__section-title--Color: var(--homelab-cyan);
+}
+
+.pf-v5-theme-dark .pf-v5-c-nav__section-title {
+  font-family: 'Orbitron', system-ui, sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* Main sections: translucent panels instead of flat gray */
+.pf-v5-theme-dark .pf-v5-c-page__main-section {
+  --pf-v5-c-page__main-section--BackgroundColor: transparent;
+}
+
+.pf-v5-theme-dark .pf-v5-c-page__main-section.pf-m-light,
+.pf-v5-theme-dark .pf-v5-c-page__main-tabs,
+.pf-v5-theme-dark .pf-v5-c-page__main-breadcrumb {
+  --pf-v5-c-page__main-section--m-light--BackgroundColor: rgba(16, 17, 31, 0.85);
+  --pf-v5-c-page__main-tabs--BackgroundColor: rgba(16, 17, 31, 0.85);
+  --pf-v5-c-page__main-breadcrumb--BackgroundColor: rgba(16, 17, 31, 0.85);
+}
+
+.pf-v5-theme-dark .pf-v5-c-card {
+  border: 1px solid var(--homelab-border);
+  box-shadow: 0 0 24px rgba(5, 217, 232, 0.05);
+}
+
+/* Headings */
+.pf-v5-theme-dark .pf-v5-c-title,
+.pf-v5-theme-dark h1.pf-v5-c-content,
+.pf-v5-theme-dark .pf-v5-c-content h1 {
+  letter-spacing: 0.06em;
+}
+
+.pf-v5-theme-dark .pf-v5-c-page__main-section .pf-v5-c-title.pf-m-2xl,
+.pf-v5-theme-dark .pf-v5-c-page__main-section .pf-v5-c-title.pf-m-3xl {
+  color: #fff;
+  text-transform: uppercase;
+  text-shadow: 0 0 12px rgba(5, 217, 232, 0.35);
+}
+
+/* Buttons */
+.pf-v5-theme-dark .pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--homelab-accent);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--homelab-accent-deep);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--homelab-accent-deep);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--homelab-accent-deep);
+  --pf-v5-c-button--m-primary--Color: #fff;
+  --pf-v5-c-button--m-primary--hover--Color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.pf-v5-theme-dark .pf-v5-c-button.pf-m-primary:hover,
+.pf-v5-theme-dark .pf-v5-c-button.pf-m-primary:focus {
+  box-shadow: 0 0 16px var(--homelab-accent-glow);
+}
+
+.pf-v5-theme-dark .pf-v5-c-button.pf-m-secondary {
+  --pf-v5-c-button--m-secondary--Color: var(--homelab-cyan);
+  --pf-v5-c-button--m-secondary--hover--Color: var(--homelab-cyan-light);
+  --pf-v5-c-button--m-secondary--after--BorderColor: var(--homelab-cyan);
+  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--homelab-cyan-light);
+}
+
+/* Inputs: cyan glow on focus, like the login form */
+.pf-v5-theme-dark .pf-v5-c-form-control {
+  --pf-v5-c-form-control--BackgroundColor: rgba(8, 8, 15, 0.6);
+  --pf-v5-c-form-control--focus--after--BorderBottomColor: var(--homelab-cyan);
+  --pf-v5-c-form-control--hover--after--BorderBottomColor: var(--homelab-cyan);
+}
+
+.pf-v5-theme-dark .pf-v5-c-form-control:focus-within {
+  box-shadow: 0 0 12px rgba(5, 217, 232, 0.25);
+}
+
+/* Tabs and tables */
+.pf-v5-theme-dark .pf-v5-c-tabs {
+  --pf-v5-c-tabs__link--after--BorderColor: transparent;
+  --pf-v5-c-tabs__item--m-current__link--after--BorderColor: var(--homelab-accent);
+  --pf-v5-c-tabs__link--hover--after--BorderColor: var(--homelab-cyan);
+}
+
+.pf-v5-theme-dark .pf-v5-c-table {
+  --pf-v5-c-table--BackgroundColor: transparent;
+  --pf-v5-c-table--border-width--base: 1px;
+  --pf-v5-c-table--BorderColor: var(--homelab-border);
+}
+
+.pf-v5-theme-dark .pf-v5-c-table tbody tr:hover {
+  background-color: rgba(5, 217, 232, 0.04);
+}
+
+/* Switches and checkboxes */
+.pf-v5-theme-dark .pf-v5-c-switch {
+  --pf-v5-c-switch__input--checked__toggle--BackgroundColor: var(--homelab-accent);
+}
+
+/* Sticky form footer: keep it on the dark canvas */
+.pf-v5-theme-dark .keycloak__form_actions {
+  background-color: rgba(8, 8, 15, 0.92);
+  backdrop-filter: blur(8px);
+}

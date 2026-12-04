@@ -8,9 +8,9 @@ metadata:
     app.kubernetes.io/instance: keycloak
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: keycloak
-    app.kubernetes.io/version: 26.8.1
-    helm.sh/chart: keycloak-0.22.0
-    kubenix/hash: 69a5b296b2843cea973705eb790fa2ae2d9af4d2
+    app.kubernetes.io/version: 26.8.2
+    helm.sh/chart: keycloak-0.23.0
+    kubenix/hash: 5b77baff7e24a9809bcbf9dfe8346415c76330a1
   name: keycloak
   namespace: apps
 spec:
@@ -28,8 +28,8 @@ spec:
         app.kubernetes.io/instance: keycloak
         app.kubernetes.io/managed-by: Helm
         app.kubernetes.io/name: keycloak
-        app.kubernetes.io/version: 26.8.1
-        helm.sh/chart: keycloak-0.22.0
+        app.kubernetes.io/version: 26.8.2
+        helm.sh/chart: keycloak-0.23.0
     spec:
       automountServiceAccountToken: false
       containers:
@@ -69,6 +69,8 @@ spec:
                 secretKeyRef:
                   key: db-password
                   name: keycloak-env
+            - name: JAVA_OPTS_APPEND
+              value: -XX:+UnlockDiagnosticVMOptions -XX:-UseBASE64Intrinsics
           image: docker.io/keycloak/keycloak:26.8.2@sha256:3879c623248408de29a5303178b5816c77e8dfef3890c361f8c0bbeaa979ba3b
           imagePullPolicy: Always
           livenessProbe:
@@ -192,7 +194,7 @@ spec:
             - sh
             - -c
             - cp /theme.jar /shared/homelab-theme.jar
-          image: ghcr.io/josevictorferreira/homelab-identity:v0.1.1
+          image: ghcr.io/josevictorferreira/homelab-identity:v0.1.2
           name: add-homelab-theme
           volumeMounts:
             - mountPath: /shared
@@ -235,9 +237,9 @@ metadata:
     app.kubernetes.io/instance: keycloak
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: keycloak
-    app.kubernetes.io/version: 26.8.1
-    helm.sh/chart: keycloak-0.22.0
-    kubenix/hash: 69a5b296b2843cea973705eb790fa2ae2d9af4d2
+    app.kubernetes.io/version: 26.8.2
+    helm.sh/chart: keycloak-0.23.0
+    kubenix/hash: 5b77baff7e24a9809bcbf9dfe8346415c76330a1
   name: keycloak
   namespace: apps
 spec:
@@ -261,9 +263,9 @@ metadata:
     app.kubernetes.io/instance: keycloak
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: keycloak
-    app.kubernetes.io/version: 26.8.1
-    helm.sh/chart: keycloak-0.22.0
-    kubenix/hash: 69a5b296b2843cea973705eb790fa2ae2d9af4d2
+    app.kubernetes.io/version: 26.8.2
+    helm.sh/chart: keycloak-0.23.0
+    kubenix/hash: 5b77baff7e24a9809bcbf9dfe8346415c76330a1
   name: keycloak-headless
   namespace: apps
 spec:
@@ -290,9 +292,9 @@ metadata:
     app.kubernetes.io/instance: keycloak
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: keycloak
-    app.kubernetes.io/version: 26.8.1
-    helm.sh/chart: keycloak-0.22.0
-    kubenix/hash: 69a5b296b2843cea973705eb790fa2ae2d9af4d2
+    app.kubernetes.io/version: 26.8.2
+    helm.sh/chart: keycloak-0.23.0
+    kubenix/hash: 5b77baff7e24a9809bcbf9dfe8346415c76330a1
   name: keycloak
   namespace: apps
 spec:

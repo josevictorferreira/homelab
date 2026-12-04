@@ -16,8 +16,8 @@ in
       chart = kubenix.lib.helm.fetch {
         chartUrl = "oci://registry-1.docker.io/cloudpirates/keycloak";
         chart = app;
-        version = "0.22.0";
-        sha256 = "sha256-t0lmYp37XwPrNB7YCQwiICgu/42iqYISK2pPHncgBKM=";
+        version = "0.23.0";
+        sha256 = "sha256-m3dauGurX+5+sn1f6suvfydGxrujIf8zzpOREiPMjak=";
       };
       includeCRDs = true;
       noHooks = false;
@@ -169,7 +169,7 @@ in
           }
           {
             name = "add-homelab-theme";
-            image = "ghcr.io/josevictorferreira/homelab-identity:v0.1.1";
+            image = "ghcr.io/josevictorferreira/homelab-identity:v0.1.2";
             command = [
               "sh"
               "-c"
