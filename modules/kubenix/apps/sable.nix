@@ -4,12 +4,12 @@ let
   app = "sable";
   namespace = homelab.kubernetes.namespaces.applications;
   image = {
-    repository = "ghcr.io/josevictorferreira/sable";
-    tag = "fda1409@sha256:3b0f9a774e6cfef111e010bae4504ea8690165940e2743ae0cabed455a5fb247";
+    # Upstream sable-next nightly (26.12.3-nightly.4.1132.gc34a0c), linux/amd64.
+    repository = "git.sable.moe/sableclient/sable-next";
+    tag = "c34a0c8@sha256:9847ce3b221bc3f73e6ebef64e4079e914e4d8bbc1c11de34f33aaddcb257c72";
     pullPolicy = "IfNotPresent";
   };
   port = 8080;
-  pullSecrets = [{ name = "ghcr-registry-secret"; }];
 
   # Static SPA served by Caddy; this file replaces the bundled /app/config.json.
   # Login goes straight to matrix.josevictor.me, which also serves its own
@@ -17,22 +17,13 @@ let
   # Sable can only send them through a Matrix media proxy, and tuwunel does not
   # fetch remote media with federation disabled.
   config = {
-    productName = "Sable";
+    branding.appName = "Sable";
     defaultHomeserver = 0;
     homeserverList = [ "matrix.${homelab.domain}" ];
     allowCustomHomeservers = true;
     disableAccountSwitcher = false;
     hideUsernamePasswordFields = false;
-    hashRouter = {
-      enabled = false;
-      basename = "/";
-    };
-    featuredCommunities = {
-      openAsDefault = false;
-      spaces = [ ];
-      rooms = [ ];
-      servers = [ ];
-    };
+    featuredCommunities.servers = [ ];
   };
 
   # A subPath-mounted ConfigMap is never refreshed by the kubelet (see
@@ -61,10 +52,8 @@ in
       };
       values = {
         controllers.main.pod.annotations."${app}.${homelab.domain}/config-hash" = configHash;
-        defaultPodOptions.imagePullSecrets = pullSecrets;
         controllers.main.containers.main = {
-          # The image strips Caddy's file capabilities so it can run with an
-          # empty bounding set while listening on :8080.
+          # Caddy listens on :8080 as nobody and needs no capabilities.
           securityContext = {
             allowPrivilegeEscalation = false;
             capabilities.drop = [ "ALL" ];

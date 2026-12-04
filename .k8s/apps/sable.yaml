@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sable
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 83defd8c1c0a21caed8c0909eaa7a268b0d09905
+    kubenix/hash: f72d129cd851a34fad0c0c67aec34f519d56922c
     kubenix/module-instance: sable
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -29,8 +29,8 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/configMaps: 5dfbb14bd611f780d851f16deede58b2570844db96c0897c1d734aa5c37e4c68
-        sable.josevictor.me/config-hash: 624b4a64cd5706f59f04389b860d02ea53ccdb455b5615856b28eb592794e2b1
+        checksum/configMaps: b36f50c140c521a8890ccd509d482b13f1f6f5f5ece75ef8747dbb418caf71ab
+        sable.josevictor.me/config-hash: c68b2b267b3e769a616eb6284d7f1f0f0f7f12c596c5820deba0364a80187e90
       labels:
         app.kubernetes.io/controller: main
         app.kubernetes.io/instance: sable
@@ -38,7 +38,7 @@ spec:
     spec:
       automountServiceAccountToken: true
       containers:
-        - image: ghcr.io/josevictorferreira/sable:fda1409@sha256:3b0f9a774e6cfef111e010bae4504ea8690165940e2743ae0cabed455a5fb247
+        - image: git.sable.moe/sableclient/sable-next:c34a0c8@sha256:9847ce3b221bc3f73e6ebef64e4079e914e4d8bbc1c11de34f33aaddcb257c72
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -81,8 +81,6 @@ spec:
       hostIPC: false
       hostNetwork: false
       hostPID: false
-      imagePullSecrets:
-        - name: ghcr-registry-secret
       serviceAccountName: default
       volumes:
         - configMap:
@@ -94,7 +92,7 @@ spec:
 ---
 apiVersion: v1
 data:
-  config.json: '{"allowCustomHomeservers":true,"defaultHomeserver":0,"disableAccountSwitcher":false,"featuredCommunities":{"openAsDefault":false,"rooms":[],"servers":[],"spaces":[]},"hashRouter":{"basename":"/","enabled":false},"hideUsernamePasswordFields":false,"homeserverList":["matrix.josevictor.me"],"productName":"Sable"}'
+  config.json: '{"allowCustomHomeservers":true,"branding":{"appName":"Sable"},"defaultHomeserver":0,"disableAccountSwitcher":false,"featuredCommunities":{"servers":[]},"hideUsernamePasswordFields":false,"homeserverList":["matrix.josevictor.me"]}'
 kind: ConfigMap
 metadata:
   annotations:
@@ -105,7 +103,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sable
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 83defd8c1c0a21caed8c0909eaa7a268b0d09905
+    kubenix/hash: f72d129cd851a34fad0c0c67aec34f519d56922c
     kubenix/module-instance: sable
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -126,7 +124,7 @@ metadata:
     app.kubernetes.io/name: sable
     app.kubernetes.io/service: sable
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 83defd8c1c0a21caed8c0909eaa7a268b0d09905
+    kubenix/hash: f72d129cd851a34fad0c0c67aec34f519d56922c
     kubenix/module-instance: sable
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -155,7 +153,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sable
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 83defd8c1c0a21caed8c0909eaa7a268b0d09905
+    kubenix/hash: f72d129cd851a34fad0c0c67aec34f519d56922c
     kubenix/module-instance: sable
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
