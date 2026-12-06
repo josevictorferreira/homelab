@@ -21,7 +21,10 @@ in
       imagePullSecrets = [ { name = "ghcr-registry-secret"; } ];
       enableSuperuserAccess = true;
       superuserSecret.name = "postgresql-superuser";
-      inherit (pg) storage resources;
+      inherit (pg) resources;
+      # Grown from 40Gi on 2026-12-06: data volume filled (ENOSPC on postmaster.pid);
+      # kept to +5Gi while Ceph OSDs sit near backfillfull (~94%).
+      storage = pg.storage // { size = "45Gi"; };
       # Grown from 8Gi on 2026-10-05, to 16Gi on 2026-10-21 and to 24Gi on
       # 2026-11-17: WAL filled up while archiving to the Pi failed, and CNPG
       # refuses to start PostgreSQL without WAL free space (the PVC then has to
