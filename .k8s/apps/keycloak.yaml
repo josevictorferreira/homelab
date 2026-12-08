@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/name: keycloak
     app.kubernetes.io/version: 26.8.2
     helm.sh/chart: keycloak-0.23.0
-    kubenix/hash: 854da1923994f8af8b7e004f63e40349e8dc398c
+    kubenix/hash: 4b70202c79b9ea73c6e7681ecb27323f55d06141
   name: keycloak
   namespace: apps
 spec:
@@ -203,7 +203,7 @@ spec:
             - sh
             - -c
             - cp /theme.jar /shared/acely-theme.jar
-          image: ghcr.io/josevictorferreira/acely-identity:v0.1.3
+          image: ghcr.io/josevictorferreira/acely-identity:v0.1.4
           name: add-acely-theme
           volumeMounts:
             - mountPath: /shared
@@ -239,7 +239,7 @@ metadata:
     app.kubernetes.io/name: keycloak
     app.kubernetes.io/version: 26.8.2
     helm.sh/chart: keycloak-0.23.0
-    kubenix/hash: 854da1923994f8af8b7e004f63e40349e8dc398c
+    kubenix/hash: 4b70202c79b9ea73c6e7681ecb27323f55d06141
   name: keycloak
   namespace: apps
 spec:
@@ -265,7 +265,7 @@ metadata:
     app.kubernetes.io/name: keycloak
     app.kubernetes.io/version: 26.8.2
     helm.sh/chart: keycloak-0.23.0
-    kubenix/hash: 854da1923994f8af8b7e004f63e40349e8dc398c
+    kubenix/hash: 4b70202c79b9ea73c6e7681ecb27323f55d06141
   name: keycloak-headless
   namespace: apps
 spec:
@@ -294,7 +294,7 @@ metadata:
     app.kubernetes.io/name: keycloak
     app.kubernetes.io/version: 26.8.2
     helm.sh/chart: keycloak-0.23.0
-    kubenix/hash: 854da1923994f8af8b7e004f63e40349e8dc398c
+    kubenix/hash: 4b70202c79b9ea73c6e7681ecb27323f55d06141
   name: keycloak
   namespace: apps
 spec:
