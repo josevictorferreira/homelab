@@ -79,8 +79,8 @@ let
     capabilities.drop = [ "ALL" ];
   };
   # Profile dirs under /opt/data are setgid + group-owned by users (GID 100) and
-  # private to "other" (o---). Both the gateway and the dashboard run as uid
-  # 10000 (not the dir owner), so they must join GID 100 to traverse profile
+  # private to "other" (o---). The gateway runs as uid
+  # 10000 (not the dir owner), so it must join GID 100 to traverse profile
   # dirs and read each profile's config.yaml.
   # fsGroup must be 100 (users) to match the shared CephFS volume root, which is
   # uid 10000 / gid 100. With OnRootMismatch, a differing fsGroup (e.g. 2002)
@@ -348,6 +348,15 @@ let
             subPath = "hermes";
           }
         ];
+      ports = [
+        # The gateway's Webapp (`webapp:` in config.yaml), served by `gateway run` itself. Replaces the deprecated `hermes dashboard` backend; the Ingress for
+        # hermes.josevictor.me terminates TLS in front of it.
+        {
+          name = "webapp";
+          containerPort = 9120;
+          protocol = "TCP";
+        }
+      ];
       # Every kanban worker (an agent process) runs inside this container next to the
       # gateway. At 500m the cgroup throttled ~30% of periods with two workers, the event
       # loop stalled >10s and workers lost their session turn lease (worker_receipt_timeout).
@@ -478,140 +487,9 @@ in
     };
   };
 
-  kubernetes.resources.deployments."${name}-dashboard" = {
-    metadata = {
-      name = "${name}-dashboard";
-      inherit namespace;
-      labels = {
-        app = name;
-        component = "dashboard";
-      };
-    };
-    spec = {
-      replicas = 1;
-      strategy.type = "Recreate";
-      selector.matchLabels = {
-        app = name;
-        component = "dashboard";
-      };
-      template = {
-        metadata.labels = {
-          app = name;
-          component = "dashboard";
-        };
-        spec = {
-          securityContext = podSecurityContext;
-          terminationGracePeriodSeconds = 30;
-          imagePullSecrets = [ { name = "ghcr-registry-secret"; } ];
-          containers = [
-            {
-              name = "dashboard";
-              inherit image;
-              imagePullPolicy = "IfNotPresent";
-              command = [
-                "/bin/sh"
-                "-c"
-                "umask 0002; exec /opt/hermes/.venv/bin/hermes dashboard --host 0.0.0.0 --port 9119 --no-open --insecure --skip-build"
-              ];
-              ports = [
-                {
-                  name = "http";
-                  containerPort = 9119;
-                  protocol = "TCP";
-                }
-              ];
-              env = [
-                {
-                  name = "HERMES_UID";
-                  value = "10000";
-                }
-                {
-                  name = "HERMES_GID";
-                  value = "2002";
-                }
-                {
-                  name = "HERMES_HOME";
-                  value = "/opt/data";
-                }
-                {
-                  name = "TZ";
-                  value = homelab.timeZone;
-                }
-              ]
-              ++ [
-                {
-                  name = "PATH";
-                  value = "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/hermes/.venv/bin";
-                }
-              ];
-              envFrom = envFromSecret;
-              volumeMounts = dataVolumeMounts ++ [
-                {
-                  name = cliWrapper.volumeName;
-                  mountPath = cliWrapper.mountPath;
-                  subPath = "hermes";
-                }
-              ];
-              resources = {
-                requests = {
-                  cpu = "100m";
-                  memory = "256Mi";
-                };
-                limits = {
-                  cpu = "500m";
-                  memory = "1Gi";
-                };
-              };
-              securityContext = commonSecurityContext;
-              # v0.22.4 mounts plugin API routes and sets up the auth gate at
-              # boot; on CephFS that takes >2min, longer than the liveness probe's
-              # 30s+30s*3 window. Give startup its own generous probe so liveness
-              # only applies once the port actually binds.
-              startupProbe = {
-                tcpSocket = {
-                  port = 9119;
-                };
-                initialDelaySeconds = 30;
-                periodSeconds = 15;
-                timeoutSeconds = 5;
-                failureThreshold = 40;
-              };
-              readinessProbe = {
-                tcpSocket = {
-                  port = 9119;
-                };
-                initialDelaySeconds = 5;
-                timeoutSeconds = 5;
-                periodSeconds = 10;
-                failureThreshold = 3;
-              };
-              livenessProbe = {
-                tcpSocket = {
-                  port = 9119;
-                };
-                initialDelaySeconds = 30;
-                timeoutSeconds = 5;
-                periodSeconds = 30;
-                failureThreshold = 3;
-              };
-            }
-          ];
-          volumes = dataVolumes ++ [
-            {
-              name = cliWrapper.volumeName;
-              configMap = {
-                name = cliWrapper.name;
-                defaultMode = 493;
-              };
-            }
-          ];
-        };
-      };
-    };
-  };
-
-  # Webhook platform on the multiplex gateway (hermes `platforms.webhook`,
-  # port 8644). Reached from the homelab-bridge Funnel sidecar at /hermes/*.
+  # Webhook platform (hermes `platforms.webhook`, port 8644) and the Webapp (port 9120),
+  # both on the multiplex gateway. The webhook port is reached from the homelab-bridge
+  # Funnel sidecar at /hermes/*; the Webapp serves hermes.josevictor.me through the Ingress.
   kubernetes.resources.services."${name}-gateway" = {
     metadata = {
       name = "${name}-gateway";
@@ -631,33 +509,19 @@ in
           targetPort = 8644;
           protocol = "TCP";
         }
-      ];
-    };
-  };
-
-  kubernetes.resources.services."${name}-dashboard" = {
-    metadata = {
-      name = "${name}-dashboard";
-      inherit namespace;
-      labels.app = name;
-    };
-    spec = {
-      type = "ClusterIP";
-      selector = {
-        app = name;
-        component = "dashboard";
-      };
-      ports = [
         {
-          name = "http";
-          port = 9119;
-          targetPort = 9119;
+          name = "webapp";
+          port = 9120;
+          targetPort = 9120;
           protocol = "TCP";
         }
       ];
     };
   };
 
+  # hermes.josevictor.me -> the gateway's Webapp. The Ingress keeps its historical
+  # `-dashboard` name so Flux updates the backend in place instead of deleting and
+  # recreating the Ingress (which would briefly unclaim the host).
   kubernetes.resources.ingresses."${name}-dashboard" = {
     metadata = {
       name = "${name}-dashboard";
@@ -680,8 +544,8 @@ in
               path = "/";
               pathType = "Prefix";
               backend.service = {
-                name = "${name}-dashboard";
-                port.number = 9119;
+                name = "${name}-gateway";
+                port.number = 9120;
               };
             }
           ];

@@ -6,141 +6,8 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    component: dashboard
-    kubenix/hash: 9f94787e60d8058cdf7b45a121b2edfdc4164fea
-  name: hermes-agent-dashboard
-  namespace: apps
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: hermes-agent
-      component: dashboard
-  strategy:
-    type: Recreate
-  template:
-    metadata:
-      labels:
-        app: hermes-agent
-        component: dashboard
-    spec:
-      containers:
-        - command:
-            - /bin/sh
-            - -c
-            - umask 0002; exec /opt/hermes/.venv/bin/hermes dashboard --host 0.0.0.0 --port 9119 --no-open --insecure --skip-build
-          env:
-            - name: HERMES_UID
-              value: "10000"
-            - name: HERMES_GID
-              value: "2002"
-            - name: HERMES_HOME
-              value: /opt/data
-            - name: TZ
-              value: America/Sao_Paulo
-            - name: PATH
-              value: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/hermes/.venv/bin
-          envFrom:
-            - secretRef:
-                name: hermes-agent-env
-          image: docker.io/nousresearch/hermes-agent:v1.0.0@sha256:f990faa486dcc365a8ac2e7751059926aab05c20780c3d13c802895a913a0eb7
-          imagePullPolicy: IfNotPresent
-          livenessProbe:
-            failureThreshold: 3
-            initialDelaySeconds: 30
-            periodSeconds: 30
-            tcpSocket:
-              port: 9119
-            timeoutSeconds: 5
-          name: dashboard
-          ports:
-            - containerPort: 9119
-              name: http
-              protocol: TCP
-          readinessProbe:
-            failureThreshold: 3
-            initialDelaySeconds: 5
-            periodSeconds: 10
-            tcpSocket:
-              port: 9119
-            timeoutSeconds: 5
-          resources:
-            limits:
-              cpu: 500m
-              memory: 1Gi
-            requests:
-              cpu: 100m
-              memory: 256Mi
-          securityContext:
-            allowPrivilegeEscalation: false
-            capabilities:
-              drop:
-                - ALL
-            runAsGroup: 2002
-            runAsNonRoot: true
-            runAsUser: 10000
-          startupProbe:
-            failureThreshold: 40
-            initialDelaySeconds: 30
-            periodSeconds: 15
-            tcpSocket:
-              port: 9119
-            timeoutSeconds: 5
-          volumeMounts:
-            - mountPath: /opt/data
-              name: hermes-data
-              subPath: hermes
-            - mountPath: /shared/notetaking
-              name: hermes-data
-              subPath: notetaking
-            - mountPath: /shared/mel-dynamica
-              name: hermes-data
-              subPath: mel-dynamica
-            - mountPath: /shared/personal-finances
-              name: hermes-data
-              subPath: personal-finances
-            - mountPath: /shared/images
-              name: hermes-data
-              subPath: images
-            - mountPath: /shared/3d-models
-              name: hermes-data
-              subPath: 3d-models
-            - mountPath: /shared/books
-              name: hermes-data
-              subPath: books
-            - mountPath: /opt/hermes/scripts/whatsapp-bridge/node_modules
-              name: hermes-data
-              subPath: whatsapp-bridge-node_modules
-            - mountPath: /usr/local/bin/hermes
-              name: cli-wrapper
-              subPath: hermes
-      imagePullSecrets:
-        - name: ghcr-registry-secret
-      securityContext:
-        fsGroup: 100
-        fsGroupChangePolicy: OnRootMismatch
-        supplementalGroups:
-          - 100
-      terminationGracePeriodSeconds: 30
-      volumes:
-        - name: hermes-data
-          persistentVolumeClaim:
-            claimName: cephfs-shared-storage-root
-        - configMap:
-            defaultMode: 493
-            name: hermes-agent-cli-wrapper
-          name: cli-wrapper
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  annotations:
-    kubenix/k8s-version: "1.32"
-    kubenix/project-name: ze-homelab
-  labels:
-    app: hermes-agent
     component: gateway
-    kubenix/hash: 9f94787e60d8058cdf7b45a121b2edfdc4164fea
+    kubenix/hash: 317cfe036ab6bb9f99610a0469c31381aeca4e15
   name: hermes-agent-gateway
   namespace: apps
 spec:
@@ -290,6 +157,10 @@ spec:
           image: docker.io/nousresearch/hermes-agent:v1.0.0@sha256:f990faa486dcc365a8ac2e7751059926aab05c20780c3d13c802895a913a0eb7
           imagePullPolicy: IfNotPresent
           name: gateway-multiplex
+          ports:
+            - containerPort: 9120
+              name: webapp
+              protocol: TCP
           resources:
             limits:
               cpu: 1500m
@@ -496,7 +367,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 9f94787e60d8058cdf7b45a121b2edfdc4164fea
+    kubenix/hash: 317cfe036ab6bb9f99610a0469c31381aeca4e15
   name: hermes-agent-cli-wrapper
   namespace: apps
 ---
@@ -508,29 +379,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: 9f94787e60d8058cdf7b45a121b2edfdc4164fea
-  name: hermes-agent-dashboard
-  namespace: apps
-spec:
-  ports:
-    - name: http
-      port: 9119
-      protocol: TCP
-      targetPort: 9119
-  selector:
-    app: hermes-agent
-    component: dashboard
-  type: ClusterIP
----
-apiVersion: v1
-kind: Service
-metadata:
-  annotations:
-    kubenix/k8s-version: "1.32"
-    kubenix/project-name: ze-homelab
-  labels:
-    app: hermes-agent
-    kubenix/hash: 9f94787e60d8058cdf7b45a121b2edfdc4164fea
+    kubenix/hash: 317cfe036ab6bb9f99610a0469c31381aeca4e15
   name: hermes-agent-gateway
   namespace: apps
 spec:
@@ -539,6 +388,10 @@ spec:
       port: 8644
       protocol: TCP
       targetPort: 8644
+    - name: webapp
+      port: 9120
+      protocol: TCP
+      targetPort: 9120
   selector:
     app: hermes-agent
     component: gateway
@@ -551,7 +404,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 9f94787e60d8058cdf7b45a121b2edfdc4164fea
+    kubenix/hash: 317cfe036ab6bb9f99610a0469c31381aeca4e15
   name: hermes-agent-dashboard
   namespace: apps
 spec:
@@ -562,9 +415,9 @@ spec:
         paths:
           - backend:
               service:
-                name: hermes-agent-dashboard
+                name: hermes-agent-gateway
                 port:
-                  number: 9119
+                  number: 9120
             path: /
             pathType: Prefix
   tls:
@@ -580,7 +433,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: 9f94787e60d8058cdf7b45a121b2edfdc4164fea
+    kubenix/hash: 317cfe036ab6bb9f99610a0469c31381aeca4e15
   name: hermes-agent-readonly
 rules:
   - apiGroups:
@@ -622,7 +475,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: 9f94787e60d8058cdf7b45a121b2edfdc4164fea
+    kubenix/hash: 317cfe036ab6bb9f99610a0469c31381aeca4e15
   name: hermes-agent-readonly
 roleRef:
   apiGroup: rbac.authorization.k8s.io
