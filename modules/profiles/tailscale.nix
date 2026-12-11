@@ -23,13 +23,17 @@ in
       extraSetFlags =
         lib.optionals isRouter [
           "--advertise-routes=10.10.10.0/24"
-          "--accept-dns=false" # Routers manage their own DNS; prevents circular dependency
         ]
-        ++ lib.optionals (!isRouter) [
-          "--accept-dns=true"
+        # LAN nodes keep their static resolvers. MagicDNS forwards to Blocky, a Cilium
+        # LoadBalancer IP, so a node whose Cilium agent is down could not resolve the
+        # registry to pull the Cilium image.
+        ++ lib.optionals hostConfig.staticNetwork [
+          "--accept-dns=false"
         ]
-        # Off-LAN nodes (e.g. cloud) reach 10.10.10.0/24 through the subnet routers
+        # Off-LAN nodes (e.g. cloud) resolve through MagicDNS and reach 10.10.10.0/24
+        # through the subnet routers
         ++ lib.optionals (!hostConfig.staticNetwork) [
+          "--accept-dns=true"
           "--accept-routes"
         ];
     };
