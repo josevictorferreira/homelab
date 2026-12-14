@@ -5,7 +5,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 84bfd5693afc3cb30cf057e538a204e05d9d0278
+    kubenix/hash: 9c5b66e257a09f1538a9b0b5f5b823f1e96ff231
   name: rgw-mirror
   namespace: backup
 spec:
@@ -39,7 +39,7 @@ spec:
                   # The backup user cannot create buckets; skip rclone's implicit CreateBucket.
                   export RCLONE_CONFIG_MINIO_NO_CHECK_BUCKET=true
 
-                  BUCKETS="imgproxy n8n-files open-webui-files oratoria-audio poise"
+                  BUCKETS="imgproxy n8n-files oratoria-audio poise"
 
                   for BUCKET in $BUCKETS; do
                     echo "--- Syncing $BUCKET ---"

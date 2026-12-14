@@ -10,7 +10,6 @@ let
   buckets = [
     "imgproxy"
     "n8n-files"
-    "open-webui-files"
     "oratoria-audio"
     "poise"
   ];

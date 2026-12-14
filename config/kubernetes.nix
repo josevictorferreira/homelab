@@ -20,7 +20,6 @@
       searxng = "10.10.10.107";
       immich = "10.10.10.108";
       scriberr = "10.10.10.109";
-      openwebui = "10.10.10.111";
       n8n = "10.10.10.112";
       alarm-server = "10.10.10.113";
       ntfy = "10.10.10.114";
@@ -82,7 +81,6 @@
 
   databases = {
     postgres = [
-      "openwebui"
       "n8n"
       "immich"
       "valoris_production"
