@@ -7,7 +7,7 @@ metadata:
   labels:
     app: hermes-agent
     component: gateway
-    kubenix/hash: e9a078036aa0fcde07379c1bd216e153f371b870
+    kubenix/hash: a60731a7dce1f16551585a6dbe6f076ca2a9bd79
   name: hermes-agent-gateway
   namespace: apps
 spec:
@@ -154,7 +154,7 @@ spec:
           envFrom:
             - secretRef:
                 name: hermes-agent-env
-          image: docker.io/nousresearch/hermes-agent:v1.0.2@sha256:5fa4f8ea8cdf7d9067d31a4aeb62cb60fd561ad1dc97c62f7943ff447ddaba5c
+          image: docker.io/nousresearch/hermes-agent:v1.0.4@sha256:84b5589e6e1127305f2843b2568a4b27506d9ceb94a1aa89e78c1cda9cfb5118
           imagePullPolicy: IfNotPresent
           name: gateway-multiplex
           ports:
@@ -290,7 +290,7 @@ spec:
               value: /opt/data
             - name: HERMES_HOME
               value: /opt/data
-          image: docker.io/nousresearch/hermes-agent:v1.0.2@sha256:5fa4f8ea8cdf7d9067d31a4aeb62cb60fd561ad1dc97c62f7943ff447ddaba5c
+          image: docker.io/nousresearch/hermes-agent:v1.0.4@sha256:84b5589e6e1127305f2843b2568a4b27506d9ceb94a1aa89e78c1cda9cfb5118
           imagePullPolicy: IfNotPresent
           name: sqlite-journal-mode
           resources:
@@ -367,7 +367,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: e9a078036aa0fcde07379c1bd216e153f371b870
+    kubenix/hash: a60731a7dce1f16551585a6dbe6f076ca2a9bd79
   name: hermes-agent-cli-wrapper
   namespace: apps
 ---
@@ -379,7 +379,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: e9a078036aa0fcde07379c1bd216e153f371b870
+    kubenix/hash: a60731a7dce1f16551585a6dbe6f076ca2a9bd79
   name: hermes-agent-gateway
   namespace: apps
 spec:
@@ -404,7 +404,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: e9a078036aa0fcde07379c1bd216e153f371b870
+    kubenix/hash: a60731a7dce1f16551585a6dbe6f076ca2a9bd79
   name: hermes-agent-dashboard
   namespace: apps
 spec:
@@ -433,7 +433,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: e9a078036aa0fcde07379c1bd216e153f371b870
+    kubenix/hash: a60731a7dce1f16551585a6dbe6f076ca2a9bd79
   name: hermes-agent-readonly
 rules:
   - apiGroups:
@@ -475,7 +475,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: e9a078036aa0fcde07379c1bd216e153f371b870
+    kubenix/hash: a60731a7dce1f16551585a6dbe6f076ca2a9bd79
   name: hermes-agent-readonly
 roleRef:
   apiGroup: rbac.authorization.k8s.io
