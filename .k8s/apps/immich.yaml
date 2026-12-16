@@ -11,7 +11,7 @@ metadata:
     app.kubernetes.io/name: server
     app.kubernetes.io/version: v3.2.0
     helm.sh/chart: immich-0.13.4
-    kubenix/hash: acdb0d715962cfac10184fe46261c8d6c8115e0a
+    kubenix/hash: 3a59cc120f964ccdb28c7f873e06885a46a641bb
   name: immich-server
   namespace: apps
 spec:
@@ -50,7 +50,7 @@ spec:
           envFrom:
             - secretRef:
                 name: immich-secret
-          image: ghcr.io/immich-app/immich-server:v3.4.2@sha256:fc880c1bf665b4aab1e74c15e56ab871225989cd546536e6b77e771869af06bd
+          image: ghcr.io/immich-app/immich-server:v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -133,7 +133,7 @@ metadata:
     app.kubernetes.io/name: immich
     app.kubernetes.io/version: v3.2.0
     helm.sh/chart: immich-0.13.4
-    kubenix/hash: acdb0d715962cfac10184fe46261c8d6c8115e0a
+    kubenix/hash: 3a59cc120f964ccdb28c7f873e06885a46a641bb
   name: immich-immich-config
   namespace: apps
 ---
@@ -152,7 +152,7 @@ metadata:
     app.kubernetes.io/service: immich-server
     app.kubernetes.io/version: v3.2.0
     helm.sh/chart: immich-0.13.4
-    kubenix/hash: acdb0d715962cfac10184fe46261c8d6c8115e0a
+    kubenix/hash: 3a59cc120f964ccdb28c7f873e06885a46a641bb
   name: immich-server
   namespace: apps
 spec:
@@ -188,7 +188,7 @@ metadata:
     app.kubernetes.io/name: server
     app.kubernetes.io/version: v3.2.0
     helm.sh/chart: immich-0.13.4
-    kubenix/hash: acdb0d715962cfac10184fe46261c8d6c8115e0a
+    kubenix/hash: 3a59cc120f964ccdb28c7f873e06885a46a641bb
   name: immich-server
   namespace: apps
 ---
@@ -204,7 +204,7 @@ metadata:
     app.kubernetes.io/name: server
     app.kubernetes.io/version: v3.2.0
     helm.sh/chart: immich-0.13.4
-    kubenix/hash: acdb0d715962cfac10184fe46261c8d6c8115e0a
+    kubenix/hash: 3a59cc120f964ccdb28c7f873e06885a46a641bb
   name: immich-server
   namespace: apps
 spec:
@@ -236,7 +236,7 @@ metadata:
     app.kubernetes.io/name: server
     app.kubernetes.io/version: v3.2.0
     helm.sh/chart: immich-0.13.4
-    kubenix/hash: acdb0d715962cfac10184fe46261c8d6c8115e0a
+    kubenix/hash: 3a59cc120f964ccdb28c7f873e06885a46a641bb
   name: immich-server
   namespace: apps
 spec:
