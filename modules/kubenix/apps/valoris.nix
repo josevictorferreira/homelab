@@ -130,6 +130,10 @@ in
               { name = "ghcr-registry-secret"; }
             ];
           };
+          # Paused 2026-12-19: Postgres's data volume is full and Ceph is at 96 %.
+          # The worker's scraping jobs are the main writer. Set back to 1 once
+          # there is space again.
+          controllers.main.replicas = 0;
           controllers.main.containers.main = {
             envFrom = [
               { secretRef.name = secretName; }
