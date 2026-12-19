@@ -1,0 +1,138 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 53611ab12ab088476e2f451a9a6546618e879aaa
+  name: mautrix-whatsapp
+  namespace: apps
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: mautrix-whatsapp
+  strategy:
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app: mautrix-whatsapp
+    spec:
+      containers:
+        - image: dock.mau.dev/mautrix/whatsapp:v0.2610.0@sha256:c807054cb015d0f5c90d20d85aac216d062b4a6f4ae834b931fd5e7f03e27391
+          name: mautrix-whatsapp
+          ports:
+            - containerPort: 29318
+              name: http
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          volumeMounts:
+            - mountPath: /data
+              name: data
+      imagePullSecrets:
+        - name: mau-registry-secret
+      initContainers:
+        - command:
+            - sh
+            - -c
+            - |
+              cp /config-src/config.yaml /data/config.yaml
+              cp /registration-src/registration.yaml /data/registration.yaml
+              chmod 644 /data/config.yaml /data/registration.yaml
+          image: busybox:1.37
+          name: copy-config
+          resources:
+            limits:
+              cpu: 50m
+              memory: 64Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          volumeMounts:
+            - mountPath: /data
+              name: data
+            - mountPath: /config-src
+              name: config
+              readOnly: true
+            - mountPath: /registration-src
+              name: registration
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: mautrix-whatsapp
+        - name: config
+          secret:
+            secretName: mautrix-whatsapp-config
+        - name: registration
+          secret:
+            secretName: mautrix-whatsapp-registration
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 53611ab12ab088476e2f451a9a6546618e879aaa
+  name: oci-mautrix-whatsapp
+spec:
+  accessModes:
+    - ReadWriteOnce
+  capacity:
+    storage: 1Gi
+  claimRef:
+    name: mautrix-whatsapp
+    namespace: apps
+  hostPath:
+    path: /var/lib/oci-volumes/mautrix-whatsapp
+    type: DirectoryOrCreate
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 53611ab12ab088476e2f451a9a6546618e879aaa
+  name: mautrix-whatsapp
+  namespace: apps
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: ""
+  volumeName: oci-mautrix-whatsapp
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 53611ab12ab088476e2f451a9a6546618e879aaa
+  name: mautrix-whatsapp
+  namespace: apps
+spec:
+  ports:
+    - name: http
+      port: 29318
+      targetPort: 29318
+  selector:
+    app: mautrix-whatsapp

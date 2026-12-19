@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sable
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: dc2312bcd9e52290abef4a95bba505507c2579a3
+    kubenix/hash: 279a8fe5c35165d6c7d631430ff338e2a9b813a1
     kubenix/module-instance: sable
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -38,7 +38,7 @@ spec:
     spec:
       automountServiceAccountToken: true
       containers:
-        - image: git.sable.moe/sableclient/sable-next:c34a0c8@sha256:9847ce3b221bc3f73e6ebef64e4079e914e4d8bbc1c11de34f33aaddcb257c72
+        - image: git.sable.moe/sableclient/sable-next:c34a0c8@sha256:74e4dfe39d47eaf3b8cd2b00c78934f71db5bafdb55b77813da6de5d8b41f0a8
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -103,7 +103,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sable
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: dc2312bcd9e52290abef4a95bba505507c2579a3
+    kubenix/hash: 279a8fe5c35165d6c7d631430ff338e2a9b813a1
     kubenix/module-instance: sable
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -124,7 +124,7 @@ metadata:
     app.kubernetes.io/name: sable
     app.kubernetes.io/service: sable
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: dc2312bcd9e52290abef4a95bba505507c2579a3
+    kubenix/hash: 279a8fe5c35165d6c7d631430ff338e2a9b813a1
     kubenix/module-instance: sable
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -153,7 +153,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: sable
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: dc2312bcd9e52290abef4a95bba505507c2579a3
+    kubenix/hash: 279a8fe5c35165d6c7d631430ff338e2a9b813a1
     kubenix/module-instance: sable
     kubenix/module-name: release
     kubenix/module-version: 1.0.0

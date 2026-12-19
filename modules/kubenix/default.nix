@@ -94,7 +94,11 @@ in
   # Oracle cluster on lab-oci-bk: modules/kubenix-oci -> .k8s-oci
   mkRendererOci = mkClusterRenderer {
     root = ../kubenix-oci;
-    clusterHomelab = homelab // { kubernetes = homelab.kubernetesOci; };
+    # kubernetesHome keeps the home settings reachable (shared Blocky config).
+    clusterHomelab = homelab // {
+      kubernetes = homelab.kubernetesOci;
+      kubernetesHome = homelab.kubernetes;
+    };
     drvName = "gen-k8s-manifests-oci";
   };
 }

@@ -1,0 +1,178 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    app.kubernetes.io/controller: main
+    app.kubernetes.io/instance: sable
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sable
+    helm.sh/chart: app-template-5.3.0
+    kubenix/hash: 743449a421fe8c91699e93c2fdd76911debac631
+    kubenix/module-instance: sable
+    kubenix/module-name: release
+    kubenix/module-version: 1.0.0
+  name: sable
+  namespace: apps
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/controller: main
+      app.kubernetes.io/instance: sable
+      app.kubernetes.io/name: sable
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        checksum/configMaps: f5e4583f9081798cf647d306d764ee38730ab568aa47c2149de70960157eaeda
+        sable.josevictor.me/config-hash: a8f67c02d4857dc11ac558e5af120d95a4d7712ffdeecf279cc383fe8b9de796
+      labels:
+        app.kubernetes.io/controller: main
+        app.kubernetes.io/instance: sable
+        app.kubernetes.io/name: sable
+    spec:
+      automountServiceAccountToken: true
+      containers:
+        - image: git.sable.moe/sableclient/sable-next:c34a0c8@sha256:74e4dfe39d47eaf3b8cd2b00c78934f71db5bafdb55b77813da6de5d8b41f0a8
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 30
+            timeoutSeconds: 5
+          name: main
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - mountPath: /app/config.json
+              name: config
+              readOnly: true
+              subPath: config.json
+      dnsPolicy: ClusterFirst
+      enableServiceLinks: false
+      hostIPC: false
+      hostNetwork: false
+      hostPID: false
+      serviceAccountName: default
+      volumes:
+        - configMap:
+            items:
+              - key: config.json
+                path: config.json
+            name: sable
+          name: config
+---
+apiVersion: v1
+data:
+  config.json: '{"allowCustomHomeservers":true,"branding":{"appName":"Sable"},"defaultHomeserver":0,"disableAccountSwitcher":false,"featuredCommunities":{"servers":[]},"hideUsernamePasswordFields":false,"homeserverList":["matrix.josevictor.me"],"settingsDefaults":{"spaceSort":"recent"}}'
+kind: ConfigMap
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    app.kubernetes.io/instance: sable
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sable
+    helm.sh/chart: app-template-5.3.0
+    kubenix/hash: 743449a421fe8c91699e93c2fdd76911debac631
+    kubenix/module-instance: sable
+    kubenix/module-name: release
+    kubenix/module-version: 1.0.0
+  name: sable
+  namespace: apps
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+    lbipam.cilium.io/ips: 100.104.138.109
+    lbipam.cilium.io/sharing-key: sable
+  labels:
+    app.kubernetes.io/instance: sable
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sable
+    app.kubernetes.io/service: sable
+    helm.sh/chart: app-template-5.3.0
+    kubenix/hash: 743449a421fe8c91699e93c2fdd76911debac631
+    kubenix/module-instance: sable
+    kubenix/module-name: release
+    kubenix/module-version: 1.0.0
+  name: sable
+  namespace: apps
+spec:
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: 8080
+  selector:
+    app.kubernetes.io/controller: main
+    app.kubernetes.io/instance: sable
+    app.kubernetes.io/name: sable
+  type: LoadBalancer
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    app.kubernetes.io/instance: sable
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: sable
+    helm.sh/chart: app-template-5.3.0
+    kubenix/hash: 743449a421fe8c91699e93c2fdd76911debac631
+    kubenix/module-instance: sable
+    kubenix/module-name: release
+    kubenix/module-version: 1.0.0
+  name: sable
+  namespace: apps
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: sable.josevictor.me
+      http:
+        paths:
+          - backend:
+              service:
+                name: sable
+                port:
+                  number: 8080
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - sable.josevictor.me
+      secretName: wildcard-tls

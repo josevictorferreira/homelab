@@ -227,6 +227,11 @@ let
         description = "Default IngressClass (kubenix.lib.defaultIngressClass).";
         default = "cilium";
       };
+      hostedNames = mkOption {
+        type = t.listOf t.str;
+        description = "Subdomains served by this cluster. Both Blockys resolve them to its loadBalancer.address.";
+        default = [ ];
+      };
     };
   };
 

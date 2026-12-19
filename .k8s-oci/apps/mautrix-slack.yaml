@@ -1,0 +1,138 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: cbcd778bcfe94fc7630bef3fe4d1ea840c7d4e46
+  name: mautrix-slack
+  namespace: apps
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: mautrix-slack
+  strategy:
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app: mautrix-slack
+    spec:
+      containers:
+        - image: dock.mau.dev/mautrix/slack:v0.2610.0@sha256:0de822d47926b7077322a4fa9f349cd024af13107ab4bc63a0962dc53ef72a63
+          name: mautrix-slack
+          ports:
+            - containerPort: 29333
+              name: http
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          volumeMounts:
+            - mountPath: /data
+              name: data
+      imagePullSecrets:
+        - name: mau-registry-secret
+      initContainers:
+        - command:
+            - sh
+            - -c
+            - |
+              cp /config-src/config.yaml /data/config.yaml
+              cp /registration-src/registration.yaml /data/registration.yaml
+              chmod 644 /data/config.yaml /data/registration.yaml
+          image: busybox:1.37
+          name: copy-config
+          resources:
+            limits:
+              cpu: 50m
+              memory: 64Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          volumeMounts:
+            - mountPath: /data
+              name: data
+            - mountPath: /config-src
+              name: config
+              readOnly: true
+            - mountPath: /registration-src
+              name: registration
+              readOnly: true
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: mautrix-slack-v2
+        - name: config
+          secret:
+            secretName: mautrix-slack-config
+        - name: registration
+          secret:
+            secretName: mautrix-slack-registration
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: cbcd778bcfe94fc7630bef3fe4d1ea840c7d4e46
+  name: oci-mautrix-slack-v2
+spec:
+  accessModes:
+    - ReadWriteOnce
+  capacity:
+    storage: 1Gi
+  claimRef:
+    name: mautrix-slack-v2
+    namespace: apps
+  hostPath:
+    path: /var/lib/oci-volumes/mautrix-slack-v2
+    type: DirectoryOrCreate
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: cbcd778bcfe94fc7630bef3fe4d1ea840c7d4e46
+  name: mautrix-slack-v2
+  namespace: apps
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: ""
+  volumeName: oci-mautrix-slack-v2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: cbcd778bcfe94fc7630bef3fe4d1ea840c7d4e46
+  name: mautrix-slack
+  namespace: apps
+spec:
+  ports:
+    - name: http
+      port: 29333
+      targetPort: 29333
+  selector:
+    app: mautrix-slack

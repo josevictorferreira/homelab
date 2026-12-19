@@ -4,9 +4,10 @@ let
   app = "sable";
   namespace = homelab.kubernetes.namespaces.applications;
   image = {
-    # Upstream sable-next nightly (26.12.3-nightly.4.1132.gc34a0c), linux/amd64.
+    # Upstream sable-next nightly (26.12.3-nightly.4.1132.gc34a0c). Index digest
+    # (amd64 + arm64): it also runs on the Oracle node.
     repository = "git.sable.moe/sableclient/sable-next";
-    tag = "c34a0c8@sha256:9847ce3b221bc3f73e6ebef64e4079e914e4d8bbc1c11de34f33aaddcb257c72";
+    tag = "c34a0c8@sha256:74e4dfe39d47eaf3b8cd2b00c78934f71db5bafdb55b77813da6de5d8b41f0a8";
     pullPolicy = "IfNotPresent";
   };
   port = 8080;

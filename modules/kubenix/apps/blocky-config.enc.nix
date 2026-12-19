@@ -4,15 +4,29 @@
 , ...
 }:
 
+# Rendered for both clusters (modules/kubenix-oci imports this file), so the
+# home Blocky and the Oracle Blocky answer the same: home services -> home
+# ingress, names in kubernetesOci.hostedNames -> the Oracle node.
 let
   namespace = homelab.kubernetes.namespaces.applications;
+
+  home = homelab.kubernetesHome or homelab.kubernetes;
+  oci = homelab.kubernetesOci;
+  isOci = homelab ? kubernetesHome;
 
   dnsHosts = lib.mapAttrsToList
     (
       serviceName: _ipAddress:
-        "${kubenix.lib.domainFor serviceName} = ${homelab.kubernetes.loadBalancer.address}"
+        "${kubenix.lib.domainFor serviceName} = ${home.loadBalancer.address}"
     )
-    homelab.kubernetes.loadBalancer.services;
+    home.loadBalancer.services;
+
+  ociHosts = builtins.listToAttrs (map
+    (name: {
+      name = kubenix.lib.domainFor name;
+      value = oci.loadBalancer.address;
+    })
+    oci.hostedNames);
 
   # MagicDNS suffix for Tailscale - forward to unbound on subnet routers
   magicDnsSuffix = "tail96fefe.ts.net";
@@ -27,10 +41,12 @@ let
 
     # Conditional forwarding for Tailscale MagicDNS zone
     # Forwards to unbound on alpha+beta (port 1053) which proxies to 100.100.100.100
+    # The Oracle node runs tailscaled itself, so it asks MagicDNS directly.
     conditional = {
       fallbackUpstream = false;
       mapping = {
-        "${magicDnsSuffix}" = "tcp+udp:10.10.10.200:1053,tcp+udp:10.10.10.201:1053";
+        "${magicDnsSuffix}" =
+          if isOci then "100.100.100.100" else "tcp+udp:10.10.10.200:1053,tcp+udp:10.10.10.201:1053";
       };
     };
 
@@ -58,8 +74,9 @@ let
               dnsHosts
           )
         // {
-          "${homelab.domain}" = homelab.kubernetes.loadBalancer.address;
-        };
+          "${homelab.domain}" = home.loadBalancer.address;
+        }
+        // ociHosts;
     };
 
     blocking = {
@@ -93,7 +110,9 @@ let
     };
 
     fqdnOnly.enable = true;
-
+  }
+  # Shared cache between the home replicas; the single Oracle replica has none.
+  // lib.optionalAttrs (!isOci) {
     redis = {
       address = "redis-headless";
       password = kubenix.lib.secretsFor "redis_password";

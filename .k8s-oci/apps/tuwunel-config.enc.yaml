@@ -1,0 +1,92 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    annotations:
+        kubenix/k8s-version: "1.32"
+        kubenix/project-name: ze-homelab
+    labels:
+        kubenix/hash: b5313f02c4dd3a585173d94af68a1601aa034e3e
+    name: tuwunel-config
+    namespace: apps
+stringData:
+    tuwunel.toml: ENC[AES256_GCM,data:Td91nIEUU4hCKgkPdZ8JUK0we3hxsFfj9aQqBOSRc38cNJRDq9CUO/GFvkyXCjnQnVHpbV8Dq6oed2jVE5uYgVgdE/7EhCt6CNs3FC2Ym8b4tugHL3NwOn06GqCkXTqDYyRswqvjZkDtHxcqPRJx3aogM68fHN2BrTwdjX1GKajKMLVBEQ2bINk4R+IZ8DH1Yci/c3qqu3tzRdnUROsIbVS8K2quj2T7a6/d5iukTP5lQpt2Kfarv7f505hbBsoIkI99iar6Yoy3wpll3+hK+xsgyt59PspT/78F/ILrHcaTP/iiXVVOkIIuXpfoY+7jYZlIyq2hOeUYknByn9G/KzxKNhh4lHphS+4r7cn/+/7Euxtl1uN3wj01CxQYEfittZ8UkRj++AaluLZMSWmolNvLLjij3vakTqZdlX/6+uu+Uom0dRZEDT80tQnStRlbD04mXWKK1z+JbSCq/kWMCJsOAr5BJIHEmikCG8t8PGa/ahUnjMyWeVpDBB6LRGEmKYBt0JSRQRaLy1REpwoxY3lY95oI6k3YmyWbPfsJPpBKf6bj+9Way1QAoxtS85919DhJk/GBJNjvymIvvoZGAwMKoi/aaqR0o5uUka4IvD1v1ygwea23IWlo8/FG3ZFS6DG4VGQ0XiWkBsKZA8aT8yFW3MfZLy04h6V7w9ovTDv85CuYEuWbWsvQo2BRToZo/ALOwX3ISRCnY7pSHX+aJYzv4u/u+qcYsIQvUwK/qihLYa38xsfvC9+3Nw8JjzBQvCT6dZv5WxKyFT22TYBAD/mQjTxBcBWakuuks4ukJTa0cNU1J0WFQrePkRL622eJWgo9E8+KVFbrAgeLy8d1aisppCT55QHzap/CQ3ICRwch1euUadK7K9GNgoo7LPm0OCrW/V74oPMnevj41VyOCg4d/TbUQ+ub6HoBTTVBXugOugaUNCm+aMdAfJSGJQHXKX0DjYSiXiHVi8y3DM+sc2Lkq6HSoOq8ZzIXR/BT+VZWsV5c0LFrIHCr495EimNSA7CAtE/1xzuOUcpYf+PxaDjS5pBM5gJpSh2AFGJgLsZd9N50Y9VF+3F1gQaJdaq6raGj2LH12Ry1Cou73/Be3D9UPhYwCaKiI6S0NN9/fmmjAeTRPGVUIPKEPuXDjwPhKg1iCiUdc8HKCNfvOBILtGMGKpwVME4AJmWDjg==,iv:/oU5szoZk3OJcxnobP97phz6BWO+BCfRaGpXtt3n3P8=,tag:OPc6UH6awm+yhnIDbmCoGw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBMWUhmYk1ncVR4ZjFOeWZh
+            NGRlQmhLTXZ1dkgvS3h2QVlEUTJyWXV6OXpNClorME1zZFF3T0ZuRHRkdEd4bWZp
+            dS84U211ZDU5cjVNT0VaWXpOR2twTUkKLS0tIHcyOHZscXdndFBBNDRuak5neTBi
+            RTRuYTRIUzlIa3hZVGIzSGlhVXZGMFUK/ArFHZo1n3xcMfOXqVk+w0zN7N5pwOZ3
+            pGLxiarMa94eesnlSu34JFrPlS2ixO/IKmpNrTxJ6ml7PrkCogT46Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age16yrhmz8fytj7j9ns80zl40zjcdfd3pdxh48ld7ys7veea774udtqfn9jyx
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBzR3hYVHVFY1BSUXhhN3NV
+            WFd6TDJZa3ZGYzh0K1ArQng3SUNBWm04elVFCkloYWdidTkycVh1a01QNElyV0ZS
+            VWg2eXRic2JVZThsdmRUYkRMRkJBRkEKLS0tIHdBRWJHTEszbWprdGZWa2ZjRkRv
+            Rzg2ZHhOSW1tWWNWd3hoVnpDdXhWREEKVJuk6/v4eBygKffe0LCKerNdht61s40n
+            gpbp8lKyMOto1LqP6ix8/SSDDuy8BuCa4UUw+ZHM+5OTItrz0QGPyw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jx9qu5p0ycvymrl2gykd9z3w8x8n67jxnatxs49j7qzspjr6asqqf8u35h
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBXS3dqQjhLWlAyaTFhL0pR
+            bmtZWVVhQi9RbU1kZkZsWU1oelFBTytYbjNvCkZaaEIycE9zcFIwamVBV3FGZTk3
+            ZkMwQ2RKOHJFNGNhS0gyOG51SzBpN2cKLS0tIE1FaDlhbzJsMTRaaC9ROUFMbGx0
+            ZW9jWDl5RnV2ZGcxK3FmNU1KejU4NkkK3dht8uujHff7Dg+7mmtFJlGan6pc9vwK
+            S1PQeXD2IzgbGdOX8CeMhCAO12O//NuvavXSAlEZXv6PCQjkZOKYqQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1myzhwq67gu5zrfk8fvs0p7mh5fk67d20ltwqf9325ya83lm06ytsyax3j2
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-19T19:20:13Z"
+    mac: ENC[AES256_GCM,data:qWisV7G28428qXm2T5Pd2701DnbowK1hE6xFnXk201P5nfH+e7xq+NK0Esosy916yiRxGee6cQj8yLRjSbHUqkY/SeWUo7bbJeoyC4SHFgR9hCLAMAeECoNTiQ/LbMrcxU+K2ZPxqj6cHiY3ZD2i9pFP7BlwyrB+Z5LjVF8yMxY=,iv:nWjN5SPxKoyVWSksurd3J3mfWjJEYtwmdTpLfTItwrE=,tag:NrQmLO3T9+WewhgJGldBbQ==,type:str]
+    version: 3.13.3
+---
+apiVersion: v1
+kind: Secret
+metadata:
+    annotations:
+        kubenix/k8s-version: "1.32"
+        kubenix/project-name: ze-homelab
+    labels:
+        kubenix/hash: b5313f02c4dd3a585173d94af68a1601aa034e3e
+    name: tuwunel-env
+    namespace: apps
+stringData:
+    TUWUNEL_EMERGENCY_PASSWORD: ENC[AES256_GCM,data:x2AGJUXCHPD0Ye0kDyu0uQCwSVCDC5QTdGq31Cmxys2CuPtORqKRG+ka,iv:oY0f2k7YcXzjk2cwjteZ53qo5qIqup32Jt4UPzT2pe4=,tag:D2trBtlyaL6rdz6pR9oSCg==,type:str]
+    registration_token: ENC[AES256_GCM,data:EAgCCoW5E2c98VYQxHXV/Hs2wVdqn1wK7ho4xErtKu+cxE2E4KwQYIw=,iv:doVIJkOsdKF1QEJoadcbvz1UNd4JcOykA9yIOvK8l10=,tag:CoQAyIve0Zuf8DQFuUqfmQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBMWUhmYk1ncVR4ZjFOeWZh
+            NGRlQmhLTXZ1dkgvS3h2QVlEUTJyWXV6OXpNClorME1zZFF3T0ZuRHRkdEd4bWZp
+            dS84U211ZDU5cjVNT0VaWXpOR2twTUkKLS0tIHcyOHZscXdndFBBNDRuak5neTBi
+            RTRuYTRIUzlIa3hZVGIzSGlhVXZGMFUK/ArFHZo1n3xcMfOXqVk+w0zN7N5pwOZ3
+            pGLxiarMa94eesnlSu34JFrPlS2ixO/IKmpNrTxJ6ml7PrkCogT46Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age16yrhmz8fytj7j9ns80zl40zjcdfd3pdxh48ld7ys7veea774udtqfn9jyx
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBzR3hYVHVFY1BSUXhhN3NV
+            WFd6TDJZa3ZGYzh0K1ArQng3SUNBWm04elVFCkloYWdidTkycVh1a01QNElyV0ZS
+            VWg2eXRic2JVZThsdmRUYkRMRkJBRkEKLS0tIHdBRWJHTEszbWprdGZWa2ZjRkRv
+            Rzg2ZHhOSW1tWWNWd3hoVnpDdXhWREEKVJuk6/v4eBygKffe0LCKerNdht61s40n
+            gpbp8lKyMOto1LqP6ix8/SSDDuy8BuCa4UUw+ZHM+5OTItrz0QGPyw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jx9qu5p0ycvymrl2gykd9z3w8x8n67jxnatxs49j7qzspjr6asqqf8u35h
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBXS3dqQjhLWlAyaTFhL0pR
+            bmtZWVVhQi9RbU1kZkZsWU1oelFBTytYbjNvCkZaaEIycE9zcFIwamVBV3FGZTk3
+            ZkMwQ2RKOHJFNGNhS0gyOG51SzBpN2cKLS0tIE1FaDlhbzJsMTRaaC9ROUFMbGx0
+            ZW9jWDl5RnV2ZGcxK3FmNU1KejU4NkkK3dht8uujHff7Dg+7mmtFJlGan6pc9vwK
+            S1PQeXD2IzgbGdOX8CeMhCAO12O//NuvavXSAlEZXv6PCQjkZOKYqQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1myzhwq67gu5zrfk8fvs0p7mh5fk67d20ltwqf9325ya83lm06ytsyax3j2
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-19T19:20:13Z"
+    mac: ENC[AES256_GCM,data:qWisV7G28428qXm2T5Pd2701DnbowK1hE6xFnXk201P5nfH+e7xq+NK0Esosy916yiRxGee6cQj8yLRjSbHUqkY/SeWUo7bbJeoyC4SHFgR9hCLAMAeECoNTiQ/LbMrcxU+K2ZPxqj6cHiY3ZD2i9pFP7BlwyrB+Z5LjVF8yMxY=,iv:nWjN5SPxKoyVWSksurd3J3mfWjJEYtwmdTpLfTItwrE=,tag:NrQmLO3T9+WewhgJGldBbQ==,type:str]
+    version: 3.13.3
