@@ -5,7 +5,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: d6309a46f075d27794895c58ce2ef8ab9dcf7c4f
+    kubenix/hash: b71d9da5df84a02d143f0b83ce4125524b230d27
   name: postgresql
   namespace: databases
 spec:
@@ -83,7 +83,7 @@ spec:
       cpu: 250m
       memory: 1Gi
   storage:
-    size: 45Gi
+    size: 55Gi
     storageClass: rook-ceph-block
   superuserSecret:
     name: postgresql-superuser
