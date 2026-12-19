@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 606c8c43fea272db5dc18271eaabbd104489e9d8
+  name: apps
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 606c8c43fea272db5dc18271eaabbd104489e9d8
+  name: cert-manager
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 606c8c43fea272db5dc18271eaabbd104489e9d8
+  name: databases

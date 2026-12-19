@@ -187,8 +187,9 @@ let
   # Manifests (full pipeline with git rollback)
   # ============================================================================
 
-  manifests =
-    mkCommand "manifests" "Full manifest pipeline with rollback on failure"
+  mkManifests =
+    { name, dir, lock, renderer }:
+    mkCommand name "Full manifest pipeline for ${dir} with rollback on failure"
       (
         [
           pkgs.coreutils
@@ -213,9 +214,9 @@ let
             echo ""
             echo "ERROR: Pipeline failed. Rolling back .k8s to previous state..."
             # Remove untracked .tmp files created during vals eval
-            find ${manifestsDir} -type f -name '*.yaml.tmp' -delete 2>/dev/null || true
-            find ${manifestsDir} -type f -name '*.yml.tmp' -delete 2>/dev/null || true
-            git checkout ${manifestsDir}
+            find ${dir} -type f -name '*.yaml.tmp' -delete 2>/dev/null || true
+            find ${dir} -type f -name '*.yml.tmp' -delete 2>/dev/null || true
+            git checkout ${dir}
             echo "Rollback complete. .k8s folder restored to git state."
           fi
         }
@@ -235,29 +236,30 @@ let
         secretsFile="secrets/k8s-secrets.enc.yaml"
         if [ -f "''${secretsFile}" ]; then
           currentSecretsSum="$(sha256sum "''${secretsFile}" | cut -d' ' -f1)"
-          storedSecretsSum="$(awk -v p="__secrets_checksum__" 'BEGIN{FS="\t"} $1==p {print $2}' "${lockFile}" 2>/dev/null || true)"
+          storedSecretsSum="$(awk -v p="__secrets_checksum__" 'BEGIN{FS="\t"} $1==p {print $2}' "${lock}" 2>/dev/null || true)"
           if [ "''${currentSecretsSum}" != "''${storedSecretsSum}" ]; then
             echo "Secrets file changed - forcing regeneration of all manifests"
             # Remove generated yaml files to force fresh generation
-            find ${manifestsDir} -mindepth 2 -type f \
+            find ${dir} -mindepth 2 -type f \
               \( -name '*.enc.yaml' -o -name '*.enc.yml' \) \
-              -not -path '${manifestsDir}/flux-system/*' -delete 2>/dev/null || true
+              -not -path '${dir}/flux-system/*' -delete 2>/dev/null || true
           fi
         fi
 
         echo "[1/4] gmanifests"
-        HOMELAB_REPO_PATH="$PWD" nix build .#gen-manifests --impure --show-trace
-        find ${manifestsDir} -mindepth 1 -maxdepth 1 -type d \
+        mkdir -p ${dir}
+        HOMELAB_REPO_PATH="$PWD" nix build .#${renderer} --impure --show-trace
+        find ${dir} -mindepth 1 -maxdepth 1 -type d \
           ! \( -name 'flux-system' \) -exec rm -rf {} +
-        cp -rf result/* ${manifestsDir}
+        cp -rf result/* ${dir}
         rm -rf result
-        find ${manifestsDir} -type f -exec chmod 0644 {} +
-        find ${manifestsDir} -type d -exec chmod 0755 {} +
+        find ${dir} -type f -exec chmod 0644 {} +
+        find ${dir} -type d -exec chmod 0755 {} +
 
         echo "[2/4] vmanifests"
-        find ${manifestsDir} -mindepth 2 -type f \
+        find ${dir} -mindepth 2 -type f \
           \( -name '*.enc.yaml' -o -name '*.enc.yml' \) \
-          -not -path '${manifestsDir}/flux-system/*' -print0 \
+          -not -path '${dir}/flux-system/*' -print0 \
           | while IFS= read -r -d "" f; do
             if yq -e 'select(has("sops") and (.sops.mac // "" != ""))' "''${f}" >/dev/null 2>&1; then
               echo "Skipping (already encrypted): ''${f}"
@@ -275,14 +277,14 @@ let
           done
 
         echo "[3/4] umanifests"
-        LOCK_FILE="${lockFile}"
+        LOCK_FILE="${lock}"
         touch "''${LOCK_FILE}"
         tmp="''${LOCK_FILE}.tmp"
         : > "''${tmp}"
 
-        find ${manifestsDir} -mindepth 2 -type f \
+        find ${dir} -mindepth 2 -type f \
           \( -name '*.enc.yaml' -o -name '*.enc.yml' \) \
-          -not -path '${manifestsDir}/flux-system/*' -print0 \
+          -not -path '${dir}/flux-system/*' -print0 \
           | while IFS= read -r -d "" f; do
             new_sum="$(sha256sum "''${f}" | cut -d' ' -f1)"
             old_sum="$(awk -v p="''${f}" 'BEGIN{FS="\t"} $1==p {print $2}' "''${LOCK_FILE}" || true)"
@@ -309,9 +311,9 @@ let
         mv "''${tmp}" "''${LOCK_FILE}"
 
         echo "[4/4] emanifests"
-        find ${manifestsDir} -mindepth 2 -type f \
+        find ${dir} -mindepth 2 -type f \
           \( -name '*.enc.yaml' -o -name '*.enc.yml' \) \
-          -not -path '${manifestsDir}/flux-system/*' -print0 \
+          -not -path '${dir}/flux-system/*' -print0 \
           | while IFS= read -r -d "" f; do
             if yq -e 'select(has("sops") and (.sops.mac // "" != ""))' "''${f}" >/dev/null 2>&1; then
               echo "Skipping (already encrypted): ''${f}"
@@ -325,6 +327,22 @@ let
         ROLLBACK_NEEDED=false
         echo "Done."
       '';
+
+  # Home cluster
+  manifests = mkManifests {
+    name = "manifests";
+    dir = manifestsDir;
+    lock = lockFile;
+    renderer = "gen-manifests";
+  };
+
+  # Separate k3s cluster on lab-oci-bk
+  manifests-oci = mkManifests {
+    name = "manifests-oci";
+    dir = ".k8s-oci";
+    lock = "manifests-oci.lock";
+    renderer = "gen-manifests-oci";
+  };
 
   # ============================================================================
   # Kubernetes
@@ -853,6 +871,7 @@ in
     run_gdeploy
     secrets
     manifests
+    manifests-oci
     kubesync
     reconcile
     events

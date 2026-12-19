@@ -162,6 +162,7 @@
         in
         {
           gen-manifests = kubenixModule.mkRenderer system sysPkgs;
+          gen-manifests-oci = kubenixModule.mkRendererOci system sysPkgs;
           terraform-oci = terranix.lib.terranixConfiguration {
             inherit system;
             modules = [ ./terraform/oci/config.nix ];
@@ -180,6 +181,7 @@
             run_gdeploy
             secrets
             manifests
+            manifests-oci
             kubesync
             reconcile
             events

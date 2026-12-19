@@ -1,4 +1,4 @@
-.PHONY: lgroups check ddeploy deploy gdeploy secrets manifests kubesync wusbiso docker-build docker-login docker-init-repo docker-push lint format backup-postgres restore-postgres reconcile events backup-rgw backup-etcd backup-verify images images-outdated images-check push-openclaw-debian ghcr-size tf push-cache matrix-transcript help
+.PHONY: lgroups check ddeploy deploy gdeploy secrets manifests manifests-oci kubesync wusbiso docker-build docker-login docker-init-repo docker-push lint format backup-postgres restore-postgres reconcile events backup-rgw backup-etcd backup-verify images images-outdated images-check push-openclaw-debian ghcr-size tf push-cache matrix-transcript help
 
 .DEFAULT_GOAL := help
 
@@ -24,6 +24,9 @@ secrets: ## Edit the secrets files.
 
 manifests: ## Fully render k8s manifests, including generating secrets and encrypting them.
 	@nix run .#manifests
+
+manifests-oci: ## Same pipeline for the Oracle cluster (modules/kubenix-oci -> .k8s-oci).
+	@nix run .#manifests-oci
 
 kubesync: ## Write kubeconfig from the cluster to kubectl config.
 	@nix run .#kubesync

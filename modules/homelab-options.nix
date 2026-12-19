@@ -217,6 +217,16 @@ let
         description = "List of folder names in shared storage that need to be backed up.";
         default = [];
       };
+      storageClass = mkOption {
+        type = t.str;
+        description = "Default StorageClass for PVCs (kubenix.lib.defaultStorageClass).";
+        default = "rook-ceph-block";
+      };
+      ingressClass = mkOption {
+        type = t.str;
+        description = "Default IngressClass (kubenix.lib.defaultIngressClass).";
+        default = "cilium";
+      };
     };
   };
 
@@ -279,6 +289,10 @@ let
               type = t.str;
               description = "Path to Kubernetes manifests.";
             };
+            manifestsOci = mkOption {
+              type = t.str;
+              description = "Path to the Oracle cluster's Kubernetes manifests.";
+            };
             secrets = mkOption {
               type = t.str;
               description = "Path to secrets storage.";
@@ -303,6 +317,10 @@ let
       kubernetes = mkOption {
         type = kubernetesConfigType;
         description = "Kubernetes cluster configuration.";
+      };
+      kubernetesOci = mkOption {
+        type = kubernetesConfigType;
+        description = "Configuration of the separate single-node k3s cluster on lab-oci-bk.";
       };
     };
   };

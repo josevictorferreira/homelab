@@ -8,6 +8,7 @@ let
   users = import ./users.nix { inherit lib; };
   nodes = import ./nodes.nix { inherit lib; };
   kubernetes = import ./kubernetes.nix;
+  kubernetesOci = import ./kubernetes-oci.nix;
 in
 {
   config.homelab = {
@@ -33,10 +34,11 @@ in
       kubernetes = "${root}/kubernetes";
       kubenix = "${kubernetes}/kubenix";
       manifests = "${root}/.k8s";
+      manifestsOci = "${root}/.k8s-oci";
       secrets = "${root}/secrets";
       config = "${root}/config";
     };
 
-    inherit users nodes kubernetes;
+    inherit users nodes kubernetes kubernetesOci;
   };
 }

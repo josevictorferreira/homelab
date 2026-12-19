@@ -113,8 +113,8 @@ rec {
 
   objectStoreEndpoint = "http://rook-ceph-rgw-ceph-objectstore.${homelab.kubernetes.namespaces.storage}.svc.cluster.local";
 
-  defaultStorageClass = "rook-ceph-block";
-  defaultIngressClass = "cilium";
+  defaultStorageClass = homelab.kubernetes.storageClass;
+  defaultIngressClass = homelab.kubernetes.ingressClass;
   # Ingresses using defaultTLSSecret must NOT carry a cert-manager.io/cluster-issuer
   # annotation: system/cert-manager.nix already issues `wildcard-certificate` into
   # this secret in every namespace. The annotation makes ingress-shim create a second

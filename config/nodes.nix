@@ -45,6 +45,8 @@ rec {
         "system-admin"
         "tailscale"
         "offsite-backup"
+        # Separate single-node k3s cluster (Matrix + Blocky), not part of home.
+        "k8s-standalone"
       ];
     };
     lab-alpha-cp = {

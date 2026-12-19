@@ -16,7 +16,9 @@ let
 
       here = map
         (e: {
-          path = builtins.toString "${dir}/${e.name}";
+          # Path arithmetic (not string interpolation) keeps the file inside the
+          # flake source, so relative imports between module trees resolve.
+          path = dir + "/${e.name}";
           rel = if rel == "" then e.name else "${rel}/${e.name}";
         })
         files;
@@ -24,7 +26,7 @@ let
       below = lib.concatMap
         (e:
           discover
-            (builtins.toString "${dir}/${e.name}")
+            (dir + "/${e.name}")
             (if rel == "" then e.name else "${rel}/${e.name}")
         )
         dirs;
@@ -35,29 +37,32 @@ let
     let segs = lib.splitString "/" rel;
     in builtins.any (seg: lib.hasPrefix "_" seg) segs;
 
-  modules =
-    let ds = discover ./. "";
-    in lib.filter (m: !(hasIgnoredSegment m.rel)) ds;
+  modulesIn = root:
+    lib.filter (m: !(hasIgnoredSegment m.rel)) (discover root "");
 
-  kubenixModule = kubenix // {
-    lib = (import (kubenix + "/lib/default.nix") {
-      inherit lib pkgs;
-    }) // (import ./_lib { inherit pkgs homelab; });
-  };
-
-  evalModule = system: filePath:
-    (kubenixModule.evalModules.${system} {
-      modules = [
-        ./_base.nix
-        filePath
-      ];
-      specialArgs = {
-        kubenix = kubenixModule;
-        inherit homelab;
+  # One renderer per cluster. Every cluster shares ./_base.nix and ./_lib; only
+  # the source folder and the `homelab.kubernetes` settings differ.
+  mkClusterRenderer = { root, clusterHomelab, drvName }:
+    let
+      kubenixModule = kubenix // {
+        lib = (import (kubenix + "/lib/default.nix") {
+          inherit lib pkgs;
+        }) // (import ./_lib { inherit pkgs; homelab = clusterHomelab; });
       };
-    }).config.kubernetes.resultYAML;
 
-  mkRenderer = system: pkgs:
+      evalModule = system: filePath:
+        (kubenixModule.evalModules.${system} {
+          modules = [
+            ./_base.nix
+            filePath
+          ];
+          specialArgs = {
+            kubenix = kubenixModule;
+            homelab = clusterHomelab;
+          };
+        }).config.kubernetes.resultYAML;
+    in
+    system: pkgs:
     let
       copyCmds = lib.concatStringsSep "\n" (map
         (m:
@@ -70,14 +75,26 @@ let
             echo "Copied ${m.rel} to $out/${dest}"
           ''
         )
-        modules);
+        (modulesIn root));
     in
-    pkgs.runCommand "gen-k8s-manifests" { } ''
+    pkgs.runCommand drvName { } ''
       set -euo pipefail
       mkdir -p "$out"
       ${copyCmds}
     '';
 in
 {
-  inherit mkRenderer;
+  # Home cluster: modules/kubenix -> .k8s
+  mkRenderer = mkClusterRenderer {
+    root = ./.;
+    clusterHomelab = homelab;
+    drvName = "gen-k8s-manifests";
+  };
+
+  # Oracle cluster on lab-oci-bk: modules/kubenix-oci -> .k8s-oci
+  mkRendererOci = mkClusterRenderer {
+    root = ../kubenix-oci;
+    clusterHomelab = homelab // { kubernetes = homelab.kubernetesOci; };
+    drvName = "gen-k8s-manifests-oci";
+  };
 }
