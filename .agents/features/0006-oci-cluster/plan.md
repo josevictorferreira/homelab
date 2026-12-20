@@ -63,3 +63,24 @@ NixOS + kubenix → `.k8s-oci/` → its own Flux.
 2. OK with stock k3s (traefik/servicelb/local-path) instead of Cilium on OCI?
 3. Planned downtime window for phase 5.
 4. Should the MinIO offsite mirror on OCI be capped/trimmed to make room (it is the only thing competing for disk)?
+
+## Status (2026-12-20)
+
+- Phases 0–5 done. Cutover 10:49 → 11:02 (-03): commits 6501e5f3 (home stop + reader),
+  d6398b31 (reader 64Mi LimitRange minimum), 6b254561 (Oracle live + reroute).
+- Verified: tuwunel volume byte-identical (13.27 GB), bridge volumes identical with ownership
+  restored, bridge DBs restored (only vchord's own table missing — extension not on the Oracle
+  image, bridges don't use it); both Blockys send matrix./sable. to the Oracle node; HTTPS via
+  traefik; home pods reach tuwunel through the selectorless Service; Discord bridge reconnected.
+- Rollback copy: home PVCs `tuwunel-data-v2`, `mautrix-*` and DBs `mautrix_*_v2` untouched.
+
+### Open
+
+1. `josevictor.me/.well-known/matrix` (home Cilium ingress → EndpointSlice on the tailnet IP)
+   times out, although every node reaches 100.104.138.109:8008. Only clients that discover the
+   homeserver from the bare `josevictor.me` name are affected; matrix.josevictor.me works.
+2. Tailscale admin console: add 100.104.138.109 as a second nameserver (needs the user), or
+   tailnet DNS stops at night with home.
+3. tuwunel-media-retention: suspended at home; needs an arm64 backup-toolbox to run on Oracle.
+4. No backup yet for the Oracle Postgres / tuwunel host folders.
+5. Phase 6: one real night with home off, then the user decides when to delete the home copies.
