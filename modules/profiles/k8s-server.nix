@@ -132,7 +132,7 @@ in
         description = "Route the Oracle node's tailnet IP via tailscale0 in the main table";
         after = [ "tailscaled.service" ];
         partOf = [ "tailscaled.service" ];
-        wantedBy = [ "tailscaled.service" ];
+        wantedBy = [ "multi-user.target" "tailscaled.service" ];
         path = [ pkgs.iproute2 ];
         serviceConfig = {
           Type = "oneshot";
