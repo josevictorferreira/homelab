@@ -1,4 +1,9 @@
-{ kubenix, homelab, pkgs, ... }:
+{
+  kubenix,
+  homelab,
+  pkgs,
+  ...
+}:
 
 let
   # Use root PVC with subPath to avoid overlapping CephFS mount issues
@@ -13,12 +18,14 @@ in
       # raw.githubusercontent.com, which helm cannot fetch inside the Nix
       # sandbox; drop those schema files so `helm template` can run.
       chart = pkgs.runCommand "immich-chart" { } ''
-        cp -r ${kubenix.lib.helm.fetch {
-          chartUrl = "oci://ghcr.io/immich-app/immich-charts/immich";
-          chart = "immich";
-          version = "0.13.4";
-          sha256 = "sha256-Nj9kifEjGhulJ2+9ktv58wAFYiCLuxH9Q04TOyKC4x8=";
-        }} $out
+        cp -r ${
+          kubenix.lib.helm.fetch {
+            chartUrl = "oci://ghcr.io/immich-app/immich-charts/immich";
+            chart = "immich";
+            version = "0.14.0";
+            sha256 = "sha256-+3CgspyHhIQqZsoSpYGa4M0M5psZWqTcXN1M7vzn6DU=";
+          }
+        } $out
         chmod -R u+w $out
         grep -rl --include=values.schema.json 'https://' $out | xargs -r rm
       '';
@@ -74,7 +81,7 @@ in
           controllers.main.containers.main = {
             image = {
               repository = "ghcr.io/immich-app/immich-server";
-              tag = "v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440";
+              tag = "v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0";
               pullPolicy = "IfNotPresent";
             };
             # v3.4.2 startup exceeds the chart's hardcoded startup-probe budget

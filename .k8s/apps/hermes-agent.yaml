@@ -7,7 +7,7 @@ metadata:
   labels:
     app: hermes-agent
     component: gateway
-    kubenix/hash: 93291371c0641d53632e4f3c172a92e7a74d9275
+    kubenix/hash: 3bea2d4c7d1355310d24fed1501b8b256bc29672
   name: hermes-agent-gateway
   namespace: apps
 spec:
@@ -43,8 +43,8 @@ spec:
                               # Bootstrap Matrix dependencies at the versions the platform pins.
                               # The image bumps these pins on upgrade; the user-site copies on the
                               # PVC persist the old versions, so install the exact pins when they drift.
-                              python3 -c "import importlib.metadata as m, sys; sys.exit(0 if m.version('mautrix') == '0.21.1' and m.version('aiohttp') == '3.14.5' else 1)" 2>/dev/null || {
-                                python3 -m pip install --user --break-system-packages 'mautrix[encryption]==0.21.1' aiohttp==3.14.5 asyncpg aiosqlite Markdown aiohttp-socks 2>/dev/null || true
+                              python3 -c "import importlib.metadata as m, sys; sys.exit(0 if m.version('mautrix') == '0.21.2' and m.version('aiohttp') == '3.14.5' else 1)" 2>/dev/null || {
+                                python3 -m pip install --user --break-system-packages 'mautrix[encryption]==0.21.2' aiohttp==3.14.5 asyncpg aiosqlite Markdown aiohttp-socks 2>/dev/null || true
                               }
                               # Bootstrap hindsight-client at the version the catalog memory
                               # plugin requires (floor 0.10.1 since hindsight plugin 1.x; the
@@ -154,7 +154,7 @@ spec:
           envFrom:
             - secretRef:
                 name: hermes-agent-env
-          image: docker.io/nousresearch/hermes-agent:v1.0.5@sha256:3d26773251aebe7e8c1be2042b824c0b7502c87312ba78512b17f71993e74539
+          image: docker.io/nousresearch/hermes-agent:v1.0.8@sha256:af1611237ddaaa744f9f1f2633174f133f5992baf0a770b5fc4c312b4d4f2b36
           imagePullPolicy: IfNotPresent
           name: gateway-multiplex
           ports:
@@ -290,7 +290,7 @@ spec:
               value: /opt/data
             - name: HERMES_HOME
               value: /opt/data
-          image: docker.io/nousresearch/hermes-agent:v1.0.5@sha256:3d26773251aebe7e8c1be2042b824c0b7502c87312ba78512b17f71993e74539
+          image: docker.io/nousresearch/hermes-agent:v1.0.8@sha256:af1611237ddaaa744f9f1f2633174f133f5992baf0a770b5fc4c312b4d4f2b36
           imagePullPolicy: IfNotPresent
           name: sqlite-journal-mode
           resources:
@@ -367,7 +367,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 93291371c0641d53632e4f3c172a92e7a74d9275
+    kubenix/hash: 3bea2d4c7d1355310d24fed1501b8b256bc29672
   name: hermes-agent-cli-wrapper
   namespace: apps
 ---
@@ -379,7 +379,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: 93291371c0641d53632e4f3c172a92e7a74d9275
+    kubenix/hash: 3bea2d4c7d1355310d24fed1501b8b256bc29672
   name: hermes-agent-gateway
   namespace: apps
 spec:
@@ -404,7 +404,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 93291371c0641d53632e4f3c172a92e7a74d9275
+    kubenix/hash: 3bea2d4c7d1355310d24fed1501b8b256bc29672
   name: hermes-agent-dashboard
   namespace: apps
 spec:
@@ -433,7 +433,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: 93291371c0641d53632e4f3c172a92e7a74d9275
+    kubenix/hash: 3bea2d4c7d1355310d24fed1501b8b256bc29672
   name: hermes-agent-readonly
 rules:
   - apiGroups:
@@ -475,7 +475,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: 93291371c0641d53632e4f3c172a92e7a74d9275
+    kubenix/hash: 3bea2d4c7d1355310d24fed1501b8b256bc29672
   name: hermes-agent-readonly
 roleRef:
   apiGroup: rbac.authorization.k8s.io

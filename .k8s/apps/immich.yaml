@@ -9,9 +9,9 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: server
-    app.kubernetes.io/version: v3.2.0
-    helm.sh/chart: immich-0.13.4
-    kubenix/hash: 3a59cc120f964ccdb28c7f873e06885a46a641bb
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
+    kubenix/hash: c3b00bca793575e3a10b7bccdc4fe3d2dfeaed23
   name: immich-server
   namespace: apps
 spec:
@@ -41,7 +41,7 @@ spec:
         - env:
             - name: IMMICH_CONFIG_FILE
               value: /config/immich-config.yaml
-            - name: IMMICH_MACHINE_LEARNING_URL
+            - name: IMMICH_CONFIG_MACHINE_LEARNING_URLS
               value: http://immich-machine-learning:3003
             - name: IMMICH_TELEMETRY_INCLUDE
               value: all
@@ -50,7 +50,7 @@ spec:
           envFrom:
             - secretRef:
                 name: immich-secret
-          image: ghcr.io/immich-app/immich-server:v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
+          image: ghcr.io/immich-app/immich-server:v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -95,6 +95,8 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 1
           volumeMounts:
+            - mountPath: /cache
+              name: cache
             - mountPath: /config
               name: config
             - mountPath: /data
@@ -107,6 +109,8 @@ spec:
       priorityClassName: preemptible
       serviceAccountName: immich-server
       volumes:
+        - emptyDir: {}
+          name: cache
         - configMap:
             name: immich-immich-config
           name: config
@@ -131,9 +135,9 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: immich
-    app.kubernetes.io/version: v3.2.0
-    helm.sh/chart: immich-0.13.4
-    kubenix/hash: 3a59cc120f964ccdb28c7f873e06885a46a641bb
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
+    kubenix/hash: c3b00bca793575e3a10b7bccdc4fe3d2dfeaed23
   name: immich-immich-config
   namespace: apps
 ---
@@ -150,9 +154,9 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: server
     app.kubernetes.io/service: immich-server
-    app.kubernetes.io/version: v3.2.0
-    helm.sh/chart: immich-0.13.4
-    kubenix/hash: 3a59cc120f964ccdb28c7f873e06885a46a641bb
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
+    kubenix/hash: c3b00bca793575e3a10b7bccdc4fe3d2dfeaed23
   name: immich-server
   namespace: apps
 spec:
@@ -186,9 +190,9 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: server
-    app.kubernetes.io/version: v3.2.0
-    helm.sh/chart: immich-0.13.4
-    kubenix/hash: 3a59cc120f964ccdb28c7f873e06885a46a641bb
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
+    kubenix/hash: c3b00bca793575e3a10b7bccdc4fe3d2dfeaed23
   name: immich-server
   namespace: apps
 ---
@@ -202,9 +206,9 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: server
-    app.kubernetes.io/version: v3.2.0
-    helm.sh/chart: immich-0.13.4
-    kubenix/hash: 3a59cc120f964ccdb28c7f873e06885a46a641bb
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
+    kubenix/hash: c3b00bca793575e3a10b7bccdc4fe3d2dfeaed23
   name: immich-server
   namespace: apps
 spec:
@@ -234,9 +238,9 @@ metadata:
     app.kubernetes.io/instance: immich
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: server
-    app.kubernetes.io/version: v3.2.0
-    helm.sh/chart: immich-0.13.4
-    kubenix/hash: 3a59cc120f964ccdb28c7f873e06885a46a641bb
+    app.kubernetes.io/version: v4.0.0
+    helm.sh/chart: immich-0.14.0
+    kubenix/hash: c3b00bca793575e3a10b7bccdc4fe3d2dfeaed23
   name: immich-server
   namespace: apps
 spec:

@@ -3,7 +3,7 @@
 let
   name = "hermes-agent";
   namespace = homelab.kubernetes.namespaces.applications;
-  image = "docker.io/nousresearch/hermes-agent:v1.0.5@sha256:3d26773251aebe7e8c1be2042b824c0b7502c87312ba78512b17f71993e74539";
+  image = "docker.io/nousresearch/hermes-agent:v1.0.8@sha256:af1611237ddaaa744f9f1f2633174f133f5992baf0a770b5fc4c312b4d4f2b36";
   envFromSecret = [
     { secretRef.name = "${name}-env"; }
   ];
@@ -272,8 +272,8 @@ let
                         # Bootstrap Matrix dependencies at the versions the platform pins.
                         # The image bumps these pins on upgrade; the user-site copies on the
                         # PVC persist the old versions, so install the exact pins when they drift.
-                        python3 -c "import importlib.metadata as m, sys; sys.exit(0 if m.version('mautrix') == '0.21.1' and m.version('aiohttp') == '3.14.5' else 1)" 2>/dev/null || {
-                          python3 -m pip install --user --break-system-packages 'mautrix[encryption]==0.21.1' aiohttp==3.14.5 asyncpg aiosqlite Markdown aiohttp-socks 2>/dev/null || true
+                        python3 -c "import importlib.metadata as m, sys; sys.exit(0 if m.version('mautrix') == '0.21.2' and m.version('aiohttp') == '3.14.5' else 1)" 2>/dev/null || {
+                          python3 -m pip install --user --break-system-packages 'mautrix[encryption]==0.21.2' aiohttp==3.14.5 asyncpg aiosqlite Markdown aiohttp-socks 2>/dev/null || true
                         }
                         # Bootstrap hindsight-client at the version the catalog memory
                         # plugin requires (floor 0.10.1 since hindsight plugin 1.x; the
@@ -325,18 +325,16 @@ let
           exec hermes gateway run
         ''
       ];
-      env =
-        commonEnv
-        ++ [
-          {
-            name = "HOME";
-            value = "/opt/data";
-          }
-          {
-            name = "HERMES_HOME";
-            value = "/opt/data";
-          }
-        ];
+      env = commonEnv ++ [
+        {
+          name = "HOME";
+          value = "/opt/data";
+        }
+        {
+          name = "HERMES_HOME";
+          value = "/opt/data";
+        }
+      ];
       envFrom = envFromSecret;
       volumeMounts =
         dataVolumeMounts
