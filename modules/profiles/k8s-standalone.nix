@@ -31,6 +31,58 @@ let
     "--kubelet-arg=kube-reserved=cpu=250m,memory=512Mi"
     "--kubelet-arg=eviction-hard=memory.available<500Mi,nodefs.available<10%"
   ];
+
+  volumesDir = "/var/lib/oci-volumes";
+  dumpDir = "/var/backup/oci-cluster";
+
+  # Runs before each restic snapshot: dump Postgres, then have tuwunel write a
+  # managed backup through its admin room (as @conduit, which tuwunel honours
+  # while the emergency password is set) and wait for it to land.
+  backupPrepare = pkgs.writeShellScript "oci-cluster-backup-prepare" ''
+    set -euo pipefail
+    export PATH=${
+      lib.makeBinPath [
+        config.services.k3s.package
+        pkgs.coreutils
+        pkgs.curl
+        pkgs.jq
+        pkgs.zstd
+      ]
+    }
+
+    mkdir -p ${dumpDir}
+    kubectl -n databases exec postgresql-0 -- pg_dumpall -U postgres \
+      | zstd -q -o ${dumpDir}/postgres.sql.zst.tmp -f
+    mv ${dumpDir}/postgres.sql.zst.tmp ${dumpDir}/postgres.sql.zst
+
+    hs="http://$(kubectl -n apps get svc tuwunel -o jsonpath='{.spec.clusterIP}'):8008"
+    token=$(jq -n --rawfile pw ${config.sops.secrets.tuwunel_emergency_password.path} \
+        '{type:"m.login.password", identifier:{type:"m.id.user", user:"conduit"},
+          password:($pw | rtrimstr("\n")), initial_device_display_name:"oci-cluster-backup"}' \
+      | curl -sSf -m 60 -H 'Content-Type: application/json' --data-binary @- \
+          "$hs/_matrix/client/v3/login" | jq -r .access_token)
+    auth="Authorization: Bearer $token"
+    trap 'curl -sS -m 30 -X POST -H "$auth" -d "{}" "$hs/_matrix/client/v3/logout" >/dev/null || true' EXIT
+    room=$(curl -sSf -m 60 -H "$auth" \
+      "$hs/_matrix/client/v3/directory/room/%23admins%3A${homelab.domain}" | jq -r .room_id)
+
+    meta=${volumesDir}/tuwunel-data-v2/backups/meta
+    before=$(ls "$meta" 2>/dev/null | sort -n | tail -1 || true)
+    jq -n '{msgtype:"m.text", body:"!admin server backup-database"}' \
+      | curl -sSf -m 60 -X PUT -H "$auth" -H 'Content-Type: application/json' --data-binary @- \
+          "$hs/_matrix/client/v3/rooms/$room/send/m.room.message/backup-$(date +%s)" >/dev/null
+
+    for _ in $(seq 1 180); do
+      latest=$(ls "$meta" 2>/dev/null | sort -n | tail -1 || true)
+      if [ -n "$latest" ] && [ "$latest" != "$before" ]; then
+        echo "tuwunel backup $latest written"
+        exit 0
+      fi
+      sleep 10
+    done
+    echo "tuwunel did not write a backup within 30 minutes" >&2
+    exit 1
+  '';
 in
 {
   options.profiles."k8s-standalone" = {
@@ -87,5 +139,48 @@ in
       "cni0"
       "flannel.1"
     ];
+
+    # --- Daily backup of the cluster's data to OCI Object Storage ---
+    # Bucket and S3 key: terraform/oci/config.nix (oci_cluster_backup). Tuwunel's
+    # live RocksDB is never copied directly: tuwunel writes a consistent managed
+    # backup first (database_backup_path in tuwunel-config.enc.nix), and only
+    # that folder, the media files, the bridge volumes and a Postgres dump go up.
+    sops.secrets = {
+      tuwunel_emergency_password.sopsFile = secretsFile;
+      oci_backup_s3_access_key = { };
+      oci_backup_s3_secret_key = { };
+      oci_backup_restic_password = { };
+    };
+    sops.templates."restic-oci-cluster.env".content = ''
+      AWS_ACCESS_KEY_ID=${config.sops.placeholder.oci_backup_s3_access_key}
+      AWS_SECRET_ACCESS_KEY=${config.sops.placeholder.oci_backup_s3_secret_key}
+      AWS_DEFAULT_REGION=sa-saopaulo-1
+    '';
+
+    services.restic.backups.oci-cluster = {
+      initialize = true;
+      repository = "s3:https://grtbigkafp0i.compat.objectstorage.sa-saopaulo-1.oraclecloud.com/homelab-oci-cluster-backup";
+      passwordFile = config.sops.secrets.oci_backup_restic_password.path;
+      environmentFile = config.sops.templates."restic-oci-cluster.env".path;
+      paths = [
+        "${volumesDir}/tuwunel-data-v2/backups"
+        "${volumesDir}/tuwunel-data-v2/media"
+        "${volumesDir}/mautrix-discord-v2"
+        "${volumesDir}/mautrix-slack-v2"
+        "${volumesDir}/mautrix-whatsapp"
+        dumpDir
+      ];
+      timerConfig = {
+        OnCalendar = "04:30";
+        RandomizedDelaySec = "15m";
+        Persistent = true;
+      };
+      # Always Free object storage is 20 GB in total.
+      pruneOpts = [
+        "--keep-daily 7"
+        "--keep-weekly 4"
+      ];
+      backupPrepareCommand = "${backupPrepare}";
+    };
   };
 }

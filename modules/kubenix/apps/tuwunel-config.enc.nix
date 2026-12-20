@@ -40,6 +40,12 @@ in
       # past the 64 KiB event limit and replies with M_TOO_LARGE instead.
       admin_log_capture = "error"
 
+      # Managed RocksDB backups (incremental). The Oracle host's restic job
+      # triggers one with `!admin server backup-database` and uploads this
+      # folder; restore with `tuwunel --restore-backup`.
+      database_backup_path = "/var/lib/tuwunel/backups"
+      database_backups_to_keep = 2
+
       [global.well_known]
       client = "https://matrix.josevictor.me"
       server = "matrix.josevictor.me:443"

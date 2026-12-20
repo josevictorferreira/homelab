@@ -62,6 +62,8 @@ in
   data = {
     oci_identity_availability_domains.ads.compartment_id = tenancy;
 
+    oci_objectstorage_namespace.ns.compartment_id = tenancy;
+
     oci_core_images.ubuntu_arm = {
       compartment_id = tenancy;
       operating_system = "Canonical Ubuntu";
@@ -73,6 +75,18 @@ in
   };
 
   resource = {
+    # --- Backups of the Oracle k3s cluster (Matrix) ---
+    # Always Free covers 20 GB of object storage in total; restic on lab-oci-bk
+    # (k8s-standalone profile) writes here through the S3-compatible API.
+    oci_objectstorage_bucket.oci_cluster_backup = {
+      compartment_id = tenancy;
+      namespace = tfRef "data.oci_objectstorage_namespace.ns.namespace";
+      name = "homelab-oci-cluster-backup";
+      access_type = "NoPublicAccess";
+      storage_tier = "Standard";
+      versioning = "Disabled";
+    };
+
     # --- Cost guardrails ---
     # lab-oci-bk uses the whole Always Free allowance (4 OCPU / 24 GB A1,
     # 200 GB block storage), so anything else in the tenancy is billed. The
