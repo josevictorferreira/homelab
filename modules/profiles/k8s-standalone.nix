@@ -161,6 +161,8 @@ in
       initialize = true;
       repository = "s3:https://grtbigkafp0i.compat.objectstorage.sa-saopaulo-1.oraclecloud.com/homelab-oci-cluster-backup";
       passwordFile = config.sops.secrets.oci_backup_restic_password.path;
+      # OCI's S3 API rejects virtual-hosted bucket URLs with "Access Denied".
+      extraOptions = [ "s3.bucket-lookup=path" ];
       environmentFile = config.sops.templates."restic-oci-cluster.env".path;
       paths = [
         "${volumesDir}/tuwunel-data-v2/backups"

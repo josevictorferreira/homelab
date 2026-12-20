@@ -74,13 +74,21 @@ NixOS + kubenix → `.k8s-oci/` → its own Flux.
   traefik; home pods reach tuwunel through the selectorless Service; Discord bridge reconnected.
 - Rollback copy: home PVCs `tuwunel-data-v2`, `mautrix-*` and DBs `mautrix_*_v2` untouched.
 
+### Done after the cutover
+
+- `.well-known` via home ingress: Cilium marks ingress Envoy traffic 0x80000 (identity 8), which is
+  Tailscale's bypass fwmark, so it skipped table 52. Fixed with a main-table route
+  (`oci-tailnet-route` service, k8s-server profile; c3cb5820, a253c8c2).
+- tuwunel-media-retention runs on Oracle with a native `backup-toolbox:1.0.0-arm64` (52d09c11);
+  the home copy stays suspended.
+- Daily 04:30 restic backup of the Oracle cluster to the Always Free bucket
+  `homelab-oci-cluster-backup` (terranix): tuwunel managed RocksDB backup (triggered via the admin
+  room), media, bridge volumes, `pg_dumpall` (5e4f2483). Restore: restic restore, then
+  `tuwunel --restore-backup`.
+
 ### Open
 
-1. `josevictor.me/.well-known/matrix` (home Cilium ingress → EndpointSlice on the tailnet IP)
-   times out, although every node reaches 100.104.138.109:8008. Only clients that discover the
-   homeserver from the bare `josevictor.me` name are affected; matrix.josevictor.me works.
-2. Tailscale admin console: add 100.104.138.109 as a second nameserver (needs the user), or
+1. Tailscale admin console: add 100.104.138.109 as a second nameserver (needs the user), or
    tailnet DNS stops at night with home.
-3. tuwunel-media-retention: suspended at home; needs an arm64 backup-toolbox to run on Oracle.
-4. No backup yet for the Oracle Postgres / tuwunel host folders.
-5. Phase 6: one real night with home off, then the user decides when to delete the home copies.
+2. Phase 6: one real night with home off, then the user decides when to delete the home copies.
+3. The 20 GB Always Free object-storage cap: first snapshot ~13 GB; watch growth.
