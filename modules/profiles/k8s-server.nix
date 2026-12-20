@@ -118,6 +118,35 @@ in
         ];
       };
     };
+    # Matrix runs on the Oracle cluster; the home ingress reaches it through an
+    # EndpointSlice on the node's tailnet IP. Cilium marks ingress Envoy traffic
+    # with identity 8 = 0x80000, which is exactly Tailscale's "bypass" fwmark,
+    # so those packets skip table 52 and leave via the LAN gateway (timeout).
+    # A main-table route sends them through tailscale0 anyway. tailscale0 is
+    # recreated with tailscaled, hence PartOf.
+    systemd.services.oci-tailnet-route =
+      let
+        ociAddress = homelab.kubernetesOci.loadBalancer.address;
+      in
+      {
+        description = "Route the Oracle node's tailnet IP via tailscale0 in the main table";
+        after = [ "tailscaled.service" ];
+        partOf = [ "tailscaled.service" ];
+        wantedBy = [ "tailscaled.service" ];
+        path = [ pkgs.iproute2 ];
+        serviceConfig = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+        };
+        script = ''
+          for _ in $(seq 1 60); do
+            ip link show tailscale0 >/dev/null 2>&1 && break
+            sleep 1
+          done
+          ip route replace ${ociAddress}/32 dev tailscale0
+        '';
+      };
+
     # Pin the k3s minor explicitly. Kubernetes only supports moving one minor at
     # a time, and the default `pkgs.k3s` jumps whenever nixpkgs moves (26.05
     # ships 1.35). Bump this one step at a time, servers first.
