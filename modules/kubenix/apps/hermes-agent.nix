@@ -76,6 +76,12 @@ let
       mountPath = "/opt/data/.local";
       subPath = "local";
     }
+    # Target of the per-profile cache symlinks (see seedLocalVolumeInitContainer).
+    {
+      name = "hermes-local";
+      mountPath = "/opt/local/profiles";
+      subPath = "profiles";
+    }
   ];
   localVolumes = [
     {
@@ -453,6 +459,12 @@ let
   # old CephFS copies: .local and each install minus its stale venvs, keeping
   # only the venv facts.json points at. The cache is left to refill. Venvs carry
   # absolute paths, which still match because the mount paths are unchanged.
+  #
+  # Per-profile caches live under each profile's HERMES_HOME, whose paths hermes
+  # does not let us configure, and profiles come and go at runtime. So on every
+  # start each profile's cache dirs become symlinks into the local volume. An
+  # existing CephFS dir is renamed into .local-volume-trash (one MDS op) rather
+  # than copied or deleted, since a recursive delete on CephFS takes hours.
   seedLocalVolumeInitContainer = {
     name = "seed-local-volume";
     inherit image;
@@ -461,37 +473,66 @@ let
       "python3"
       "-c"
       ''
-        import json, os, shutil
+        import json, os, shutil, time
 
         src, dst = "/mnt/cephfs-hermes", "/mnt/local"
         os.umask(0o002)
         for sub in ("installs", "cache", "local"):
             os.makedirs(os.path.join(dst, sub), exist_ok=True)
 
-        marker = os.path.join(dst, ".seeded")
-        if os.path.exists(marker):
-            raise SystemExit(0)
-
         def copy(a, b, ignore=None):
             shutil.copytree(a, b, symlinks=True, ignore=ignore, dirs_exist_ok=True)
 
-        if os.path.isdir(os.path.join(src, ".local")):
-            copy(os.path.join(src, ".local"), os.path.join(dst, "local"))
+        marker = os.path.join(dst, ".seeded")
+        if not os.path.exists(marker):
+            if os.path.isdir(os.path.join(src, ".local")):
+                copy(os.path.join(src, ".local"), os.path.join(dst, "local"))
 
-        installs = os.path.join(src, "installs")
-        for install in os.listdir(installs) if os.path.isdir(installs) else []:
-            a, b = os.path.join(installs, install), os.path.join(dst, "installs", install)
-            copy(a, b, ignore=lambda d, names: ["environments"] if d == a else [])
-            try:
-                with open(os.path.join(a, "facts.json")) as f:
-                    packages = json.load(f)["packages"].values()
-            except (OSError, ValueError, KeyError):
-                continue
-            for pkg in packages:
-                env = pkg["environment"].split("/environments/")[1].split("/")[0]
-                copy(os.path.join(a, "environments", env), os.path.join(b, "environments", env))
+            installs = os.path.join(src, "installs")
+            for install in os.listdir(installs) if os.path.isdir(installs) else []:
+                a, b = os.path.join(installs, install), os.path.join(dst, "installs", install)
+                copy(a, b, ignore=lambda d, names: ["environments"] if d == a else [])
+                try:
+                    with open(os.path.join(a, "facts.json")) as f:
+                        packages = json.load(f)["packages"].values()
+                except (OSError, ValueError, KeyError):
+                    continue
+                for pkg in packages:
+                    env = pkg["environment"].split("/environments/")[1].split("/")[0]
+                    copy(os.path.join(a, "environments", env), os.path.join(b, "environments", env))
 
-        open(marker, "w").close()
+            open(marker, "w").close()
+
+        # (name, home relative to /opt/data, cache dirs). The root is the default
+        # profile; its cache/ is already a volume mount.
+        cache_dirs = [".cache", ".npm", "lsp", "cache", "home/.cache"]
+        profiles = os.path.join(src, "profiles")
+        homes = [("_root", ".", [".cache", ".npm"])] + [
+            (p, os.path.join("profiles", p), cache_dirs)
+            for p in sorted(os.listdir(profiles))
+            if os.path.isdir(os.path.join(profiles, p))
+        ]
+        trash = os.path.join(src, ".local-volume-trash")
+        for name, home, dirs in homes:
+            for d in dirs:
+                link = os.path.join(src, home, d)
+                rel = os.path.join(name, d)
+                try:
+                    os.makedirs(os.path.join(dst, "profiles", rel), exist_ok=True)
+                    if os.path.islink(link):
+                        continue
+                    if not os.path.isdir(os.path.dirname(link)):
+                        continue
+                    if os.path.exists(link):
+                        # cache/ also holds inbound attachments sessions may still
+                        # reference; it is small, so keep its contents.
+                        if d == "cache":
+                            copy(link, os.path.join(dst, "profiles", rel))
+                        os.makedirs(trash, exist_ok=True)
+                        os.rename(link, os.path.join(trash, "%s-%d" % (rel.replace("/", "__"), time.time_ns())))
+                    os.symlink(os.path.join("/opt/local/profiles", rel), link)
+                except OSError as e:
+                    print("cache symlink %s: %s" % (link, e), flush=True)
       ''
     ];
     volumeMounts = [
@@ -499,7 +540,6 @@ let
         name = "hermes-data";
         mountPath = "/mnt/cephfs-hermes";
         subPath = "hermes";
-        readOnly = true;
       }
       {
         name = "hermes-local";
