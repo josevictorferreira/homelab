@@ -55,6 +55,34 @@ let
       persistentVolumeClaim.claimName = kubenix.lib.sharedStorage.rootPVC;
     }
   ];
+  # Installed software and caches nobody else needs to see: plugin venvs
+  # (~21k files each), the uv cache and pip --user packages. On the shared
+  # CephFS they were ~1.2M of its ~1.8M entries, so they live on a pod-local
+  # RBD volume mounted over the same paths instead.
+  localPVC = "${name}-local";
+  localVolumeMounts = [
+    {
+      name = "hermes-local";
+      mountPath = "/opt/data/installs";
+      subPath = "installs";
+    }
+    {
+      name = "hermes-local";
+      mountPath = "/opt/data/cache";
+      subPath = "cache";
+    }
+    {
+      name = "hermes-local";
+      mountPath = "/opt/data/.local";
+      subPath = "local";
+    }
+  ];
+  localVolumes = [
+    {
+      name = "hermes-local";
+      persistentVolumeClaim.claimName = localPVC;
+    }
+  ];
   sshKeyVolumeMounts = [
     {
       name = "sandbox-nix-ssh";
@@ -338,6 +366,7 @@ let
       envFrom = envFromSecret;
       volumeMounts =
         dataVolumeMounts
+        ++ localVolumeMounts
         ++ sshKeyVolumeMounts
         ++ [
           {
@@ -405,7 +434,78 @@ let
         value = "/opt/data";
       }
     ];
-    volumeMounts = dataVolumeMounts;
+    volumeMounts = dataVolumeMounts ++ localVolumeMounts;
+    resources = {
+      requests = {
+        cpu = "100m";
+        memory = "256Mi";
+      };
+      limits = {
+        cpu = "500m";
+        memory = "512Mi";
+      };
+    };
+    securityContext = commonSecurityContext;
+  };
+
+  # Creates the local volume's subPath dirs (kubelet would create missing ones
+  # root-owned, unwritable for uid 10000) and, once, seeds the volume from the
+  # old CephFS copies: .local and each install minus its stale venvs, keeping
+  # only the venv facts.json points at. The cache is left to refill. Venvs carry
+  # absolute paths, which still match because the mount paths are unchanged.
+  seedLocalVolumeInitContainer = {
+    name = "seed-local-volume";
+    inherit image;
+    imagePullPolicy = "IfNotPresent";
+    command = [
+      "python3"
+      "-c"
+      ''
+        import json, os, shutil
+
+        src, dst = "/mnt/cephfs-hermes", "/mnt/local"
+        os.umask(0o002)
+        for sub in ("installs", "cache", "local"):
+            os.makedirs(os.path.join(dst, sub), exist_ok=True)
+
+        marker = os.path.join(dst, ".seeded")
+        if os.path.exists(marker):
+            raise SystemExit(0)
+
+        def copy(a, b, ignore=None):
+            shutil.copytree(a, b, symlinks=True, ignore=ignore, dirs_exist_ok=True)
+
+        if os.path.isdir(os.path.join(src, ".local")):
+            copy(os.path.join(src, ".local"), os.path.join(dst, "local"))
+
+        installs = os.path.join(src, "installs")
+        for install in os.listdir(installs) if os.path.isdir(installs) else []:
+            a, b = os.path.join(installs, install), os.path.join(dst, "installs", install)
+            copy(a, b, ignore=lambda d, names: ["environments"] if d == a else [])
+            try:
+                with open(os.path.join(a, "facts.json")) as f:
+                    packages = json.load(f)["packages"].values()
+            except (OSError, ValueError, KeyError):
+                continue
+            for pkg in packages:
+                env = pkg["environment"].split("/environments/")[1].split("/")[0]
+                copy(os.path.join(a, "environments", env), os.path.join(b, "environments", env))
+
+        open(marker, "w").close()
+      ''
+    ];
+    volumeMounts = [
+      {
+        name = "hermes-data";
+        mountPath = "/mnt/cephfs-hermes";
+        subPath = "hermes";
+        readOnly = true;
+      }
+      {
+        name = "hermes-local";
+        mountPath = "/mnt/local";
+      }
+    ];
     resources = {
       requests = {
         cpu = "100m";
@@ -434,6 +534,15 @@ in
       fi
       exec /opt/hermes/.venv/bin/hermes "$@"
     '';
+  };
+
+  kubernetes.resources.persistentVolumeClaims."${localPVC}" = {
+    metadata = { inherit namespace; };
+    spec = {
+      accessModes = [ "ReadWriteOnce" ];
+      storageClassName = kubenix.lib.defaultStorageClass;
+      resources.requests.storage = "20Gi";
+    };
   };
 
   # Run directly as the hermes runtime user. With per-profile HERMES_HOME on
@@ -466,10 +575,14 @@ in
           shareProcessNamespace = true;
           terminationGracePeriodSeconds = 60;
           imagePullSecrets = [ { name = "ghcr-registry-secret"; } ];
-          initContainers = [ journalModeInitContainer ];
+          initContainers = [
+            seedLocalVolumeInitContainer
+            journalModeInitContainer
+          ];
           inherit containers;
           volumes =
             dataVolumes
+            ++ localVolumes
             ++ sshKeyVolumes
             ++ [
               {
