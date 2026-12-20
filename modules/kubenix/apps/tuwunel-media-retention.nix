@@ -22,7 +22,15 @@ let
   name = "tuwunel-media-retention";
   namespace = homelab.kubernetes.namespaces.applications;
 
-  toolboxImage = "ghcr.io/josevictorferreira/backup-toolbox@sha256:08bda3ee3383b093cc0ed74d42ed9b167ecb92dd7c01e090a542d0a75dec8abb";
+  # Runs on the Oracle cluster (arm64) since 2026-12-20, together with tuwunel
+  # and the Discord bridge DB; the home copy stays suspended. backup-toolbox is
+  # single-arch, so each cluster gets its own build.
+  onOracle = homelab ? kubernetesHome;
+  toolboxImage =
+    if onOracle then
+      "ghcr.io/josevictorferreira/backup-toolbox:1.0.0-arm64@sha256:6306ceff4c6fb85c619f6e107bd7e3d9b45163df3c6763712fb4a46cbf0577b0"
+    else
+      "ghcr.io/josevictorferreira/backup-toolbox@sha256:08bda3ee3383b093cc0ed74d42ed9b167ecb92dd7c01e090a542d0a75dec8abb";
   curlImage = "curlimages/curl@sha256:c1fe1679c34d9784c1b0d1e5f62ac0a79fca01fb6377cdd33e90473c6f9f9a69";
 
   retentionDays = "7";
@@ -191,10 +199,8 @@ in
     };
     spec = {
       schedule = "20 4 * * *";
-      # Suspended 2026-12-19: tuwunel and the Discord bridge DB moved to the
-      # Oracle cluster; the home DB copy is stale. Needs an arm64 backup-toolbox
-      # to run there.
-      suspend = true;
+      # The home copy's Discord DB is stale since the move; only Oracle runs it.
+      suspend = !onOracle;
       timeZone = homelab.timeZone;
       concurrencyPolicy = "Forbid";
       successfulJobsHistoryLimit = 3;
