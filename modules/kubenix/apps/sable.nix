@@ -1,4 +1,4 @@
-{ homelab, ... }:
+{ kubenix, homelab, ... }:
 
 let
   app = "sable";
@@ -33,8 +33,86 @@ let
   # A subPath-mounted ConfigMap is never refreshed by the kubelet (see
   # apps/AGENTS.md); hashing the config into a pod annotation rolls the pod.
   configHash = builtins.hashString "sha256" (builtins.toJSON config);
+
+  # Sable runs on the Oracle cluster since 2026-12-19. At home only the route
+  # stays: a selectorless Service whose EndpointSlice points at the Oracle
+  # node, so LAN clients sent to the home ingress still reach it.
+  onOracle = homelab ? kubernetesHome;
 in
-{
+if !onOracle then {
+  kubernetes.resources = {
+    services.${app} = {
+      metadata = {
+        name = app;
+        inherit namespace;
+        annotations = kubenix.lib.serviceAnnotationFor app;
+      };
+      spec = {
+        type = "LoadBalancer";
+        ports = [
+          {
+            name = "http";
+            inherit port;
+            targetPort = port;
+          }
+        ];
+      };
+    };
+
+    endpointSlices.${app} = {
+      metadata = {
+        name = app;
+        inherit namespace;
+        labels = {
+          "kubernetes.io/service-name" = app;
+          "endpointslice.kubernetes.io/managed-by" = "homelab";
+        };
+      };
+      addressType = "IPv4";
+      ports = [
+        {
+          name = "http";
+          inherit port;
+          protocol = "TCP";
+        }
+      ];
+      endpoints = [
+        { addresses = [ homelab.kubernetesOci.loadBalancer.address ]; }
+      ];
+    };
+
+    ingresses.${app} = {
+      metadata = {
+        name = app;
+        inherit namespace;
+      };
+      spec = {
+        ingressClassName = kubenix.lib.defaultIngressClass;
+        rules = [
+          {
+            host = kubenix.lib.domainFor app;
+            http.paths = [
+              {
+                path = "/";
+                pathType = "Prefix";
+                backend.service = {
+                  name = app;
+                  port.number = port;
+                };
+              }
+            ];
+          }
+        ];
+        tls = [
+          {
+            hosts = [ (kubenix.lib.domainFor app) ];
+            secretName = kubenix.lib.defaultTLSSecret;
+          }
+        ];
+      };
+    };
+  };
+} else {
   submodules.instances.${app} = {
     submodule = "release";
     args = {
