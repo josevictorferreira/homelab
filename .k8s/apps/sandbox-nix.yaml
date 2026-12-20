@@ -6,7 +6,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: sandbox-nix
-    kubenix/hash: b99be0cc5ab7e1aee4606bab26bd457c4c6b17a0
+    kubenix/hash: 4b9b9f182e27f21594f9c8a35238b66685c79291
   name: sandbox-nix
   namespace: apps
 spec:
@@ -90,6 +90,12 @@ spec:
           volumeMounts:
             - mountPath: /workspace
               name: workspace
+            - mountPath: /workspace/.cache
+              name: home-cache
+              subPath: cache
+            - mountPath: /workspace/.bundle
+              name: home-cache
+              subPath: bundle
             - mountPath: /nix
               name: nix-store
             - mountPath: /etc/ssh/authorized_keys
@@ -103,6 +109,8 @@ spec:
             - /bin/sh
             - -c
             - |
+              mkdir -p /mnt/home-cache/cache /mnt/home-cache/bundle
+              chown 10000:100 /mnt/home-cache/cache /mnt/home-cache/bundle
               want='ghcr.io/josevictorferreira/sandbox-nix:0.1.3@sha256:8bac86da82680b74f2542f9cf134ca5c7dbcfb06bd49c336d1255d2807892d6b'
               if [ "$(cat /mnt/nix/.seeded 2>/dev/null)" != "$want" ]; then
                 rm -rf /mnt/nix/* /mnt/nix/.[!.]* 2>/dev/null || true
@@ -114,6 +122,8 @@ spec:
           volumeMounts:
             - mountPath: /mnt/nix
               name: nix-store
+            - mountPath: /mnt/home-cache
+              name: home-cache
       securityContext:
         runAsGroup: 0
         runAsNonRoot: false
@@ -122,6 +132,9 @@ spec:
         - name: workspace
           persistentVolumeClaim:
             claimName: cephfs-shared-storage-root
+        - name: home-cache
+          persistentVolumeClaim:
+            claimName: sandbox-nix-home-cache
         - name: ssh-authorized-keys
           secret:
             defaultMode: 292
@@ -140,6 +153,24 @@ spec:
         storageClassName: rook-ceph-block
 ---
 apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 4b9b9f182e27f21594f9c8a35238b66685c79291
+  name: sandbox-nix-home-cache
+  namespace: apps
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: rook-ceph-block
+---
+apiVersion: v1
 kind: Service
 metadata:
   annotations:
@@ -149,7 +180,7 @@ metadata:
     lbipam.cilium.io/sharing-key: sandbox-nix
   labels:
     app: sandbox-nix
-    kubenix/hash: b99be0cc5ab7e1aee4606bab26bd457c4c6b17a0
+    kubenix/hash: 4b9b9f182e27f21594f9c8a35238b66685c79291
   name: sandbox-nix
   namespace: apps
 spec:

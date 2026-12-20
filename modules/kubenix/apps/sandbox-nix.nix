@@ -20,6 +20,25 @@ let
     }
   ];
 
+  # hermes-agent's HOME is /workspace, the root of the shared CephFS volume, so
+  # per-user caches (nix eval cache, bundler, rubocop, throwaway dev-shell
+  # Postgres clusters) used to pile up there as hundreds of thousands of files.
+  # Mount an RBD volume over those cache dirs; dotfiles such as ~/.gitconfig
+  # stay on CephFS.
+  homeCachePVC = "${name}-home-cache";
+  homeCacheVolumeMounts = [
+    {
+      name = "home-cache";
+      mountPath = "/workspace/.cache";
+      subPath = "cache";
+    }
+    {
+      name = "home-cache";
+      mountPath = "/workspace/.bundle";
+      subPath = "bundle";
+    }
+  ];
+
   # sshd does NOT export the container environment into SSH sessions, so the
   # GITHUB_TOKEN/GH_TOKEN from ${name}-env are invisible to agents arriving over
   # ssh even though they are set on PID 1.  Bridge them through /etc/profile,
@@ -102,6 +121,8 @@ in
                 # stale PVC and the container dies with "bad interpreter".
                 # Re-seed whenever the image reference changes.
                 ''
+                  mkdir -p /mnt/home-cache/cache /mnt/home-cache/bundle
+                  chown 10000:100 /mnt/home-cache/cache /mnt/home-cache/bundle
                   want='${image}'
                   if [ "$(cat /mnt/nix/.seeded 2>/dev/null)" != "$want" ]; then
                     rm -rf /mnt/nix/* /mnt/nix/.[!.]* 2>/dev/null || true
@@ -113,6 +134,10 @@ in
                 {
                   name = "nix-store";
                   mountPath = "/mnt/nix";
+                }
+                {
+                  name = "home-cache";
+                  mountPath = "/mnt/home-cache";
                 }
               ];
             }
@@ -141,7 +166,7 @@ in
                   protocol = "TCP";
                 }
               ];
-              volumeMounts = workspaceVolumeMounts ++ [
+              volumeMounts = workspaceVolumeMounts ++ homeCacheVolumeMounts ++ [
                 {
                   name = "nix-store";
                   mountPath = "/nix";
@@ -176,6 +201,10 @@ in
             }
           ];
           volumes = workspaceVolumes ++ [
+            {
+              name = "home-cache";
+              persistentVolumeClaim.claimName = homeCachePVC;
+            }
             {
               name = "ssh-authorized-keys";
               secret = {
@@ -228,6 +257,15 @@ in
           };
         }
       ];
+    };
+  };
+
+  kubernetes.resources.persistentVolumeClaims.${homeCachePVC} = {
+    metadata = { inherit namespace; };
+    spec = {
+      accessModes = [ "ReadWriteOnce" ];
+      storageClassName = kubenix.lib.defaultStorageClass;
+      resources.requests.storage = "20Gi";
     };
   };
 
