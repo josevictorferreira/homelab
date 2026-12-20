@@ -5,7 +5,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 4a55a36cb35cd04ab6d08d552159c085cb47d911
+    kubenix/hash: 66f2ce8b7120a987543b428e0f98dbc1834e049e
   name: tuwunel
   namespace: apps
 spec:
@@ -122,7 +122,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 4a55a36cb35cd04ab6d08d552159c085cb47d911
+    kubenix/hash: 66f2ce8b7120a987543b428e0f98dbc1834e049e
   name: tuwunel-data-v2
   namespace: apps
 spec:
@@ -142,7 +142,7 @@ metadata:
     lbipam.cilium.io/ips: 10.10.10.157
     lbipam.cilium.io/sharing-key: tuwunel
   labels:
-    kubenix/hash: 4a55a36cb35cd04ab6d08d552159c085cb47d911
+    kubenix/hash: 66f2ce8b7120a987543b428e0f98dbc1834e049e
   name: tuwunel
   namespace: apps
 spec:
@@ -150,9 +150,28 @@ spec:
     - name: http
       port: 8008
       targetPort: 8008
-  selector:
-    app: tuwunel
   type: LoadBalancer
+---
+addressType: IPv4
+apiVersion: discovery.k8s.io/v1
+endpoints:
+  - addresses:
+      - 100.104.138.109
+kind: EndpointSlice
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    endpointslice.kubernetes.io/managed-by: homelab
+    kubenix/hash: 66f2ce8b7120a987543b428e0f98dbc1834e049e
+    kubernetes.io/service-name: tuwunel
+  name: tuwunel
+  namespace: apps
+ports:
+  - name: http
+    port: 8008
+    protocol: TCP
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -161,7 +180,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 4a55a36cb35cd04ab6d08d552159c085cb47d911
+    kubenix/hash: 66f2ce8b7120a987543b428e0f98dbc1834e049e
   name: tuwunel
   namespace: apps
 spec:

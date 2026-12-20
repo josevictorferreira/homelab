@@ -183,6 +183,9 @@ in
       };
     };
 
+    # tuwunel runs on the Oracle cluster since 2026-12-19. In-cluster callers
+    # (hermes, sftpgo relay, homelab-bridge) keep using this Service; it has no
+    # selector and its EndpointSlice points at the Oracle node.
     services.${name} = {
       metadata = {
         inherit name namespace;
@@ -190,7 +193,6 @@ in
       };
       spec = {
         type = "LoadBalancer";
-        selector.app = name;
         ports = [
           {
             name = "http";
@@ -199,6 +201,27 @@ in
           }
         ];
       };
+    };
+
+    endpointSlices.${name} = {
+      metadata = {
+        inherit name namespace;
+        labels = {
+          "kubernetes.io/service-name" = name;
+          "endpointslice.kubernetes.io/managed-by" = "homelab";
+        };
+      };
+      addressType = "IPv4";
+      ports = [
+        {
+          name = "http";
+          port = 8008;
+          protocol = "TCP";
+        }
+      ];
+      endpoints = [
+        { addresses = [ homelab.kubernetesOci.loadBalancer.address ]; }
+      ];
     };
 
     ingresses.${name} = {

@@ -26,6 +26,12 @@ in
     };
   };
 
+  # Both Blockys resolve these subdomains to this node (blocky-config.enc.nix).
+  hostedNames = [
+    "matrix"
+    "sable"
+  ];
+
   databases = {
     postgres = [
       "mautrix_slack_v2"

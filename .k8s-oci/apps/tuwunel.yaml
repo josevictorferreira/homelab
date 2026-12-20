@@ -5,11 +5,11 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 380f88f6d027a53bcd44785ec2fb520e40515631
+    kubenix/hash: e11454a83afe0f1bb336d780f60a3ba6b0e2db24
   name: tuwunel
   namespace: apps
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: tuwunel
@@ -122,7 +122,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 380f88f6d027a53bcd44785ec2fb520e40515631
+    kubenix/hash: e11454a83afe0f1bb336d780f60a3ba6b0e2db24
   name: oci-tuwunel-data-v2
 spec:
   accessModes:
@@ -145,7 +145,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 380f88f6d027a53bcd44785ec2fb520e40515631
+    kubenix/hash: e11454a83afe0f1bb336d780f60a3ba6b0e2db24
   name: tuwunel-data-v2
   namespace: apps
 spec:
@@ -166,7 +166,7 @@ metadata:
     lbipam.cilium.io/ips: 100.104.138.109
     lbipam.cilium.io/sharing-key: tuwunel
   labels:
-    kubenix/hash: 380f88f6d027a53bcd44785ec2fb520e40515631
+    kubenix/hash: e11454a83afe0f1bb336d780f60a3ba6b0e2db24
   name: tuwunel
   namespace: apps
 spec:
@@ -185,7 +185,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 380f88f6d027a53bcd44785ec2fb520e40515631
+    kubenix/hash: e11454a83afe0f1bb336d780f60a3ba6b0e2db24
   name: tuwunel
   namespace: apps
 spec:

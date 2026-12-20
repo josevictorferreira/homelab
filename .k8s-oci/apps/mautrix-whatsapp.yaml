@@ -5,11 +5,11 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 53611ab12ab088476e2f451a9a6546618e879aaa
+    kubenix/hash: 0c6dc50cdb1c1b0c5d596fcc52be41098900ee29
   name: mautrix-whatsapp
   namespace: apps
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: mautrix-whatsapp
@@ -84,7 +84,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 53611ab12ab088476e2f451a9a6546618e879aaa
+    kubenix/hash: 0c6dc50cdb1c1b0c5d596fcc52be41098900ee29
   name: oci-mautrix-whatsapp
 spec:
   accessModes:
@@ -107,7 +107,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 53611ab12ab088476e2f451a9a6546618e879aaa
+    kubenix/hash: 0c6dc50cdb1c1b0c5d596fcc52be41098900ee29
   name: mautrix-whatsapp
   namespace: apps
 spec:
@@ -126,7 +126,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 53611ab12ab088476e2f451a9a6546618e879aaa
+    kubenix/hash: 0c6dc50cdb1c1b0c5d596fcc52be41098900ee29
   name: mautrix-whatsapp
   namespace: apps
 spec:
