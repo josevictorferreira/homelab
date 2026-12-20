@@ -4,9 +4,11 @@
 , ...
 }:
 
-# Rendered for both clusters (modules/kubenix-oci imports this file), so the
-# home Blocky and the Oracle Blocky answer the same: home services -> home
-# ingress, names in kubernetesOci.hostedNames -> the Oracle node.
+# Rendered for both clusters (modules/kubenix-oci imports this file). Home
+# services resolve to the home ingress. Names in kubernetesOci.hostedNames
+# resolve to the Oracle node only in the Oracle Blocky: LAN clients without
+# Tailscale cannot reach that address, so the home Blocky keeps sending them
+# to the home ingress, which proxies those names to Oracle.
 let
   namespace = homelab.kubernetes.namespaces.applications;
 
@@ -76,7 +78,7 @@ let
         // {
           "${homelab.domain}" = home.loadBalancer.address;
         }
-        // ociHosts;
+        // lib.optionalAttrs isOci ociHosts;
     };
 
     blocking = {
