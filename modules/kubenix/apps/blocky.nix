@@ -1,4 +1,5 @@
-{ kubenix
+{ lib
+, kubenix
 , homelab
 , ...
 }:
@@ -6,6 +7,12 @@
 let
   namespace = homelab.kubernetes.namespaces.applications;
   app = "blocky";
+
+  # Blocky reads its config only at start; hashing it into the pod template
+  # rolls the pods whenever the config changes.
+  blockyConfig = import ./blocky-config.enc.nix { inherit lib kubenix homelab; };
+  configHash = builtins.hashString "sha256"
+    blockyConfig.kubernetes.resources.configMaps.blocky.data."config.yml";
 in
 {
   submodules.instances."${app}" = {
@@ -34,6 +41,7 @@ in
         mountPath = "/app";
       };
       values = {
+        controllers.main.pod.annotations."${app}.${homelab.domain}/config-hash" = configHash;
         service.dns = {
           type = "LoadBalancer";
           annotations = kubenix.lib.serviceAnnotationFor app;
