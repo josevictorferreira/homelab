@@ -191,6 +191,10 @@ in
     };
     spec = {
       schedule = "20 4 * * *";
+      # Suspended 2026-12-19: tuwunel and the Discord bridge DB moved to the
+      # Oracle cluster; the home DB copy is stale. Needs an arm64 backup-toolbox
+      # to run there.
+      suspend = true;
       timeZone = homelab.timeZone;
       concurrencyPolicy = "Forbid";
       successfulJobsHistoryLimit = 3;

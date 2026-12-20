@@ -5,11 +5,11 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: b63b298ab0707a38052167c7a44f0c52eae1bf26
+    kubenix/hash: 3d066d9a4894c6c1c47c0ff82848521fd051ed1d
   name: mautrix-discord
   namespace: apps
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: mautrix-discord
@@ -77,7 +77,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: b63b298ab0707a38052167c7a44f0c52eae1bf26
+    kubenix/hash: 3d066d9a4894c6c1c47c0ff82848521fd051ed1d
   name: mautrix-discord-v2
   namespace: apps
 spec:
@@ -95,7 +95,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: b63b298ab0707a38052167c7a44f0c52eae1bf26
+    kubenix/hash: 3d066d9a4894c6c1c47c0ff82848521fd051ed1d
   name: mautrix-discord
   namespace: apps
 spec:

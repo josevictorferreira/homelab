@@ -25,7 +25,9 @@ in
         inherit name namespace;
       };
       spec = {
-        replicas = 1;
+        # Moved to the Oracle cluster on 2026-12-19 (.agents/features/0006-oci-cluster).
+        # Kept at 0 with its data volume as the rollback copy.
+        replicas = 0;
         strategy.type = "Recreate";
         selector.matchLabels.app = name;
         template = {

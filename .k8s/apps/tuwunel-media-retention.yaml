@@ -5,7 +5,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: e7d1a3ea2dafa3ea9f5debafd9d48517d220c8e1
+    kubenix/hash: 3510d922c75d6bbe9292e102bcc0357e06b18b91
   name: tuwunel-media-retention
   namespace: apps
 spec:
@@ -201,4 +201,5 @@ spec:
               name: work
   schedule: 20 4 * * *
   successfulJobsHistoryLimit: 3
+  suspend: true
   timeZone: America/Sao_Paulo

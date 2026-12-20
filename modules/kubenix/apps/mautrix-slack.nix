@@ -34,7 +34,9 @@ in
       deployments.${app} = {
         metadata = { inherit namespace; };
         spec = {
-          replicas = 1;
+          # Moved to the Oracle cluster on 2026-12-19 (.agents/features/0006-oci-cluster).
+          # Kept at 0 with its data volume as the rollback copy.
+          replicas = 0;
           # RWO data volume: stop the old pod before starting the new one, or the
           # new pod deadlocks on Multi-Attach. Same effect as Recreate, but
           # Recreate can't be applied over the live defaulted rollingUpdate.

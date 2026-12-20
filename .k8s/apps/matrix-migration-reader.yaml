@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: bbd8a51e63834966327851ad0c2fcb42cb706a5f
+  name: matrix-migration-reader
+  namespace: apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: matrix-migration-reader
+  template:
+    metadata:
+      labels:
+        app: matrix-migration-reader
+    spec:
+      containers:
+        - command:
+            - sleep
+            - infinity
+          image: busybox:1.37
+          name: matrix-migration-reader
+          resources:
+            limits:
+              cpu: 50m
+              memory: 32Mi
+            requests:
+              cpu: 50m
+              memory: 16Mi
+          volumeMounts:
+            - mountPath: /migrate/tuwunel-data-v2
+              name: tuwunel-data-v2
+              readOnly: true
+            - mountPath: /migrate/mautrix-discord-v2
+              name: mautrix-discord-v2
+              readOnly: true
+            - mountPath: /migrate/mautrix-slack-v2
+              name: mautrix-slack-v2
+              readOnly: true
+            - mountPath: /migrate/mautrix-whatsapp
+              name: mautrix-whatsapp
+              readOnly: true
+      volumes:
+        - name: tuwunel-data-v2
+          persistentVolumeClaim:
+            claimName: tuwunel-data-v2
+            readOnly: true
+        - name: mautrix-discord-v2
+          persistentVolumeClaim:
+            claimName: mautrix-discord-v2
+            readOnly: true
+        - name: mautrix-slack-v2
+          persistentVolumeClaim:
+            claimName: mautrix-slack-v2
+            readOnly: true
+        - name: mautrix-whatsapp
+          persistentVolumeClaim:
+            claimName: mautrix-whatsapp
+            readOnly: true

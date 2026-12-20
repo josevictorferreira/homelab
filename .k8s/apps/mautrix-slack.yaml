@@ -5,11 +5,11 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: f6a9d34efe3d3a376a71fe60a9e22f773974eb2c
+    kubenix/hash: c097d4e97a809f215e4cf604b514ebad5a0275a6
   name: mautrix-slack
   namespace: apps
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: mautrix-slack
@@ -84,7 +84,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: f6a9d34efe3d3a376a71fe60a9e22f773974eb2c
+    kubenix/hash: c097d4e97a809f215e4cf604b514ebad5a0275a6
   name: mautrix-slack-v2
   namespace: apps
 spec:
@@ -102,7 +102,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: f6a9d34efe3d3a376a71fe60a9e22f773974eb2c
+    kubenix/hash: c097d4e97a809f215e4cf604b514ebad5a0275a6
   name: mautrix-slack
   namespace: apps
 spec:
