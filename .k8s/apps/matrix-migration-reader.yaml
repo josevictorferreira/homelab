@@ -5,7 +5,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: bbd8a51e63834966327851ad0c2fcb42cb706a5f
+    kubenix/hash: 6405bb208084c1e7664994d18bf3d1e2d8661e9f
   name: matrix-migration-reader
   namespace: apps
 spec:
@@ -27,10 +27,10 @@ spec:
           resources:
             limits:
               cpu: 50m
-              memory: 32Mi
+              memory: 64Mi
             requests:
               cpu: 50m
-              memory: 16Mi
+              memory: 64Mi
           volumeMounts:
             - mountPath: /migrate/tuwunel-data-v2
               name: tuwunel-data-v2

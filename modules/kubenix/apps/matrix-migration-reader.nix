@@ -29,8 +29,8 @@ in
               image = "busybox:1.37";
               command = [ "sleep" "infinity" ];
               resources = {
-                requests = { cpu = "50m"; memory = "16Mi"; };
-                limits = { cpu = "50m"; memory = "32Mi"; };
+                requests = { cpu = "50m"; memory = "64Mi"; };
+                limits = { cpu = "50m"; memory = "64Mi"; };
               };
               volumeMounts = map
                 (claim: {
