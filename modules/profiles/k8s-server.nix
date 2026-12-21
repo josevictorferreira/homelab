@@ -138,9 +138,11 @@ in
           Type = "oneshot";
           RemainAfterExit = true;
         };
+        # At boot tailscale0 exists before it is up, and the route is refused
+        # with "Device for nexthop is not up", so retry the route itself.
         script = ''
-          for _ in $(seq 1 60); do
-            ip link show tailscale0 >/dev/null 2>&1 && break
+          for _ in $(seq 1 120); do
+            ip route replace ${ociAddress}/32 dev tailscale0 2>/dev/null && exit 0
             sleep 1
           done
           ip route replace ${ociAddress}/32 dev tailscale0
