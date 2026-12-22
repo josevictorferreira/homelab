@@ -18,7 +18,7 @@ in
           DB_USERNAME = "postgres";
           DB_DATABASE_NAME = "immich";
           IMMICH_MACHINE_LEARNING_URL = "http://immich-machine-learning:3003";
-          IMMICH_VERSION = "v3";
+          IMMICH_VERSION = "v4";
           UPLOAD_LOCATION = "/data/images/immich";
           IMMICH_MEDIA_LOCATION = "/data/images/immich";
         };

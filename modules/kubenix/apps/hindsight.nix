@@ -5,7 +5,7 @@ let
   secretName = "hindsight-secrets";
   apiImage = {
     repository = "ghcr.io/vectorize-io/hindsight-api";
-    tag = "1.3.3@sha256:1dbfb594f00cef60030a4531e1ec0186879041f5aa5af2695d0b1582d78a258a";
+    tag = "1.4.0@sha256:7b752f5e5aeb5f66c37a7cc82c245249231a4c0908cebe2e9ee7ea7964ad105b";
     pullPolicy = "IfNotPresent";
   };
   apiImageRef = "${apiImage.repository}:${apiImage.tag}";
@@ -127,7 +127,7 @@ in
         inherit namespace;
         image = {
           repository = "ghcr.io/vectorize-io/hindsight-control-plane";
-          tag = "1.3.3@sha256:e0d41ede45f4ad9ac0e15ce2fadc4c879be3d7b817b0a86d9b3b58d4d2630bdf";
+          tag = "1.4.0@sha256:d6da7589db2193d488b0dfcf8740774c5fb981d4c34a55ecd324674acc66ac92";
           pullPolicy = "IfNotPresent";
         };
         port = 3000;
