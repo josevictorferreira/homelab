@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: hindsight-api
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 5df41dfba1e8947d6c250978b855dd9e6bc07235
+    kubenix/hash: 4301017def88038ed9083fd37f9b1f37e2b4003c
     kubenix/module-instance: hindsight-api
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -95,7 +95,7 @@ spec:
           envFrom:
             - secretRef:
                 name: hindsight-secrets
-          image: ghcr.io/vectorize-io/hindsight-api:1.4.0@sha256:7b752f5e5aeb5f66c37a7cc82c245249231a4c0908cebe2e9ee7ea7964ad105b
+          image: ghcr.io/vectorize-io/hindsight-api:1.4.1@sha256:10b79931ba63cacad8dc5116445275cc81e64eb1ee5c574176c956bcb0731b2e
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -155,7 +155,7 @@ metadata:
     app.kubernetes.io/name: hindsight-api
     app.kubernetes.io/service: hindsight-api
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 5df41dfba1e8947d6c250978b855dd9e6bc07235
+    kubenix/hash: 4301017def88038ed9083fd37f9b1f37e2b4003c
     kubenix/module-instance: hindsight-api
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -184,7 +184,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: hindsight-api
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 5df41dfba1e8947d6c250978b855dd9e6bc07235
+    kubenix/hash: 4301017def88038ed9083fd37f9b1f37e2b4003c
     kubenix/module-instance: hindsight-api
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -220,7 +220,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: hindsight-cp
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 5df41dfba1e8947d6c250978b855dd9e6bc07235
+    kubenix/hash: 4301017def88038ed9083fd37f9b1f37e2b4003c
     kubenix/module-instance: hindsight-cp
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -257,7 +257,7 @@ spec:
           envFrom:
             - secretRef:
                 name: hindsight-secrets
-          image: ghcr.io/vectorize-io/hindsight-control-plane:1.4.0@sha256:d6da7589db2193d488b0dfcf8740774c5fb981d4c34a55ecd324674acc66ac92
+          image: ghcr.io/vectorize-io/hindsight-control-plane:1.4.1@sha256:74c5df628471c5df3cd58fee3fd8cf419f41ed1ce179ad82a4f00a9e172820e4
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -307,7 +307,7 @@ metadata:
     app.kubernetes.io/name: hindsight-cp
     app.kubernetes.io/service: hindsight-cp
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 5df41dfba1e8947d6c250978b855dd9e6bc07235
+    kubenix/hash: 4301017def88038ed9083fd37f9b1f37e2b4003c
     kubenix/module-instance: hindsight-cp
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -336,7 +336,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: hindsight-cp
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 5df41dfba1e8947d6c250978b855dd9e6bc07235
+    kubenix/hash: 4301017def88038ed9083fd37f9b1f37e2b4003c
     kubenix/module-instance: hindsight-cp
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -367,7 +367,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 5df41dfba1e8947d6c250978b855dd9e6bc07235
+    kubenix/hash: 4301017def88038ed9083fd37f9b1f37e2b4003c
   name: hindsight-reaper
   namespace: apps
 spec:
@@ -484,7 +484,7 @@ spec:
               envFrom:
                 - secretRef:
                     name: hindsight-secrets
-              image: ghcr.io/vectorize-io/hindsight-api:1.4.0@sha256:7b752f5e5aeb5f66c37a7cc82c245249231a4c0908cebe2e9ee7ea7964ad105b
+              image: ghcr.io/vectorize-io/hindsight-api:1.4.1@sha256:10b79931ba63cacad8dc5116445275cc81e64eb1ee5c574176c956bcb0731b2e
               imagePullPolicy: IfNotPresent
               name: hindsight-reaper
               resources:
@@ -505,7 +505,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 5df41dfba1e8947d6c250978b855dd9e6bc07235
+    kubenix/hash: 4301017def88038ed9083fd37f9b1f37e2b4003c
   name: hindsight-reaper
   namespace: apps
 ---
@@ -516,7 +516,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 5df41dfba1e8947d6c250978b855dd9e6bc07235
+    kubenix/hash: 4301017def88038ed9083fd37f9b1f37e2b4003c
   name: hindsight-reaper
   namespace: apps
 rules:
@@ -535,7 +535,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 5df41dfba1e8947d6c250978b855dd9e6bc07235
+    kubenix/hash: 4301017def88038ed9083fd37f9b1f37e2b4003c
   name: hindsight-reaper
   namespace: apps
 roleRef:

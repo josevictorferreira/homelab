@@ -20,7 +20,7 @@ in
         podOptions.priorityClassName = "preemptible";
         image = {
           repository = "ghcr.io/home-operations/prowlarr";
-          tag = "3.0.2.5780@sha256:083e346fff979d3f64130e8ef62b242265e07490f20495114f7b9e4ee82dbdf2";
+          tag = "3.2.1.5871@sha256:776145951c34644113a4df5fc4aa3754c21e9605bdae15737f124aa8bb4fb426";
           pullPolicy = "IfNotPresent";
         };
         exportarrImage = {

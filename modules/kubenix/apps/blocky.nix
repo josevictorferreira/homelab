@@ -21,7 +21,7 @@ in
       inherit namespace;
       image = {
         repository = "ghcr.io/0xerr0r/blocky";
-        tag = "v0.36.0@sha256:191c0f1e688aa37698297ef4059e11a2b080299a878f5b31d6d32ace9d0c54b2";
+        tag = "v0.39.0@sha256:2cf3aef8dded3d5d834685641ed87858abdca5057d54e138a397a67897bfbdd2";
         pullPolicy = "IfNotPresent";
       };
       port = 4000;
