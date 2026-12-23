@@ -116,7 +116,7 @@ let
   # Shared cache between the home replicas; the single Oracle replica has none.
   // lib.optionalAttrs (!isOci) {
     redis = {
-      address = "redis-headless";
+      address = "redis-headless:6379";
       password = kubenix.lib.secretsFor "redis_password";
       database = 1;
       required = false;
