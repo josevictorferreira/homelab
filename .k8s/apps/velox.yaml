@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
+    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -29,7 +29,7 @@ spec:
   template:
     metadata:
       annotations:
-        velox.josevictor.me/config-hash: bc25a0525c8ada392895669e77b211ba3ee3ba85dcf8848825fac8b78bb63d1a
+        velox.josevictor.me/config-hash: 9a0cb3ab0b7b50192d6129a29f3b8ecf88442fda4ba8c583c9089f9da8f8e32b
         velox.josevictor.me/oauth-agent-config-hash: 56586bc48139688a6e1069f9a0d25d36f367e209b88ae0783de43c3b8f546df0
       labels:
         app.kubernetes.io/controller: main
@@ -214,7 +214,7 @@ metadata:
     app.kubernetes.io/name: velox
     app.kubernetes.io/service: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
+    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -243,7 +243,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
+    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -1226,7 +1226,7 @@ data:
     targets = [
       { model = "glm-5-3-flash-zai" },
       { model = "deepseek-v4-flash-pgsgrove" },
-      { model = "gemini-4-hydrogen-low-antigravity-secondary" },
+      { model = "gemini-4-hydrogen-medium-antigravity-secondary" },
     ]
 
     [combos.legolas]
@@ -1621,7 +1621,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
+    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
   name: velox-config
   namespace: apps
 ---
@@ -1727,7 +1727,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
+    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
   name: velox-oauth-agent-config
   namespace: apps
 ---
@@ -1738,7 +1738,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
+    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
   name: velox-oauth-agent
   namespace: apps
 ---
@@ -1749,7 +1749,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
+    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
   name: velox-oauth-agent
   namespace: apps
 rules:
@@ -1771,7 +1771,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
+    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
   name: velox-oauth-agent
   namespace: apps
 roleRef:
