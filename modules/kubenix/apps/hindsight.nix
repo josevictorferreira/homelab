@@ -56,6 +56,11 @@ in
               # Fail-open tail: if SiliconFlow is down, recall degrades to RRF fusion
               # order instead of erroring (server seeds final scores from RRF rank).
               HINDSIGHT_API_RERANKER_1_PROVIDER = "rrf";
+              # Default missions for banks that do not set their own (copied from the
+              # homelab bank); a bank's own config still wins.
+              HINDSIGHT_API_RETAIN_MISSION = "Always extract technical decisions, API design choices, architectural trade-offs, blockers, and error messages. Ignore greetings, small talk, and scheduling logistics.";
+              HINDSIGHT_API_REFLECT_MISSION = "You are the reflection engine for this memory bank. Answer by prioritizing explicit decisions and verified facts over loose notes or early drafts; when temporal conflicts arise, treat the most recent, well-grounded evidence as current without erasing historical context. Clearly separate: (1) direct answer, (2) active decisions/constraints, and (3) gaps or uncertainties. If the bank lacks sufficient evidence for a decision, explicitly state that there is no record rather than inferring.";
+              HINDSIGHT_API_OBSERVATIONS_MISSION = "Identify evolving preferences, recurring patterns, behavioral shifts, and contradictions\nwith prior knowledge. Focus on durable patterns — not transient states. Highlight when\nuser behavior contradicts previous observations.";
               HINDSIGHT_API_WORKER_MAX_SLOTS = "8";
               HINDSIGHT_API_WORKER_CONSOLIDATION_RESERVED_SLOTS = "2";
               # Prune the async_operations audit trail after 90 days (default 0 = never;
