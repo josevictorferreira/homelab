@@ -48,6 +48,9 @@ in
               HINDSIGHT_API_DECISION_MODEL_PROVIDER = "typesafe";
               HINDSIGHT_API_DECISION_MODEL_MODEL = "pplx-decider-flash";
               HINDSIGHT_API_DECISION_MODEL_BASE_URL = "http://${kubenix.lib.serviceHostFor "velox" namespace}:8080";
+              # The decision model also ranks recall. When it fails (free tier), rank with the
+              # HINDSIGHT_API_RERANKER_* chain below instead of failing the recall.
+              HINDSIGHT_API_RECALL_DECISION_MODEL_FALLBACK = "true";
               HINDSIGHT_API_EMBEDDINGS_PROVIDER = "openai";
               HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL = "https://openrouter.ai/api/v1";
               HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL = "intfloat/multilingual-e5-large";
