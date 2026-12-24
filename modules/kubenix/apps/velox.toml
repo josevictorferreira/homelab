@@ -68,6 +68,7 @@ api_key_env = "OPENROUTER_API_KEY"
 # vision requests are filtered against these provider capabilities.
 [providers.openrouter.capabilities]
 vision = true
+decision = true
 
 # Z.AI / GLM. API key, but the endpoint is Anthropic-shaped.
 [providers.glm]
@@ -96,12 +97,6 @@ credential_file = "/etc/velox/oauth-runtime/claude-primary.access-token"
 kind = "openai-compatible"
 base_url = "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
 api_key_env = "ALIBABA_TOKEN_PLAN_API_KEY"
-
-# OmniRoute: openai-compatible-chat-4eea86d8. pippin's primary target.
-[providers.yoloauto]
-kind = "openai-compatible"
-base_url = "https://yolo-auto.com/v1"
-api_key_env = "YOLOAUTO_API_KEY"
 
 # OmniRoute: openai-compatible-chat-06a1719a.
 [providers.neuralwatt]
@@ -519,10 +514,6 @@ upstream_model = "openai/gpt-5.4-image-2"
 provider = "local-llm"
 upstream_model = "Qwen4-35B-A3B-UD-IQ2_XS"
 
-[models.qwen3-6-35b-yoloauto]
-provider = "yoloauto"
-upstream_model = "qwen3.6-35b-a3b"
-
 [models.qwen3-7-plus-alibaba]
 provider = "alibaba-token-plan"
 upstream_model = "qwen3.7-plus"
@@ -594,6 +585,23 @@ upstream_model = "mimo-v2.5-pro"
 # Not `:free`: OpenRouter retired the free tier for this model and now answers
 # that slug with a 404 naming the paid one, which is the same weights (served
 # by Cerebras) at a price this account already pays.
+[models.gemma-4-26b-free-openrouter]
+provider = "openrouter"
+upstream_model = "google/gemma-4-26b-a4b-it:free"
+
+[models.lfm-3-1-7b-free-openrouter]
+provider = "openrouter"
+upstream_model = "liquid/lfm-3-1.7b:free"
+
+[models.nemotron-3-5-lightning-free-openrouter]
+provider = "openrouter"
+upstream_model = "nvidia/nemotron-3.5-lightning:free"
+
+# Decision model: served on POST /v1/systemone only, not chat completions.
+[models.pplx-decider-flash]
+provider = "openrouter"
+upstream_model = "perplexity/pplx-decider-flash-v1.3:free"
+
 [models.gpt-oss-120b-openrouter]
 provider = "openrouter"
 upstream_model = "openai/gpt-oss-120b"
@@ -820,9 +828,9 @@ upstream_model = "voyage-3"
 
 [combos.pippin]
 targets = [
-  { model = "qwen3-6-35b-yoloauto" },
-  { model = "deepseek-v4-flash-pgsgrove" },
-  { model = "glm-4-5-air-zai" },
+  { model = "gemma-4-26b-free-openrouter" },
+  { model = "lfm-3-1-7b-free-openrouter" },
+  { model = "nemotron-3-5-lightning-free-openrouter" },
 ]
 
 [combos.glm-5-4]
@@ -940,7 +948,6 @@ targets = [
 [combos.haldir]
 strategy = "round-robin"
 targets = [
-  { model = "qwen3-6-35b-yoloauto" },
   { model = "gpt-oss-120b-cerebras" },
   { model = "gpt-oss-120b-openrouter" },
   { model = "nemotron-super-nvidia" },

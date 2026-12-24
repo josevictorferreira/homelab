@@ -23,7 +23,6 @@ in
       OPENROUTER_API_KEY = kubenix.lib.secretsFor "velox_openrouter_api_key";
       GLM_API_KEY = kubenix.lib.secretsFor "velox_glm_api_key";
       ALIBABA_TOKEN_PLAN_API_KEY = kubenix.lib.secretsFor "velox_alibaba_token_plan_api_key";
-      YOLOAUTO_API_KEY = kubenix.lib.secretsFor "velox_yoloauto_api_key";
       NEURALWATT_API_KEY = kubenix.lib.secretsFor "velox_neuralwatt_api_key";
       XIAOMI_MIMO_API_KEY = kubenix.lib.secretsFor "velox_xiaomi_mimo_api_key";
       CEREBRAS_API_KEY = kubenix.lib.secretsFor "velox_cerebras_api_key";

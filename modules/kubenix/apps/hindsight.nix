@@ -42,7 +42,12 @@ in
               HINDSIGHT_API_LLM_PROVIDER = "openai";
               HINDSIGHT_API_LLM_MODEL = "qwen4-35b-local";
               HINDSIGHT_API_LLM_BASE_URL = "http://${kubenix.lib.serviceHostFor "velox" namespace}:8080/v1";
-              HINDSIGHT_API_REFLECT_LLM_MODEL = "haldir";
+              HINDSIGHT_API_REFLECT_LLM_MODEL = "glm-5-3-flash-zai";
+              HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_MODEL = "glm-5-3-flash-zai";
+              # "typesafe" is the System One wire format, which Velox serves on /v1/systemone.
+              HINDSIGHT_API_DECISION_MODEL_PROVIDER = "typesafe";
+              HINDSIGHT_API_DECISION_MODEL_MODEL = "pplx-decider-flash";
+              HINDSIGHT_API_DECISION_MODEL_BASE_URL = "http://${kubenix.lib.serviceHostFor "velox" namespace}:8080";
               HINDSIGHT_API_EMBEDDINGS_PROVIDER = "openai";
               HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL = "https://openrouter.ai/api/v1";
               HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL = "intfloat/multilingual-e5-large";
@@ -68,9 +73,11 @@ in
               HINDSIGHT_API_OPERATION_RETENTION_DAYS = "90";
               HINDSIGHT_API_LLM_TIMEOUT = "120";
               HINDSIGHT_API_LLM_MAX_RETRIES = "2";
-              # The local model has a single slot: a second concurrent call would only
-              # queue there and burn its timeout waiting.
-              HINDSIGHT_API_LLM_MAX_CONCURRENT = "1";
+              # The local model has a single slot, so retain and consolidation get one call
+              # each; the third global permit keeps reflect (Z.AI) from waiting on them.
+              HINDSIGHT_API_LLM_MAX_CONCURRENT = "3";
+              HINDSIGHT_API_RETAIN_LLM_MAX_CONCURRENT = "1";
+              HINDSIGHT_API_CONSOLIDATION_LLM_MAX_CONCURRENT = "1";
               HINDSIGHT_API_RETAIN_LLM_TIMEOUT = "120";
               HINDSIGHT_API_RETAIN_LLM_MAX_RETRIES = "2";
               HINDSIGHT_API_CONSOLIDATION_LLM_TIMEOUT = "120";

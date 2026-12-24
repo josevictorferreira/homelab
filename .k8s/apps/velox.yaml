@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
+    kubenix/hash: bf1f8f8f4366726007b0bb1e79e0b93a65523e4b
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -29,7 +29,7 @@ spec:
   template:
     metadata:
       annotations:
-        velox.josevictor.me/config-hash: 564c6179024b8fb07c0c8bede8aaff50b0ce91c58c5f2796d46c16a5bba554a1
+        velox.josevictor.me/config-hash: 6042cfa4fb937ee8b8ffddb110f4eecd90ea54064d905357264a4c378d02f198
         velox.josevictor.me/oauth-agent-config-hash: 56586bc48139688a6e1069f9a0d25d36f367e209b88ae0783de43c3b8f546df0
       labels:
         app.kubernetes.io/controller: main
@@ -214,7 +214,7 @@ metadata:
     app.kubernetes.io/name: velox
     app.kubernetes.io/service: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
+    kubenix/hash: bf1f8f8f4366726007b0bb1e79e0b93a65523e4b
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -243,7 +243,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
+    kubenix/hash: bf1f8f8f4366726007b0bb1e79e0b93a65523e4b
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -340,6 +340,7 @@ data:
     # vision requests are filtered against these provider capabilities.
     [providers.openrouter.capabilities]
     vision = true
+    decision = true
 
     # Z.AI / GLM. API key, but the endpoint is Anthropic-shaped.
     [providers.glm]
@@ -368,12 +369,6 @@ data:
     kind = "openai-compatible"
     base_url = "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
     api_key_env = "ALIBABA_TOKEN_PLAN_API_KEY"
-
-    # OmniRoute: openai-compatible-chat-4eea86d8. pippin's primary target.
-    [providers.yoloauto]
-    kind = "openai-compatible"
-    base_url = "https://yolo-auto.com/v1"
-    api_key_env = "YOLOAUTO_API_KEY"
 
     # OmniRoute: openai-compatible-chat-06a1719a.
     [providers.neuralwatt]
@@ -791,10 +786,6 @@ data:
     provider = "local-llm"
     upstream_model = "Qwen4-35B-A3B-UD-IQ2_XS"
 
-    [models.qwen3-6-35b-yoloauto]
-    provider = "yoloauto"
-    upstream_model = "qwen3.6-35b-a3b"
-
     [models.qwen3-7-plus-alibaba]
     provider = "alibaba-token-plan"
     upstream_model = "qwen3.7-plus"
@@ -866,6 +857,23 @@ data:
     # Not `:free`: OpenRouter retired the free tier for this model and now answers
     # that slug with a 404 naming the paid one, which is the same weights (served
     # by Cerebras) at a price this account already pays.
+    [models.gemma-4-26b-free-openrouter]
+    provider = "openrouter"
+    upstream_model = "google/gemma-4-26b-a4b-it:free"
+
+    [models.lfm-3-1-7b-free-openrouter]
+    provider = "openrouter"
+    upstream_model = "liquid/lfm-3-1.7b:free"
+
+    [models.nemotron-3-5-lightning-free-openrouter]
+    provider = "openrouter"
+    upstream_model = "nvidia/nemotron-3.5-lightning:free"
+
+    # Decision model: served on POST /v1/systemone only, not chat completions.
+    [models.pplx-decider-flash]
+    provider = "openrouter"
+    upstream_model = "perplexity/pplx-decider-flash-v1.3:free"
+
     [models.gpt-oss-120b-openrouter]
     provider = "openrouter"
     upstream_model = "openai/gpt-oss-120b"
@@ -1092,9 +1100,9 @@ data:
 
     [combos.pippin]
     targets = [
-      { model = "qwen3-6-35b-yoloauto" },
-      { model = "deepseek-v4-flash-pgsgrove" },
-      { model = "glm-4-5-air-zai" },
+      { model = "gemma-4-26b-free-openrouter" },
+      { model = "lfm-3-1-7b-free-openrouter" },
+      { model = "nemotron-3-5-lightning-free-openrouter" },
     ]
 
     [combos.glm-5-4]
@@ -1212,7 +1220,6 @@ data:
     [combos.haldir]
     strategy = "round-robin"
     targets = [
-      { model = "qwen3-6-35b-yoloauto" },
       { model = "gpt-oss-120b-cerebras" },
       { model = "gpt-oss-120b-openrouter" },
       { model = "nemotron-super-nvidia" },
@@ -1614,7 +1621,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
+    kubenix/hash: bf1f8f8f4366726007b0bb1e79e0b93a65523e4b
   name: velox-config
   namespace: apps
 ---
@@ -1720,7 +1727,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
+    kubenix/hash: bf1f8f8f4366726007b0bb1e79e0b93a65523e4b
   name: velox-oauth-agent-config
   namespace: apps
 ---
@@ -1731,7 +1738,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
+    kubenix/hash: bf1f8f8f4366726007b0bb1e79e0b93a65523e4b
   name: velox-oauth-agent
   namespace: apps
 ---
@@ -1742,7 +1749,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
+    kubenix/hash: bf1f8f8f4366726007b0bb1e79e0b93a65523e4b
   name: velox-oauth-agent
   namespace: apps
 rules:
@@ -1764,7 +1771,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
+    kubenix/hash: bf1f8f8f4366726007b0bb1e79e0b93a65523e4b
   name: velox-oauth-agent
   namespace: apps
 roleRef:

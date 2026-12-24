@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: hindsight-api
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 8a8c0d582286d375481608e923ab243556774ee5
+    kubenix/hash: a9123eeff998a224b20aa80dac7296f540ded836
     kubenix/module-instance: hindsight-api
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -36,10 +36,18 @@ spec:
       automountServiceAccountToken: true
       containers:
         - env:
+            - name: HINDSIGHT_API_CONSOLIDATION_LLM_MAX_CONCURRENT
+              value: "1"
             - name: HINDSIGHT_API_CONSOLIDATION_LLM_MAX_RETRIES
               value: "2"
             - name: HINDSIGHT_API_CONSOLIDATION_LLM_TIMEOUT
               value: "120"
+            - name: HINDSIGHT_API_DECISION_MODEL_BASE_URL
+              value: http://velox.apps.svc.cluster.local:8080
+            - name: HINDSIGHT_API_DECISION_MODEL_MODEL
+              value: pplx-decider-flash
+            - name: HINDSIGHT_API_DECISION_MODEL_PROVIDER
+              value: typesafe
             - name: HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL
               value: https://openrouter.ai/api/v1
             - name: HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL
@@ -51,7 +59,7 @@ spec:
             - name: HINDSIGHT_API_LLM_BASE_URL
               value: http://velox.apps.svc.cluster.local:8080/v1
             - name: HINDSIGHT_API_LLM_MAX_CONCURRENT
-              value: "1"
+              value: "3"
             - name: HINDSIGHT_API_LLM_MAX_RETRIES
               value: "2"
             - name: HINDSIGHT_API_LLM_MODEL
@@ -60,6 +68,8 @@ spec:
               value: openai
             - name: HINDSIGHT_API_LLM_TIMEOUT
               value: "120"
+            - name: HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_MODEL
+              value: glm-5-3-flash-zai
             - name: HINDSIGHT_API_OBSERVATIONS_MISSION
               value: |-
                 Identify evolving preferences, recurring patterns, behavioral shifts, and contradictions
@@ -70,7 +80,7 @@ spec:
             - name: HINDSIGHT_API_PORT
               value: "8888"
             - name: HINDSIGHT_API_REFLECT_LLM_MODEL
-              value: haldir
+              value: glm-5-3-flash-zai
             - name: HINDSIGHT_API_REFLECT_MISSION
               value: 'You are the reflection engine for this memory bank. Answer by prioritizing explicit decisions and verified facts over loose notes or early drafts; when temporal conflicts arise, treat the most recent, well-grounded evidence as current without erasing historical context. Clearly separate: (1) direct answer, (2) active decisions/constraints, and (3) gaps or uncertainties. If the bank lacks sufficient evidence for a decision, explicitly state that there is no record rather than inferring.'
             - name: HINDSIGHT_API_RERANKER_1_PROVIDER
@@ -85,6 +95,8 @@ spec:
               value: Qwen/Qwen3-Reranker-0.6B
             - name: HINDSIGHT_API_RERANKER_SILICONFLOW_TIMEOUT
               value: "60"
+            - name: HINDSIGHT_API_RETAIN_LLM_MAX_CONCURRENT
+              value: "1"
             - name: HINDSIGHT_API_RETAIN_LLM_MAX_RETRIES
               value: "2"
             - name: HINDSIGHT_API_RETAIN_LLM_TIMEOUT
@@ -164,7 +176,7 @@ metadata:
     app.kubernetes.io/name: hindsight-api
     app.kubernetes.io/service: hindsight-api
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 8a8c0d582286d375481608e923ab243556774ee5
+    kubenix/hash: a9123eeff998a224b20aa80dac7296f540ded836
     kubenix/module-instance: hindsight-api
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -193,7 +205,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: hindsight-api
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 8a8c0d582286d375481608e923ab243556774ee5
+    kubenix/hash: a9123eeff998a224b20aa80dac7296f540ded836
     kubenix/module-instance: hindsight-api
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -229,7 +241,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: hindsight-cp
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 8a8c0d582286d375481608e923ab243556774ee5
+    kubenix/hash: a9123eeff998a224b20aa80dac7296f540ded836
     kubenix/module-instance: hindsight-cp
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -316,7 +328,7 @@ metadata:
     app.kubernetes.io/name: hindsight-cp
     app.kubernetes.io/service: hindsight-cp
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 8a8c0d582286d375481608e923ab243556774ee5
+    kubenix/hash: a9123eeff998a224b20aa80dac7296f540ded836
     kubenix/module-instance: hindsight-cp
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -345,7 +357,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: hindsight-cp
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 8a8c0d582286d375481608e923ab243556774ee5
+    kubenix/hash: a9123eeff998a224b20aa80dac7296f540ded836
     kubenix/module-instance: hindsight-cp
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -376,7 +388,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 8a8c0d582286d375481608e923ab243556774ee5
+    kubenix/hash: a9123eeff998a224b20aa80dac7296f540ded836
   name: hindsight-reaper
   namespace: apps
 spec:
@@ -514,7 +526,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 8a8c0d582286d375481608e923ab243556774ee5
+    kubenix/hash: a9123eeff998a224b20aa80dac7296f540ded836
   name: hindsight-reaper
   namespace: apps
 ---
@@ -525,7 +537,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 8a8c0d582286d375481608e923ab243556774ee5
+    kubenix/hash: a9123eeff998a224b20aa80dac7296f540ded836
   name: hindsight-reaper
   namespace: apps
 rules:
@@ -544,7 +556,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 8a8c0d582286d375481608e923ab243556774ee5
+    kubenix/hash: a9123eeff998a224b20aa80dac7296f540ded836
   name: hindsight-reaper
   namespace: apps
 roleRef:
