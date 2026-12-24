@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 3e0e000f1e1a97cc802ffe7b561168887257032a
+    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -29,7 +29,7 @@ spec:
   template:
     metadata:
       annotations:
-        velox.josevictor.me/config-hash: 7a605600245647f8879d4330c3d7f8a75b0cd6ce5a0f3584f678d826e9e8ceff
+        velox.josevictor.me/config-hash: bc25a0525c8ada392895669e77b211ba3ee3ba85dcf8848825fac8b78bb63d1a
         velox.josevictor.me/oauth-agent-config-hash: 56586bc48139688a6e1069f9a0d25d36f367e209b88ae0783de43c3b8f546df0
       labels:
         app.kubernetes.io/controller: main
@@ -214,7 +214,7 @@ metadata:
     app.kubernetes.io/name: velox
     app.kubernetes.io/service: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 3e0e000f1e1a97cc802ffe7b561168887257032a
+    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -243,7 +243,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 3e0e000f1e1a97cc802ffe7b561168887257032a
+    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -1101,7 +1101,9 @@ data:
     # ---------------------------------------------------------------------------
 
     [combos.pippin]
+    strategy = "random"
     targets = [
+      { model = "glm-4-5-air-zai" },
       { model = "gemma-4-26b-free-openrouter" },
       { model = "lfm-3-1-7b-free-openrouter" },
       { model = "nemotron-3-5-lightning-free-openrouter" },
@@ -1217,18 +1219,14 @@ data:
       { model = "mimo-v2-5-pro-xiaomi" },
     ]
 
-    # OmniRoute's broad free-tier spread. Round-robin is what keeps any single
-    # free quota from carrying the whole load.
+    # Fast general-purpose models, one per provider. Hydrogen is the tier Google
+    # serves on Antigravity in place of the 3.x Flash models, which now answer 404.
     [combos.haldir]
-    strategy = "round-robin"
+    strategy = "random"
     targets = [
-      { model = "gpt-oss-120b-cerebras" },
-      { model = "gpt-oss-120b-openrouter" },
-      { model = "nemotron-super-nvidia" },
-      { model = "mistral-medium" },
-      { model = "glm-4-5-air-zai" },
-      { model = "gemma-4-bazaarlink" },
-      { model = "gemini-flash-lite-puter" },
+      { model = "glm-5-3-flash-zai" },
+      { model = "deepseek-v4-flash-pgsgrove" },
+      { model = "gemini-4-hydrogen-low-antigravity-secondary" },
     ]
 
     [combos.legolas]
@@ -1623,7 +1621,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 3e0e000f1e1a97cc802ffe7b561168887257032a
+    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
   name: velox-config
   namespace: apps
 ---
@@ -1729,7 +1727,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 3e0e000f1e1a97cc802ffe7b561168887257032a
+    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
   name: velox-oauth-agent-config
   namespace: apps
 ---
@@ -1740,7 +1738,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 3e0e000f1e1a97cc802ffe7b561168887257032a
+    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
   name: velox-oauth-agent
   namespace: apps
 ---
@@ -1751,7 +1749,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 3e0e000f1e1a97cc802ffe7b561168887257032a
+    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
   name: velox-oauth-agent
   namespace: apps
 rules:
@@ -1773,7 +1771,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 3e0e000f1e1a97cc802ffe7b561168887257032a
+    kubenix/hash: be8f50ae8891b873ba87399831ddcd0a675e567f
   name: velox-oauth-agent
   namespace: apps
 roleRef:

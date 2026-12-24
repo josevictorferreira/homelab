@@ -829,7 +829,9 @@ upstream_model = "voyage-3"
 # ---------------------------------------------------------------------------
 
 [combos.pippin]
+strategy = "random"
 targets = [
+  { model = "glm-4-5-air-zai" },
   { model = "gemma-4-26b-free-openrouter" },
   { model = "lfm-3-1-7b-free-openrouter" },
   { model = "nemotron-3-5-lightning-free-openrouter" },
@@ -945,18 +947,14 @@ targets = [
   { model = "mimo-v2-5-pro-xiaomi" },
 ]
 
-# OmniRoute's broad free-tier spread. Round-robin is what keeps any single
-# free quota from carrying the whole load.
+# Fast general-purpose models, one per provider. Hydrogen is the tier Google
+# serves on Antigravity in place of the 3.x Flash models, which now answer 404.
 [combos.haldir]
-strategy = "round-robin"
+strategy = "random"
 targets = [
-  { model = "gpt-oss-120b-cerebras" },
-  { model = "gpt-oss-120b-openrouter" },
-  { model = "nemotron-super-nvidia" },
-  { model = "mistral-medium" },
-  { model = "glm-4-5-air-zai" },
-  { model = "gemma-4-bazaarlink" },
-  { model = "gemini-flash-lite-puter" },
+  { model = "glm-5-3-flash-zai" },
+  { model = "deepseek-v4-flash-pgsgrove" },
+  { model = "gemini-4-hydrogen-low-antigravity-secondary" },
 ]
 
 [combos.legolas]
