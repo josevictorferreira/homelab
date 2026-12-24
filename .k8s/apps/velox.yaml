@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: f9f3963fb46fe3dc530f795ea8f1b2359ba5db42
+    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -29,7 +29,7 @@ spec:
   template:
     metadata:
       annotations:
-        velox.josevictor.me/config-hash: 91a8586d16617b5752f7a6bed6e395a9e85aba4d9c6629286803ed1f663091eb
+        velox.josevictor.me/config-hash: 564c6179024b8fb07c0c8bede8aaff50b0ce91c58c5f2796d46c16a5bba554a1
         velox.josevictor.me/oauth-agent-config-hash: 56586bc48139688a6e1069f9a0d25d36f367e209b88ae0783de43c3b8f546df0
       labels:
         app.kubernetes.io/controller: main
@@ -214,7 +214,7 @@ metadata:
     app.kubernetes.io/name: velox
     app.kubernetes.io/service: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: f9f3963fb46fe3dc530f795ea8f1b2359ba5db42
+    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -243,7 +243,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: f9f3963fb46fe3dc530f795ea8f1b2359ba5db42
+    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -529,6 +529,19 @@ data:
     [providers.local-tts.capabilities]
     tts = true
 
+    # Self-hosted llama.cpp on the same workstation as local-tts. It serves one
+    # request at a time (a single slot, 61440 tokens of context) and takes no auth,
+    # so LOCAL_LLM_KEY is a non-secret placeholder like LOCAL_TTS_KEY.
+    [providers.local-llm]
+    kind = "openai-compatible"
+    base_url = "http://10.10.10.10:11434/v1"
+    api_key_env = "LOCAL_LLM_KEY"
+
+    [providers.local-llm.capabilities]
+    streaming = true
+    tools = true
+    structured_output = true
+
     # ElevenLabs TTS. `xi-api-key` auth and a per-voice URL path, both handled by
     # the adapter. The key is the shared `elevenlabs_api_key` already used by
     # oratoria, so nothing new had to be sealed. `stt` is deliberately left off:
@@ -771,6 +784,12 @@ data:
     [models.gpt-5-4-image-2-openrouter]
     provider = "openrouter-images"
     upstream_model = "openai/gpt-5.4-image-2"
+
+    # Used directly by Hindsight (retain and consolidation). No combo on purpose:
+    # when the workstation is off, requests fail rather than move to a paid target.
+    [models.qwen4-35b-local]
+    provider = "local-llm"
+    upstream_model = "Qwen4-35B-A3B-UD-IQ2_XS"
 
     [models.qwen3-6-35b-yoloauto]
     provider = "yoloauto"
@@ -1595,7 +1614,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: f9f3963fb46fe3dc530f795ea8f1b2359ba5db42
+    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
   name: velox-config
   namespace: apps
 ---
@@ -1701,7 +1720,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: f9f3963fb46fe3dc530f795ea8f1b2359ba5db42
+    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
   name: velox-oauth-agent-config
   namespace: apps
 ---
@@ -1712,7 +1731,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: f9f3963fb46fe3dc530f795ea8f1b2359ba5db42
+    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
   name: velox-oauth-agent
   namespace: apps
 ---
@@ -1723,7 +1742,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: f9f3963fb46fe3dc530f795ea8f1b2359ba5db42
+    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
   name: velox-oauth-agent
   namespace: apps
 rules:
@@ -1745,7 +1764,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: f9f3963fb46fe3dc530f795ea8f1b2359ba5db42
+    kubenix/hash: 2de1dd1b59d130982a209f7bb14bade414cffb76
   name: velox-oauth-agent
   namespace: apps
 roleRef:

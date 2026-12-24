@@ -257,6 +257,19 @@ api_key_env = "LOCAL_TTS_KEY"
 [providers.local-tts.capabilities]
 tts = true
 
+# Self-hosted llama.cpp on the same workstation as local-tts. It serves one
+# request at a time (a single slot, 61440 tokens of context) and takes no auth,
+# so LOCAL_LLM_KEY is a non-secret placeholder like LOCAL_TTS_KEY.
+[providers.local-llm]
+kind = "openai-compatible"
+base_url = "http://10.10.10.10:11434/v1"
+api_key_env = "LOCAL_LLM_KEY"
+
+[providers.local-llm.capabilities]
+streaming = true
+tools = true
+structured_output = true
+
 # ElevenLabs TTS. `xi-api-key` auth and a per-voice URL path, both handled by
 # the adapter. The key is the shared `elevenlabs_api_key` already used by
 # oratoria, so nothing new had to be sealed. `stt` is deliberately left off:
@@ -499,6 +512,12 @@ upstream_model = "openai/gpt-5-image-mini"
 [models.gpt-5-4-image-2-openrouter]
 provider = "openrouter-images"
 upstream_model = "openai/gpt-5.4-image-2"
+
+# Used directly by Hindsight (retain and consolidation). No combo on purpose:
+# when the workstation is off, requests fail rather than move to a paid target.
+[models.qwen4-35b-local]
+provider = "local-llm"
+upstream_model = "Qwen4-35B-A3B-UD-IQ2_XS"
 
 [models.qwen3-6-35b-yoloauto]
 provider = "yoloauto"
