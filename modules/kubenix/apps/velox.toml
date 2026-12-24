@@ -28,8 +28,10 @@ shutdown_grace_ms = 30000
 # so both combo targets time out and the request dies as 502 at ~60s.
 # There is no total-request timeout in velox; stream_idle_timeout_ms guards
 # a stalled stream after the head arrives. Reasoning models (e.g. gpt-5.6-luna
-# on gandalf) can spend 60-120s thinking on large contexts.
-time_to_first_byte_timeout_ms = 120000
+# on gandalf) can spend 60-120s thinking on large contexts. A non-streaming call
+# sends no byte until it is done, and Hindsight's consolidation on the local
+# model runs to ~115s alone, plus its wait for the single slot.
+time_to_first_byte_timeout_ms = 280000
 # Gemini (radagast) sends a tool call as one event once it is fully generated,
 # so a large `write` is silent for its whole generation: a ~29k-token call sat
 # right at 180s and died as "upstream stream stalled" three times out of four.
