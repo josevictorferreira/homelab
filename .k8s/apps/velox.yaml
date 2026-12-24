@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
+    kubenix/hash: e719dbd3cff051ca040576be892a75fc58d71591
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -29,7 +29,7 @@ spec:
   template:
     metadata:
       annotations:
-        velox.josevictor.me/config-hash: 9a0cb3ab0b7b50192d6129a29f3b8ecf88442fda4ba8c583c9089f9da8f8e32b
+        velox.josevictor.me/config-hash: fec7eaed8fb5ffb93333cd05a4ae75bb3cf91c02e52ee8775e813e3f2d847c7e
         velox.josevictor.me/oauth-agent-config-hash: 56586bc48139688a6e1069f9a0d25d36f367e209b88ae0783de43c3b8f546df0
       labels:
         app.kubernetes.io/controller: main
@@ -214,7 +214,7 @@ metadata:
     app.kubernetes.io/name: velox
     app.kubernetes.io/service: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
+    kubenix/hash: e719dbd3cff051ca040576be892a75fc58d71591
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -243,7 +243,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
+    kubenix/hash: e719dbd3cff051ca040576be892a75fc58d71591
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -387,11 +387,6 @@ data:
     kind = "openai-compatible"
     base_url = "https://api.cerebras.ai/v1"
     api_key_env = "CEREBRAS_API_KEY"
-
-    [providers.nvidia]
-    kind = "openai-compatible"
-    base_url = "https://integrate.api.nvidia.com/v1"
-    api_key_env = "NVIDIA_API_KEY"
 
     [providers.mistral]
     kind = "openai-compatible"
@@ -712,11 +707,6 @@ data:
     upstream_model = "glm-5.2"
     max_tokens = 131072
 
-    [models.glm-5-2-max-zai]
-    provider = "glm"
-    upstream_model = "glm-5.2-max"
-    max_tokens = 131072
-
     [models.glm-5-1-zai]
     provider = "glm"
     upstream_model = "glm-5.1"
@@ -796,10 +786,6 @@ data:
     provider = "alibaba-token-plan"
     upstream_model = "qwen3.7-max"
 
-    [models.qwen3-8-max-alibaba]
-    provider = "alibaba-token-plan"
-    upstream_model = "alibaba-token-plan/qwen3.8-max"
-
     [models.qwen3-8-max-openrouter]
     provider = "openrouter"
     upstream_model = "qwen/qwen3.8-max"
@@ -811,10 +797,6 @@ data:
     [models.deepseek-v4-flash-openrouter]
     provider = "openrouter"
     upstream_model = "deepseek/deepseek-v4-flash-0731"
-
-    [models.deepseek-v4-flash-alibaba]
-    provider = "alibaba-token-plan"
-    upstream_model = "alibaba-token-plan/deepseek-v4-flash-0731"
 
     [models.deepseek-v4-flash-neuralwatt]
     provider = "neuralwatt"
@@ -848,10 +830,6 @@ data:
     provider = "alibaba-token-plan"
     upstream_model = "MiniMax-M2.5"
 
-    [models.minimax-m2-7-nvidia]
-    provider = "nvidia"
-    upstream_model = "minimaxai/minimax-m2.7"
-
     [models.mimo-v2-5-pro-xiaomi]
     provider = "xiaomi-mimo"
     upstream_model = "mimo-v2.5-pro"
@@ -883,10 +861,6 @@ data:
     [models.gpt-oss-120b-cerebras]
     provider = "cerebras"
     upstream_model = "gpt-oss-120b"
-
-    [models.nemotron-super-nvidia]
-    provider = "nvidia"
-    upstream_model = "nvidia/nemotron-3-super-120b-a12b"
 
     [models.mistral-medium]
     provider = "mistral"
@@ -931,56 +905,6 @@ data:
     provider = "codex-subscription"
     upstream_model = "gpt-5.6-terra"
 
-    [models.gemini-3-1-pro-antigravity-primary]
-    provider = "antigravity-primary"
-    upstream_model = "gemini-3.1-pro"
-    max_tokens = 65536
-
-    [models.gemini-3-1-pro-antigravity-secondary]
-    provider = "antigravity-secondary"
-    upstream_model = "gemini-3.1-pro"
-    max_tokens = 65536
-
-    [models.gemini-3-1-pro-preview-antigravity-primary]
-    provider = "antigravity-primary"
-    upstream_model = "gemini-3.1-pro-preview"
-    max_tokens = 65536
-
-    [models.gemini-3-1-pro-preview-antigravity-secondary]
-    provider = "antigravity-secondary"
-    upstream_model = "gemini-3.1-pro-preview"
-    max_tokens = 65536
-
-    [models.gemini-3-pro-antigravity-primary]
-    provider = "antigravity-primary"
-    upstream_model = "gemini-3-pro"
-    max_tokens = 65536
-
-    [models.gemini-3-pro-antigravity-secondary]
-    provider = "antigravity-secondary"
-    upstream_model = "gemini-3-pro"
-    max_tokens = 65536
-
-    [models.gemini-3-8-flash-antigravity-primary]
-    provider = "antigravity-primary"
-    upstream_model = "gemini-3.8-flash-high"
-    max_tokens = 65536
-
-    [models.gemini-3-8-flash-antigravity-secondary]
-    provider = "antigravity-secondary"
-    upstream_model = "gemini-3.8-flash-high"
-    max_tokens = 65536
-
-    [models.gemini-3-7-flash-antigravity-primary]
-    provider = "antigravity-primary"
-    upstream_model = "gemini-3.7-flash-high"
-    max_tokens = 65536
-
-    [models.gemini-3-7-flash-antigravity-secondary]
-    provider = "antigravity-secondary"
-    upstream_model = "gemini-3.7-flash-high"
-    max_tokens = 65536
-
     [models.gemini-4-hydrogen-sonar-antigravity-primary]
     provider = "antigravity-primary"
     upstream_model = "gemini-4-hydrogen-sonar"
@@ -993,24 +917,9 @@ data:
 
     # Gemini 4 tier ids, served only to the Antigravity CLI identity Velox sends.
     # The tier in the upstream id is the default thinking level; a client
-    # `reasoning_effort` overrides it. Probed live 2026-11-29: primary (AI Pro)
-    # serves Argon, Carbon, Hydrogen and Neon; secondary serves Hydrogen only (its
-    # catalog lists the other three as `-disabled` and they answer 404).
-    [models.gemini-4-argon-low-antigravity-primary]
-    provider = "antigravity-primary"
-    upstream_model = "gemini-4-argon-low"
-    max_tokens = 65536
-
-    [models.gemini-4-argon-medium-antigravity-primary]
-    provider = "antigravity-primary"
-    upstream_model = "gemini-4-argon-medium"
-    max_tokens = 65536
-
-    [models.gemini-4-argon-high-antigravity-primary]
-    provider = "antigravity-primary"
-    upstream_model = "gemini-4-argon-high"
-    max_tokens = 65536
-
+    # `reasoning_effort` overrides it. Probed live 2026-12-24: primary (AI Pro)
+    # serves Carbon, Hydrogen and Neon; secondary serves Hydrogen only (its catalog
+    # lists the other two as `-disabled` and they answer 404).
     [models.gemini-4-carbon-low-antigravity-primary]
     provider = "antigravity-primary"
     upstream_model = "gemini-4-carbon-low"
@@ -1139,12 +1048,6 @@ data:
       { model = "glm-5-2-nanogpt" },
     ]
 
-    [combos.glm-5-2-max]
-    targets = [
-      { model = "glm-5-2-max-zai" },
-      { model = "glm-5-2-alibaba" },
-    ]
-
     [combos.glm-5-1]
     strategy = "round-robin"
     targets = [
@@ -1171,10 +1074,8 @@ data:
     [combos.vision]
     strategy = "round-robin"
     targets = [
-      { model = "gemini-3-1-pro-preview-antigravity-primary" },
-      { model = "gemini-3-1-pro-preview-antigravity-secondary" },
-      { model = "gemini-3-pro-antigravity-primary" },
-      { model = "gemini-3-pro-antigravity-secondary" },
+      { model = "gemini-4-hydrogen-medium-antigravity-primary" },
+      { model = "gemini-4-hydrogen-medium-antigravity-secondary" },
     ]
 
     [combos.qwen3-6-plus]
@@ -1208,12 +1109,6 @@ data:
       { model = "minimax-m2-5-alibaba" },
     ]
 
-    [combos.minimax-m2-7]
-    strategy = "round-robin"
-    targets = [
-      { model = "minimax-m2-7-nvidia" },
-    ]
-
     [combos.mimo-v2-5-pro]
     targets = [
       { model = "mimo-v2-5-pro-xiaomi" },
@@ -1236,47 +1131,11 @@ data:
       { model = "gemini-flash-lite-puter" },
     ]
 
-    [combos.gemini-3-1-pro]
-    strategy = "round-robin"
-    targets = [
-      { model = "gemini-3-1-pro-antigravity-primary" },
-      { model = "gemini-3-1-pro-antigravity-secondary" },
-    ]
-
-    [combos.gemini-3-8-flash]
-    strategy = "round-robin"
-    targets = [
-      { model = "gemini-3-8-flash-antigravity-primary" },
-      { model = "gemini-3-8-flash-antigravity-secondary" },
-    ]
-
-    [combos.gemini-3-7-flash]
-    strategy = "round-robin"
-    targets = [
-      { model = "gemini-3-7-flash-antigravity-primary" },
-      { model = "gemini-3-7-flash-antigravity-secondary" },
-    ]
-
     [combos.gemini-4-hydrogen-sonar]
     strategy = "round-robin"
     targets = [
       { model = "gemini-4-hydrogen-sonar-antigravity-primary" },
       { model = "gemini-4-hydrogen-sonar-antigravity-secondary" },
-    ]
-
-    [combos.gemini-4-argon-low]
-    targets = [
-      { model = "gemini-4-argon-low-antigravity-primary" },
-    ]
-
-    [combos.gemini-4-argon-medium]
-    targets = [
-      { model = "gemini-4-argon-medium-antigravity-primary" },
-    ]
-
-    [combos.gemini-4-argon-high]
-    targets = [
-      { model = "gemini-4-argon-high-antigravity-primary" },
     ]
 
     [combos.gemini-4-carbon-low]
@@ -1621,7 +1480,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
+    kubenix/hash: e719dbd3cff051ca040576be892a75fc58d71591
   name: velox-config
   namespace: apps
 ---
@@ -1727,7 +1586,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
+    kubenix/hash: e719dbd3cff051ca040576be892a75fc58d71591
   name: velox-oauth-agent-config
   namespace: apps
 ---
@@ -1738,7 +1597,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
+    kubenix/hash: e719dbd3cff051ca040576be892a75fc58d71591
   name: velox-oauth-agent
   namespace: apps
 ---
@@ -1749,7 +1608,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
+    kubenix/hash: e719dbd3cff051ca040576be892a75fc58d71591
   name: velox-oauth-agent
   namespace: apps
 rules:
@@ -1771,7 +1630,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 1d77368ae748c2b466fb86db61c9aa8a0cf1311f
+    kubenix/hash: e719dbd3cff051ca040576be892a75fc58d71591
   name: velox-oauth-agent
   namespace: apps
 roleRef:

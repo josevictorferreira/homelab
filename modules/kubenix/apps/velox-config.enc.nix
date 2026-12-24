@@ -26,7 +26,6 @@ in
       NEURALWATT_API_KEY = kubenix.lib.secretsFor "velox_neuralwatt_api_key";
       XIAOMI_MIMO_API_KEY = kubenix.lib.secretsFor "velox_xiaomi_mimo_api_key";
       CEREBRAS_API_KEY = kubenix.lib.secretsFor "velox_cerebras_api_key";
-      NVIDIA_API_KEY = kubenix.lib.secretsFor "velox_nvidia_api_key";
       MISTRAL_API_KEY = kubenix.lib.secretsFor "velox_mistral_api_key";
       BAZAARLINK_API_KEY = kubenix.lib.secretsFor "velox_bazaarlink_api_key";
       PUTER_API_KEY = kubenix.lib.secretsFor "velox_puter_api_key";
