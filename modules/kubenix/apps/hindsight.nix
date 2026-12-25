@@ -40,7 +40,7 @@ in
               HINDSIGHT_API_PORT = "8888";
               HINDSIGHT_API_HOST = "0.0.0.0";
               HINDSIGHT_API_LLM_PROVIDER = "openai";
-              HINDSIGHT_API_LLM_MODEL = "qwen4-35b-local";
+              HINDSIGHT_API_LLM_MODEL = "pippin";
               HINDSIGHT_API_LLM_BASE_URL = "http://${kubenix.lib.serviceHostFor "velox" namespace}:8080/v1";
               HINDSIGHT_API_REFLECT_LLM_MODEL = "glm-5-3-flash-zai";
               HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_MODEL = "glm-5-3-flash-zai";
@@ -76,8 +76,8 @@ in
               HINDSIGHT_API_OPERATION_RETENTION_DAYS = "90";
               HINDSIGHT_API_LLM_TIMEOUT = "120";
               HINDSIGHT_API_LLM_MAX_RETRIES = "2";
-              # The local model has a single slot, so retain and consolidation get one call
-              # each; the third global permit keeps reflect (Z.AI) from waiting on them.
+              # pippin leans on rate-limited free models, so retain and consolidation get one
+              # call each; the third global permit keeps reflect (Z.AI) from waiting on them.
               HINDSIGHT_API_LLM_MAX_CONCURRENT = "3";
               HINDSIGHT_API_RETAIN_LLM_MAX_CONCURRENT = "1";
               HINDSIGHT_API_CONSOLIDATION_LLM_MAX_CONCURRENT = "1";
