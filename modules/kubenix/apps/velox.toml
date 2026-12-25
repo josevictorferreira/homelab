@@ -571,10 +571,6 @@ upstream_model = "google/gemma-4-26b-a4b-it:free"
 provider = "openrouter"
 upstream_model = "liquid/lfm-3-1.7b:free"
 
-[models.nemotron-3-5-lightning-free-openrouter]
-provider = "openrouter"
-upstream_model = "nvidia/nemotron-3.5-lightning:free"
-
 # Decision model: served on POST /v1/systemone only, not chat completions.
 [models.pplx-decider-flash]
 provider = "openrouter"
@@ -741,7 +737,6 @@ targets = [
   { model = "glm-4-5-air-zai" },
   { model = "gemma-4-26b-free-openrouter" },
   { model = "lfm-3-1-7b-free-openrouter" },
-  { model = "nemotron-3-5-lightning-free-openrouter" },
 ]
 
 [combos.glm-5-4]
