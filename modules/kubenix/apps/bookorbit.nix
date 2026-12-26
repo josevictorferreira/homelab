@@ -54,18 +54,17 @@ in
         ];
       };
       values = {
-        # The shared CephFS Calibre library (/books) is owned 10000:100, mode
-        # 2775 (setgid, group-writable). The image entrypoint re-execs via
-        # `su-exec $PUID:$PGID`, which WIPES K8s supplementalGroups. Set PGID=100
-        # so the app's PRIMARY group is 100 (survives su-exec) and it can write
-        # books + cover images into the library.
+        # /books is on the shared CephFS, group 2002 (homelab), setgid and
+        # group-writable. The image entrypoint re-execs via `su-exec $PUID:$PGID`,
+        # which WIPES K8s supplementalGroups, so 2002 must be the PRIMARY group
+        # for the app to write books + cover images.
         controllers.main.containers.main.env = {
           APP_URL = "http://bookorbit.${homelab.domain}";
           CLIENT_URL = "http://bookorbit.${homelab.domain}";
           NODE_ENV = "production";
           PORT = "${toString port}";
           PUID = "1000";
-          PGID = "100";
+          PGID = "2002";
           LIBRARY_BROWSE_ROOT = "/books";
           # Never set this to /books: the dock deletes its source files on
           # discard/import, the likely cause of the 2026-08-22 library loss.
