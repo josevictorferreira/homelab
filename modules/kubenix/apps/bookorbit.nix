@@ -10,6 +10,14 @@ let
   };
   port = 3000;
   secretName = "${app}-config";
+  # Second view of /books used as the import inbox, with the libraries masked.
+  dockPath = "/dock";
+  # Every library folder under /books must be listed here.
+  libraryFolders = [
+    "Library"
+    "articles"
+    "nsfw"
+  ];
 in
 {
   submodules.instances.${app} = {
@@ -59,9 +67,9 @@ in
           PUID = "1000";
           PGID = "100";
           LIBRARY_BROWSE_ROOT = "/books";
-          # Never point BOOK_DOCK_PATH inside /books: the dock deletes its source
-          # files on discard/import, the likely cause of the 2026-08-22 library loss.
-          # Unset, it defaults to /data/book-dock.
+          # Never set this to /books: the dock deletes its source files on
+          # discard/import, the likely cause of the 2026-08-22 library loss.
+          BOOK_DOCK_PATH = dockPath;
           NODE_MAX_OLD_SPACE_SIZE = "2048";
           UV_THREADPOOL_SIZE = "16";
         };
@@ -117,7 +125,21 @@ in
               subPath = "books";
               readOnly = false;
             }
+            {
+              path = dockPath;
+              subPath = "books";
+              readOnly = false;
+            }
           ];
+        };
+        # Empty read-only mounts that hide the library folders from the dock
+        persistence.dock-mask = {
+          enabled = true;
+          type = "emptyDir";
+          advancedMounts.main.main = map (folder: {
+            path = "${dockPath}/${folder}";
+            readOnly = true;
+          }) libraryFolders;
         };
       };
     };

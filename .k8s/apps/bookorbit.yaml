@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: bookorbit
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 11dc18a0a58667db914f2d60dbbc93fbdcb89c89
+    kubenix/hash: 052bf708b7e8e9b04c34126383022cff6f5fc6e2
     kubenix/module-instance: bookorbit
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -38,6 +38,8 @@ spec:
         - env:
             - name: APP_URL
               value: http://bookorbit.josevictor.me
+            - name: BOOK_DOCK_PATH
+              value: /dock
             - name: CLIENT_URL
               value: http://bookorbit.josevictor.me
             - name: LIBRARY_BROWSE_ROOT
@@ -93,6 +95,18 @@ spec:
             - mountPath: /books
               name: books
               subPath: books
+            - mountPath: /dock
+              name: books
+              subPath: books
+            - mountPath: /dock/Library
+              name: dock-mask
+              readOnly: true
+            - mountPath: /dock/articles
+              name: dock-mask
+              readOnly: true
+            - mountPath: /dock/nsfw
+              name: dock-mask
+              readOnly: true
             - mountPath: /data
               name: main
       dnsPolicy: ClusterFirst
@@ -126,6 +140,8 @@ spec:
         - name: books
           persistentVolumeClaim:
             claimName: cephfs-shared-storage-root
+        - emptyDir: {}
+          name: dock-mask
         - name: main
           persistentVolumeClaim:
             claimName: bookorbit
@@ -141,7 +157,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: bookorbit
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 11dc18a0a58667db914f2d60dbbc93fbdcb89c89
+    kubenix/hash: 052bf708b7e8e9b04c34126383022cff6f5fc6e2
     kubenix/module-instance: bookorbit
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -169,7 +185,7 @@ metadata:
     app.kubernetes.io/name: bookorbit
     app.kubernetes.io/service: bookorbit
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 11dc18a0a58667db914f2d60dbbc93fbdcb89c89
+    kubenix/hash: 052bf708b7e8e9b04c34126383022cff6f5fc6e2
     kubenix/module-instance: bookorbit
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -198,7 +214,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: bookorbit
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 11dc18a0a58667db914f2d60dbbc93fbdcb89c89
+    kubenix/hash: 052bf708b7e8e9b04c34126383022cff6f5fc6e2
     kubenix/module-instance: bookorbit
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
