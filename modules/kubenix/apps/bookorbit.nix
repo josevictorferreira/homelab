@@ -59,7 +59,9 @@ in
           PUID = "1000";
           PGID = "100";
           LIBRARY_BROWSE_ROOT = "/books";
-          BOOK_DOCK_PATH = "/books";
+          # Never point BOOK_DOCK_PATH inside /books: the dock deletes its source
+          # files on discard/import, the likely cause of the 2026-08-22 library loss.
+          # Unset, it defaults to /data/book-dock.
           NODE_MAX_OLD_SPACE_SIZE = "2048";
           UV_THREADPOOL_SIZE = "16";
         };

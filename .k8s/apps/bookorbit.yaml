@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: bookorbit
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 34f332f5dfbc0b5d4dc2fb5a4056e0d02f30ed08
+    kubenix/hash: 11dc18a0a58667db914f2d60dbbc93fbdcb89c89
     kubenix/module-instance: bookorbit
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -38,8 +38,6 @@ spec:
         - env:
             - name: APP_URL
               value: http://bookorbit.josevictor.me
-            - name: BOOK_DOCK_PATH
-              value: /books
             - name: CLIENT_URL
               value: http://bookorbit.josevictor.me
             - name: LIBRARY_BROWSE_ROOT
@@ -143,7 +141,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: bookorbit
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 34f332f5dfbc0b5d4dc2fb5a4056e0d02f30ed08
+    kubenix/hash: 11dc18a0a58667db914f2d60dbbc93fbdcb89c89
     kubenix/module-instance: bookorbit
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -171,7 +169,7 @@ metadata:
     app.kubernetes.io/name: bookorbit
     app.kubernetes.io/service: bookorbit
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 34f332f5dfbc0b5d4dc2fb5a4056e0d02f30ed08
+    kubenix/hash: 11dc18a0a58667db914f2d60dbbc93fbdcb89c89
     kubenix/module-instance: bookorbit
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -200,7 +198,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: bookorbit
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 34f332f5dfbc0b5d4dc2fb5a4056e0d02f30ed08
+    kubenix/hash: 11dc18a0a58667db914f2d60dbbc93fbdcb89c89
     kubenix/module-instance: bookorbit
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
