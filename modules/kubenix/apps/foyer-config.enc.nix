@@ -317,6 +317,26 @@ let
                 token = kubenix.lib.secretsFor "github_token";
               }
               {
+                type = "habits";
+                title = "Reading";
+                file = "/app/habits/habit-reading.md";
+                timezone = "America/Sao_Paulo";
+                levels = [
+                  15
+                  30
+                  60
+                ];
+                weekly_goal = 4;
+                skips_per_month = 2;
+              }
+              {
+                type = "habits";
+                title = "No delivery";
+                file = "/app/habits/habit-delivery.md";
+                timezone = "America/Sao_Paulo";
+                skips_per_month = 2;
+              }
+              {
                 type = "releases";
                 title = "Releases";
                 style = "dots";

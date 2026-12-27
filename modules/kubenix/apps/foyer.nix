@@ -95,6 +95,21 @@ in
             }
           ];
         };
+        # Habit files edited in the notes vault. The directory is mounted, not
+        # each file: a file subPath keeps the old inode when an editor replaces
+        # it. Never add an fsGroup here, see shared-storage-root-mode-guard.nix.
+        persistence.habits = {
+          enabled = true;
+          type = "persistentVolumeClaim";
+          existingClaim = kubenix.lib.sharedStorage.rootPVC;
+          globalMounts = [
+            {
+              path = "/app/habits";
+              subPath = "notetaking/01-projects/active";
+              readOnly = true;
+            }
+          ];
+        };
         persistence.data = {
           enabled = true;
           type = "persistentVolumeClaim";
