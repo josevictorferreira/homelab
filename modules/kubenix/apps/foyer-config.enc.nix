@@ -321,6 +321,7 @@ let
                 title = "Reading";
                 file = "/app/habits/habit-reading.md";
                 timezone = "America/Sao_Paulo";
+                unmarked = "fail";
                 levels = [
                   15
                   30
@@ -334,6 +335,7 @@ let
                 title = "No delivery";
                 file = "/app/habits/habit-delivery.md";
                 timezone = "America/Sao_Paulo";
+                unmarked = "done";
                 skips_per_month = 2;
               }
               {
