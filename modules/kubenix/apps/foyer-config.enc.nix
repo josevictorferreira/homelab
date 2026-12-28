@@ -213,7 +213,7 @@ let
                 template = ''
                   {% set bookmarks = data.response.body|default([]) %}
                   <div class="panel-meta">{{ bookmarks|length }} saved <a href="https://readeck.josevictor.me" target="_blank" rel="noreferrer" aria-label="Open Readeck">↗</a></div>
-                  <div class="read-cards">
+                  <div class="read-cards" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
                   {% for bookmark in bookmarks %}
                     {% set thumb = "" %}
                     {% if bookmark.resources and bookmark.resources.thumbnail %}{% set thumb = bookmark.resources.thumbnail.src|default("")|replace("http://readeck.apps.svc.cluster.local:8000", "https://readeck.josevictor.me") %}{% endif %}
@@ -238,6 +238,7 @@ let
                 type = "videos";
                 title = "New uploads";
                 style = "grid";
+                grid_columns = 2;
                 limit = 4;
                 cache = "24h";
                 channels = [
@@ -303,19 +304,6 @@ let
                   }
                 ];
               }
-            ];
-          }
-          {
-            width = "0.92fr";
-            widgets = [
-              {
-                type = "github-activity";
-                title = "Your commits";
-                style = "commits";
-                limit = 4;
-                author = "josevictorferreira";
-                token = kubenix.lib.secretsFor "github_token";
-              }
               {
                 type = "habits";
                 title = "Reading";
@@ -337,6 +325,19 @@ let
                 timezone = "America/Sao_Paulo";
                 unmarked = "done";
                 skips_per_month = 2;
+              }
+            ];
+          }
+          {
+            width = "0.92fr";
+            widgets = [
+              {
+                type = "github-activity";
+                title = "Your commits";
+                style = "commits";
+                limit = 4;
+                author = "josevictorferreira";
+                token = kubenix.lib.secretsFor "github_token";
               }
               {
                 type = "releases";
