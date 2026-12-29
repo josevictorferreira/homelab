@@ -20,6 +20,8 @@ Decided 2026-12-29: shared folders are two-way synced, sandbox-nix stays home, t
       Dump from Oracle's postgresql-0 with `pg_dump -h 10.10.10.101 -Fc`, not through home's kubectl exec (stream was cut).
       Restore with `PGOPTIONS="-c max_parallel_maintenance_workers=0 -c maintenance_work_mem=384MB"` and a `-L` list
       without vchord: parallel HNSW builds overflow the pod's 64 MB /dev/shm.
+- [x] Hindsight 1.4.1 tried on Oracle (arm64) against restored data, through home's Velox (2026-12-29): healthy, recall
+      returns nearly the same memories as home in 2-3 s. About 420 MB of memory; its image takes 4.2 GB of disk.
 - [x] Hermes data pre-copied 2026-12-29, the five shared folders match home (rsync from the node's CephFS mount, not kubectl exec: streams get cut)
 - [x] Syncthing for notetaking, personal-finances, mel-dynamica, books, 3d-models: live since 2026-12-29, about 10 s
       each way. Home dials out to Oracle:22000. Replaced and deleted files stay 30 days in the pod's `/state/versions`.
