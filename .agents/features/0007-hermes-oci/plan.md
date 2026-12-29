@@ -20,18 +20,23 @@ Decided 2026-12-29: shared folders are two-way synced, sandbox-nix stays home, t
       Dump from Oracle's postgresql-0 with `pg_dump -h 10.10.10.101 -Fc`, not through home's kubectl exec (stream was cut).
       Restore with `PGOPTIONS="-c max_parallel_maintenance_workers=0 -c maintenance_work_mem=384MB"` and a `-L` list
       without vchord: parallel HNSW builds overflow the pod's 64 MB /dev/shm.
-- [ ] Hermes data pre-copied (rsync from the node's CephFS mount, not kubectl exec: streams get cut)
-- [ ] Syncthing for notetaking, personal-finances, mel-dynamica, books, 3d-models
-- [ ] camofox and loki through the `home-tunnel` pod (ssh into sandbox-nix). Not on the LAN: subnet routers SNAT, so
+- [x] Hermes data pre-copied 2026-12-29, the five shared folders match home (rsync from the node's CephFS mount, not kubectl exec: streams get cut)
+- [x] Syncthing for notetaking, personal-finances, mel-dynamica, books, 3d-models: live since 2026-12-29, about 10 s
+      each way. Home dials out to Oracle:22000. Replaced and deleted files stay 30 days in the pod's `/state/versions`.
+      Three root-only (0700) folders under 3d-models are skipped; Hermes cannot read them at home either.
+      The final rsync must leave these five folders alone.
+- [x] camofox and loki through the `home-tunnel` pod (ssh into sandbox-nix). Not on the LAN: subnet routers SNAT, so
       a source rule could not single out the Oracle node.
 - [x] Read-only home kubeconfig for the kubectl cron jobs (mel, ted): account `hermes-agent-remote`, SOPS `hermes_home_kube_token`
 - [ ] Image pins: digests in home modules were amd64-only; Oracle pins the index. After the cutover use the index for
       both, and pin index digests on every upgrade.
 - [ ] `mel/scripts/valoris_failed_jobs_daily.py`: `postgresql-rw` must become 10.10.10.101
-- [ ] Camera scripts (`/shared/images`)
-- [ ] Velox `.#deploy` must build arm64
-- [ ] Velox's LAN providers at 10.10.10.10 (:8099, :11434): :11434 did not answer from Oracle on 2026-12-29
-- [ ] Backup: Hermes data in restic; the free bucket is 20 GB in total
+- [ ] Camera scripts (`/shared/images`): only `cctv-cleanup` is scheduled (mel and ted, weekly, older than 14 days).
+      At the cutover replace both jobs with a CronJob at home. Its pattern is `2026-*`, so it stops matching in 2027.
+- [ ] Velox `.#deploy` must build arm64 and restart the Oracle deployment. Change it at the cutover, not before: until
+      then it deploys home. The workstation has no arm64 emulation, so build on the Oracle node.
+- [x] Velox's LAN providers at 10.10.10.10 (:8099, :11434): reachable, but both refuse connections from home too (not running)
+- [x] Backup: Hermes data in restic since 2026-12-29; the free bucket is 20 GB in total
 
 ## Cutover (needs the user's go)
 
