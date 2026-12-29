@@ -1,0 +1,138 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 0114cf4cf18573110af99b014126eef53c095fa0
+  name: monitoring
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 0114cf4cf18573110af99b014126eef53c095fa0
+  name: home-tunnel
+  namespace: apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: home-tunnel
+  template:
+    metadata:
+      labels:
+        app: home-tunnel
+    spec:
+      containers:
+        - command:
+            - ssh
+            - -N
+            - -F
+            - /dev/null
+            - -i
+            - /ssh/ssh-private-key
+            - -o
+            - BatchMode=yes
+            - -o
+            - StrictHostKeyChecking=no
+            - -o
+            - UserKnownHostsFile=/dev/null
+            - -o
+            - ExitOnForwardFailure=yes
+            - -o
+            - ServerAliveInterval=15
+            - -o
+            - ServerAliveCountMax=3
+            - -o
+            - ConnectTimeout=10
+            - -L
+            - 0.0.0.0:9377:camofox.apps.svc.cluster.local:9377
+            - -L
+            - 0.0.0.0:3100:loki.monitoring.svc.cluster.local:3100
+            - hermes-agent@sandbox-nix
+          image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:308bac0793647f1280ffd03c3f9c923ff783df005856398ec4d3bd2bf53d4a42
+          name: home-tunnel
+          readinessProbe:
+            periodSeconds: 10
+            tcpSocket:
+              port: 9377
+          resources:
+            limits:
+              memory: 64Mi
+            requests:
+              cpu: 10m
+              memory: 16Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - mountPath: /ssh
+              name: ssh
+              readOnly: true
+      securityContext:
+        fsGroup: 100
+        runAsGroup: 2002
+        runAsNonRoot: true
+        runAsUser: 10000
+      volumes:
+        - name: ssh
+          secret:
+            defaultMode: 288
+            secretName: hermes-agent-sandbox-nix-ssh
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 0114cf4cf18573110af99b014126eef53c095fa0
+  name: camofox
+  namespace: apps
+spec:
+  ports:
+    - name: http
+      port: 9377
+      targetPort: 9377
+  selector:
+    app: home-tunnel
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 0114cf4cf18573110af99b014126eef53c095fa0
+  name: home-tunnel
+  namespace: apps
+spec:
+  ports:
+    - name: loki
+      port: 3100
+      targetPort: 3100
+  selector:
+    app: home-tunnel
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 0114cf4cf18573110af99b014126eef53c095fa0
+  name: loki
+  namespace: monitoring
+spec:
+  externalName: home-tunnel.apps.svc.cluster.local
+  type: ExternalName
