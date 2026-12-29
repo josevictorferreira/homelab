@@ -1,0 +1,154 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 139931ef2115bee4035725ebfcd97692197c6e97
+  name: syncthing
+  namespace: apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: syncthing
+  strategy:
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        checksum/config: 842f7ab9b74f2f7495cd72a5e8ef32d959a8ffcdbb354105fed96e78632aa222
+      labels:
+        app: syncthing
+    spec:
+      containers:
+        - command:
+            - sh
+            - /config/start.sh
+          image: docker.io/syncthing/syncthing:2.2.0@sha256:49a99e4b6c1304ecd7b726a0fc04c6481a51aa47b5b1cecfb7b595f2ef4f9078
+          name: syncthing
+          ports:
+            - containerPort: 22000
+              name: sync
+          readinessProbe:
+            periodSeconds: 10
+            tcpSocket:
+              port: 22000
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 50m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - mountPath: /config
+              name: config
+              readOnly: true
+            - mountPath: /state
+              name: state
+            - mountPath: /shared/notetaking
+              name: shared
+              subPath: notetaking
+            - mountPath: /shared/personal-finances
+              name: shared
+              subPath: personal-finances
+            - mountPath: /shared/mel-dynamica
+              name: shared
+              subPath: mel-dynamica
+            - mountPath: /shared/books
+              name: shared
+              subPath: books
+            - mountPath: /shared/3d-models
+              name: shared
+              subPath: 3d-models
+      securityContext:
+        fsGroup: 100
+        fsGroupChangePolicy: OnRootMismatch
+        runAsGroup: 2002
+        runAsNonRoot: true
+        runAsUser: 10000
+      volumes:
+        - configMap:
+            name: syncthing
+          name: config
+        - name: state
+          persistentVolumeClaim:
+            claimName: syncthing-state
+        - name: shared
+          persistentVolumeClaim:
+            claimName: cephfs-shared-storage-root
+---
+apiVersion: v1
+data:
+  config.xml: "<configuration version=\"52\">\n  \n  \n  \n  <gui enabled=\"true\" tls=\"false\">\n    <address>127.0.0.1:8384</address>\n  </gui>\n  <options>\n    <listenAddress>tcp://0.0.0.0:22000</listenAddress>\n    <globalAnnounceEnabled>false</globalAnnounceEnabled>\n    <localAnnounceEnabled>false</localAnnounceEnabled>\n    <relaysEnabled>false</relaysEnabled>\n    <natEnabled>false</natEnabled>\n    <startBrowser>false</startBrowser>\n    <urAccepted>-1</urAccepted>\n    <crashReportingEnabled>false</crashReportingEnabled>\n    <autoUpgradeIntervalH>0</autoUpgradeIntervalH>\n    <stunKeepaliveStartS>0</stunKeepaliveStartS>\n  </options>\n</configuration>\n"
+  start.sh: |
+    set -eu
+    umask 0002
+    [ -f /state/cert.pem ] || syncthing generate --home=/state
+    cp /config/config.xml /state/config.xml
+    for folder in notetaking personal-finances mel-dynamica books 3d-models; do
+      cmp -s /config/stignore "/shared/$folder/.stignore" || cp /config/stignore "/shared/$folder/.stignore"
+    done
+    echo "device id: $(syncthing device-id --home=/state)"
+    exec syncthing serve --home=/state --no-browser --no-restart
+  stignore: |
+    .codegraph
+    *.db-wal
+    *.db-shm
+    *.db-journal
+kind: ConfigMap
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 139931ef2115bee4035725ebfcd97692197c6e97
+  name: syncthing
+  namespace: apps
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 139931ef2115bee4035725ebfcd97692197c6e97
+  name: syncthing-state
+  namespace: apps
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+  storageClassName: local-path
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 139931ef2115bee4035725ebfcd97692197c6e97
+  name: syncthing
+  namespace: apps
+spec:
+  ports:
+    - name: sync
+      port: 22000
+      targetPort: 22000
+  selector:
+    app: syncthing
+  type: LoadBalancer
