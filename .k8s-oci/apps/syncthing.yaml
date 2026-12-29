@@ -5,7 +5,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: f5a221f2da0b40bab8de9f9b1f71798f162e00fb
+    kubenix/hash: fcbf3d29ce17de9f12fa976a13699d61ed019374
   name: syncthing
   namespace: apps
 spec:
@@ -21,7 +21,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 2613f16ff8f41f823d7dcaf1d17f9a42eda53918d0242ed4e4a169d6d982814b
+        checksum/config: c3e00a740d3f90ba60cdcdd8e37afb3b82b7b38b30cdf2d3c95a7bad3f681128
       labels:
         app: syncthing
     spec:
@@ -35,9 +35,17 @@ spec:
             - containerPort: 22000
               name: sync
           readinessProbe:
-            periodSeconds: 10
-            tcpSocket:
-              port: 22000
+            exec:
+              command:
+                - curl
+                - -fsS
+                - -m
+                - "5"
+                - -o
+                - /dev/null
+                - http://127.0.0.1:8384/rest/noauth/health
+            periodSeconds: 30
+            timeoutSeconds: 10
           resources:
             limits:
               cpu: 500m
@@ -180,6 +188,8 @@ data:
     for folder in notetaking personal-finances mel-dynamica books 3d-models; do
       cmp -s /config/stignore "/shared/$folder/.stignore" || cp /config/stignore "/shared/$folder/.stignore"
     done
+    head -c 16 /dev/urandom | md5sum | cut -d' ' -f1 > /state/api-key
+    export STGUIAPIKEY="$(cat /state/api-key)"
     echo "device id: $(syncthing device-id --home=/state)"
     exec syncthing serve --home=/state --no-browser --no-restart
   stignore: |
@@ -193,7 +203,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: f5a221f2da0b40bab8de9f9b1f71798f162e00fb
+    kubenix/hash: fcbf3d29ce17de9f12fa976a13699d61ed019374
   name: syncthing
   namespace: apps
 ---
@@ -204,7 +214,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: f5a221f2da0b40bab8de9f9b1f71798f162e00fb
+    kubenix/hash: fcbf3d29ce17de9f12fa976a13699d61ed019374
   name: syncthing-state
   namespace: apps
 spec:
@@ -222,7 +232,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: f5a221f2da0b40bab8de9f9b1f71798f162e00fb
+    kubenix/hash: fcbf3d29ce17de9f12fa976a13699d61ed019374
   name: syncthing
   namespace: apps
 spec:

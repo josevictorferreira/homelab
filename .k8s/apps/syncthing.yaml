@@ -5,7 +5,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: d59d8726271a8ed45feda037866a8128f6d071ce
+    kubenix/hash: 4340b1b5f986795daae8266e72ce083512dbcec6
   name: syncthing
   namespace: apps
 spec:
@@ -21,7 +21,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 2613f16ff8f41f823d7dcaf1d17f9a42eda53918d0242ed4e4a169d6d982814b
+        checksum/config: e53b385eed2dd685e79baa917f8ccd01a493af0b3faa8eddb1c52247ad8b767f
       labels:
         app: syncthing
     spec:
@@ -35,9 +35,17 @@ spec:
             - containerPort: 22000
               name: sync
           readinessProbe:
-            periodSeconds: 10
-            tcpSocket:
-              port: 22000
+            exec:
+              command:
+                - curl
+                - -fsS
+                - -m
+                - "5"
+                - -o
+                - /dev/null
+                - http://127.0.0.1:8384/rest/noauth/health
+            periodSeconds: 30
+            timeoutSeconds: 10
           resources:
             limits:
               cpu: 500m
@@ -103,7 +111,7 @@ data:
       <folder id="notetaking" label="notetaking" path="/shared/notetaking" type="sendreceive" rescanIntervalS="60" fsWatcherEnabled="true" ignorePerms="true">
       <device id="XYDY4XP-Z5T2IRY-H36PPNW-JDVCRKY-VF2JXSM-3ORUDFG-RERBU3Y-W4GGOA2"></device>
     <device id="KQMCG3Z-N5DGT6H-HOYMQ2X-KGEEF2H-YLR6GED-QDYQN3Z-BXWWNSZ-AV62UQ5"></device>
-      <minDiskFree unit="%">12</minDiskFree>
+      <minDiskFree unit="%">7</minDiskFree>
       <versioning type="trashcan">
         <param key="cleanoutDays" val="30"></param>
         <cleanupIntervalS>3600</cleanupIntervalS>
@@ -114,7 +122,7 @@ data:
     <folder id="personal-finances" label="personal-finances" path="/shared/personal-finances" type="sendreceive" rescanIntervalS="60" fsWatcherEnabled="true" ignorePerms="true">
       <device id="XYDY4XP-Z5T2IRY-H36PPNW-JDVCRKY-VF2JXSM-3ORUDFG-RERBU3Y-W4GGOA2"></device>
     <device id="KQMCG3Z-N5DGT6H-HOYMQ2X-KGEEF2H-YLR6GED-QDYQN3Z-BXWWNSZ-AV62UQ5"></device>
-      <minDiskFree unit="%">12</minDiskFree>
+      <minDiskFree unit="%">7</minDiskFree>
       <versioning type="trashcan">
         <param key="cleanoutDays" val="30"></param>
         <cleanupIntervalS>3600</cleanupIntervalS>
@@ -125,7 +133,7 @@ data:
     <folder id="mel-dynamica" label="mel-dynamica" path="/shared/mel-dynamica" type="sendreceive" rescanIntervalS="60" fsWatcherEnabled="true" ignorePerms="true">
       <device id="XYDY4XP-Z5T2IRY-H36PPNW-JDVCRKY-VF2JXSM-3ORUDFG-RERBU3Y-W4GGOA2"></device>
     <device id="KQMCG3Z-N5DGT6H-HOYMQ2X-KGEEF2H-YLR6GED-QDYQN3Z-BXWWNSZ-AV62UQ5"></device>
-      <minDiskFree unit="%">12</minDiskFree>
+      <minDiskFree unit="%">7</minDiskFree>
       <versioning type="trashcan">
         <param key="cleanoutDays" val="30"></param>
         <cleanupIntervalS>3600</cleanupIntervalS>
@@ -136,7 +144,7 @@ data:
     <folder id="books" label="books" path="/shared/books" type="sendreceive" rescanIntervalS="60" fsWatcherEnabled="true" ignorePerms="true">
       <device id="XYDY4XP-Z5T2IRY-H36PPNW-JDVCRKY-VF2JXSM-3ORUDFG-RERBU3Y-W4GGOA2"></device>
     <device id="KQMCG3Z-N5DGT6H-HOYMQ2X-KGEEF2H-YLR6GED-QDYQN3Z-BXWWNSZ-AV62UQ5"></device>
-      <minDiskFree unit="%">12</minDiskFree>
+      <minDiskFree unit="%">7</minDiskFree>
       <versioning type="trashcan">
         <param key="cleanoutDays" val="30"></param>
         <cleanupIntervalS>3600</cleanupIntervalS>
@@ -147,7 +155,7 @@ data:
     <folder id="3d-models" label="3d-models" path="/shared/3d-models" type="sendreceive" rescanIntervalS="60" fsWatcherEnabled="true" ignorePerms="true">
       <device id="XYDY4XP-Z5T2IRY-H36PPNW-JDVCRKY-VF2JXSM-3ORUDFG-RERBU3Y-W4GGOA2"></device>
     <device id="KQMCG3Z-N5DGT6H-HOYMQ2X-KGEEF2H-YLR6GED-QDYQN3Z-BXWWNSZ-AV62UQ5"></device>
-      <minDiskFree unit="%">12</minDiskFree>
+      <minDiskFree unit="%">7</minDiskFree>
       <versioning type="trashcan">
         <param key="cleanoutDays" val="30"></param>
         <cleanupIntervalS>3600</cleanupIntervalS>
@@ -180,6 +188,8 @@ data:
     for folder in notetaking personal-finances mel-dynamica books 3d-models; do
       cmp -s /config/stignore "/shared/$folder/.stignore" || cp /config/stignore "/shared/$folder/.stignore"
     done
+    head -c 16 /dev/urandom | md5sum | cut -d' ' -f1 > /state/api-key
+    export STGUIAPIKEY="$(cat /state/api-key)"
     echo "device id: $(syncthing device-id --home=/state)"
     exec syncthing serve --home=/state --no-browser --no-restart
   stignore: |
@@ -193,7 +203,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: d59d8726271a8ed45feda037866a8128f6d071ce
+    kubenix/hash: 4340b1b5f986795daae8266e72ce083512dbcec6
   name: syncthing
   namespace: apps
 ---
@@ -204,7 +214,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: d59d8726271a8ed45feda037866a8128f6d071ce
+    kubenix/hash: 4340b1b5f986795daae8266e72ce083512dbcec6
   name: syncthing-state
   namespace: apps
 spec:

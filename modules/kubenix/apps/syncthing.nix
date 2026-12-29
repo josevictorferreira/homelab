@@ -36,6 +36,10 @@ let
     "*.db-journal"
   ];
 
+  # Stop receiving before the disk is in trouble: Oracle's kubelet evicts pods
+  # below 10% free, Ceph at home stops all writes at 5%.
+  minDiskFreePercent = if isOci then 12 else 7;
+
   device = id: deviceName: address:
     lib.optionalString (id != "") ''
       <device id="${id}" name="${deviceName}" compression="metadata">
@@ -50,7 +54,7 @@ let
     <folder id="${path}" label="${path}" path="/shared/${path}" type="sendreceive" rescanIntervalS="60" fsWatcherEnabled="true" ignorePerms="true">
       ${lib.concatMapStringsSep "\n" (id: ''<device id="${id}"></device>'')
         (lib.filter (id: id != "") (lib.attrValues deviceIds))}
-      <minDiskFree unit="%">12</minDiskFree>
+      <minDiskFree unit="%">${toString minDiskFreePercent}</minDiskFree>
       <versioning type="trashcan">
         <param key="cleanoutDays" val="30"></param>
         <cleanupIntervalS>3600</cleanupIntervalS>
@@ -62,7 +66,7 @@ let
 
   isPaired = deviceIds.home != "" && deviceIds.oracle != "";
 
-  # The GUI only listens inside the pod. Syncthing fills in a random API key.
+  # The GUI only listens inside the pod. Its API key is new on every start.
   configXml = ''
     <configuration version="52">
       ${device deviceIds.home "home" "dynamic"}
@@ -94,6 +98,8 @@ let
     for folder in ${lib.concatStringsSep " " folders}; do
       cmp -s /config/stignore "/shared/$folder/.stignore" || cp /config/stignore "/shared/$folder/.stignore"
     done
+    head -c 16 /dev/urandom | md5sum | cut -d' ' -f1 > /state/api-key
+    export STGUIAPIKEY="$(cat /state/api-key)"
     echo "device id: $(syncthing device-id --home=/state)"
     exec syncthing serve --home=/state --no-browser --no-restart
   '';
@@ -151,8 +157,9 @@ in
                 command = [ "sh" "/config/start.sh" ];
                 ports = [{ name = "sync"; containerPort = port; }];
                 readinessProbe = {
-                  tcpSocket.port = port;
-                  periodSeconds = 10;
+                  exec.command = [ "curl" "-fsS" "-m" "5" "-o" "/dev/null" "http://127.0.0.1:8384/rest/noauth/health" ];
+                  periodSeconds = 30;
+                  timeoutSeconds = 10;
                 };
                 resources = {
                   requests = { cpu = "50m"; memory = "128Mi"; };
