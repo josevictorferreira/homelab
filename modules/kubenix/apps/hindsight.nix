@@ -3,6 +3,9 @@
 let
   namespace = homelab.kubernetes.namespaces.applications;
   secretName = "hindsight-secrets";
+  # On the Oracle cluster the home cluster reaches these over Tailscale, so
+  # they are published on the node there.
+  serviceType = if homelab ? kubernetesHome then "LoadBalancer" else "ClusterIP";
   apiImage = {
     repository = "ghcr.io/vectorize-io/hindsight-api";
     tag = "1.4.1@sha256:10b79931ba63cacad8dc5116445275cc81e64eb1ee5c574176c956bcb0731b2e";
@@ -31,7 +34,7 @@ in
         };
         priorityClassName = "preemptible";
         values = {
-          service.main.type = "ClusterIP";
+          service.main.type = serviceType;
           controllers.main.containers.main = {
             env = {
               HINDSIGHT_API_VECTOR_EXTENSION = "pgvector";
@@ -158,7 +161,7 @@ in
         };
         priorityClassName = "preemptible";
         values = {
-          service.main.type = "ClusterIP";
+          service.main.type = serviceType;
           controllers.main.containers.main = {
             env = {
               HINDSIGHT_CP_DATAPLANE_API_URL = "http://hindsight-api:8888";

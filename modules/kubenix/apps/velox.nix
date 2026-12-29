@@ -5,6 +5,9 @@ let
   namespace = homelab.kubernetes.namespaces.applications;
   port = 8080;
   secretName = "${app}-config";
+  # Rendered for both clusters; the Oracle node is aarch64 and the images are
+  # published per architecture.
+  imageTag = if homelab ? kubernetesHome then "arm64" else "latest";
 
   # Velox refuses to start on an unknown key, a bad base_url, or a combo target
   # that names an undeclared model, so a typo here fails the pod immediately
@@ -217,7 +220,7 @@ in
       inherit namespace port secretName;
       image = {
         repository = "ghcr.io/josevictorferreira/velox";
-        tag = "latest";
+        tag = imageTag;
         pullPolicy = "Always";
       };
       # Measured at ~2 MiB RSS serving traffic and ~10 MiB across 16 concurrent
@@ -306,7 +309,7 @@ in
           restartPolicy = "Always";
           image = {
             repository = "ghcr.io/josevictorferreira/${agentApp}";
-            tag = "latest";
+            tag = imageTag;
             pullPolicy = "Always";
           };
           resources = {

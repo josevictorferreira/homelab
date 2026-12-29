@@ -23,6 +23,9 @@ in
       blocky = nodeAddress;
       tuwunel = nodeAddress;
       sable = nodeAddress;
+      velox = nodeAddress;
+      hindsight-api = nodeAddress;
+      hindsight-cp = nodeAddress;
     };
   };
 

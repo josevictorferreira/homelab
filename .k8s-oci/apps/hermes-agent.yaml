@@ -1,0 +1,686 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    app: hermes-agent
+    component: gateway
+    kubenix/hash: 76d14816830367addff1192f6a92365db3e9045c
+  name: hermes-agent-gateway
+  namespace: apps
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: hermes-agent
+      component: gateway
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: hermes-agent
+        component: gateway
+    spec:
+      containers:
+        - command:
+            - /bin/sh
+            - -c
+            - |2
+                              # Group-writable by default so any hermes process (and the
+                              # host user, all in GID 100) can always overwrite shared files.
+                              umask 0002
+                              # Bootstrap pip if not present
+                              command -v pip >/dev/null 2>&1 || command -v pip3 >/dev/null 2>&1 || {
+                                python3 -c "import urllib.request; exec(urllib.request.urlopen('https://bootstrap.pypa.io/get-pip.py').read())" --user -q 2>/dev/null || true
+                              }
+                              # Bootstrap faster-whisper for audio transcription
+                              python3 -c "import faster_whisper" 2>/dev/null || {
+                                pip install --user -q faster-whisper 2>/dev/null || true
+                              }
+                              # Bootstrap Matrix dependencies at the versions the platform pins.
+                              # The image bumps these pins on upgrade; the user-site copies on the
+                              # PVC persist the old versions, so install the exact pins when they drift.
+                              python3 -c "import importlib.metadata as m, sys; sys.exit(0 if m.version('mautrix') == '0.21.2' and m.version('aiohttp') == '3.14.5' else 1)" 2>/dev/null || {
+                                python3 -m pip install --user --break-system-packages 'mautrix[encryption]==0.21.2' aiohttp==3.14.5 asyncpg aiosqlite Markdown aiohttp-socks 2>/dev/null || true
+                              }
+                              # Bootstrap hindsight-client at the version the catalog memory
+                              # plugin requires (floor 0.10.1 since hindsight plugin 1.x; the
+                              # provider left core for the catalog). The plugin bumps this pin on
+                              # update; the user-site copy on the PVC persists the old version,
+                              # so install the exact pin when they drift.
+                              python3 -c "import importlib.metadata as m, sys; sys.exit(0 if m.version('hindsight-client') == '0.10.3' else 1)" 2>/dev/null || {
+                                python3 -m pip install --user --break-system-packages 'hindsight-client==0.10.3' 2>/dev/null || true
+                              }
+                              # Bootstrap kubectl if not present
+                              command -v kubectl >/dev/null 2>&1 || {
+                                python3 -c "
+              import urllib.request, os, stat, shutil
+              url = 'https://dl.k8s.io/release/v1.32.6/bin/linux/arm64/kubectl'
+              tmp = '/tmp/kubectl'
+              dest = '/opt/data/.local/bin/kubectl'
+              os.makedirs('/opt/data/.local/bin', exist_ok=True)
+              urllib.request.urlretrieve(url, tmp)
+              os.chmod(tmp, stat.S_IRWXU | stat.S_IRGRP | stat.S_IXGRP | stat.S_IROTH | stat.S_IXOTH)
+              shutil.move(tmp, dest)
+                      " 2>/dev/null || true
+                              }
+                              # Bootstrap WhatsApp bridge dependencies if needed
+                              if [ "${WHATSAPP_ENABLED:-false}" = "true" ]; then
+                                if [ -d /opt/hermes/scripts/whatsapp-bridge ] && [ ! -f /opt/hermes/scripts/whatsapp-bridge/node_modules/@whiskeysockets/baileys/package.json ]; then
+                                  mkdir -p /opt/data/whatsapp-bridge-node_modules
+                                  if [ ! -f /opt/data/whatsapp-bridge-node_modules/@whiskeysockets/baileys/package.json ]; then
+                                    (cd /opt/hermes/scripts/whatsapp-bridge && cp -r node_modules /opt/data/whatsapp-bridge-node_modules 2>/dev/null) || true
+                                    (cd /opt/hermes/scripts/whatsapp-bridge && NODE_OPTIONS="--max-old-space-size=256" npm install --production --no-audit --maxsockets 1 --prefer-offline 2>/dev/null) || true
+                                    (cd /opt/hermes/scripts/whatsapp-bridge && cp -r node_modules /opt/data/whatsapp-bridge-node_modules 2>/dev/null) || true
+                                  fi
+                                  rm -rf /opt/hermes/scripts/whatsapp-bridge/node_modules
+                                  ln -s /opt/data/whatsapp-bridge-node_modules /opt/hermes/scripts/whatsapp-bridge/node_modules
+                                fi
+                              fi
+                                # Fix Baileys 7.x syncFullHistory for incoming messages
+                                sed -i 's/syncFullHistory: false/syncFullHistory: true/' /opt/hermes/scripts/whatsapp-bridge/bridge.js 2>/dev/null || true
+
+              exec hermes gateway run
+          env:
+            - name: HERMES_UID
+              value: "10000"
+            - name: HERMES_GID
+              value: "2002"
+            - name: HERMES_STARTUP_WATCHDOG_TIMEOUT_S
+              value: "7200"
+            - name: TZ
+              value: America/Sao_Paulo
+            - name: HERMES_MANAGED_DIR
+              value: /opt/data/managed
+            - name: HERMES_WRITE_SAFE_ROOT
+              value: ""
+            - name: AGENT_BROWSER_ENGINE
+              value: chrome
+            - name: CAMOFOX_URL
+              value: http://camofox.apps.svc.cluster.local:9377
+            - name: HINDSIGHT_MODE
+              value: local_external
+            - name: HINDSIGHT_API_URL
+              value: http://hindsight-api.apps.svc.cluster.local:8888
+            - name: HINDSIGHT_BANK_ID
+              value: hermes
+            - name: HINDSIGHT_BUDGET
+              value: mid
+            - name: HINDSIGHT_API_KEY
+              value: dummy
+            - name: HINDSIGHT_LLM_API_KEY
+              value: dummy
+            - name: GITHUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: GITHUB_TOKEN
+                  name: hermes-agent-env
+            - name: GH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: GH_TOKEN
+                  name: hermes-agent-env
+            - name: GIT_AUTHOR_NAME
+              value: José Victor Ferreira
+            - name: GIT_AUTHOR_EMAIL
+              value: 4625612+josevictorferreira@users.noreply.github.com
+            - name: GIT_COMMITTER_NAME
+              value: José Victor Ferreira
+            - name: GIT_COMMITTER_EMAIL
+              value: 4625612+josevictorferreira@users.noreply.github.com
+            - name: PATH
+              value: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/hermes/.venv/bin:/opt/data/.local/bin
+            - name: PYTHONPATH
+              value: /opt/data/.local/lib/python3.14/site-packages
+            - name: PYTHONUSERBASE
+              value: /opt/data/.local
+            - name: PIP_USER
+              value: "true"
+            - name: PIP_REQUIRE_VIRTUALENV
+              value: "false"
+            - name: TERMINAL_SSH_HOST
+              value: sandbox-nix.apps.svc.cluster.local
+            - name: TERMINAL_SSH_USER
+              value: hermes-agent
+            - name: TERMINAL_SSH_KEY
+              value: /etc/hermes/sandbox-nix-ssh/ssh-private-key
+            - name: HOME
+              value: /opt/data
+            - name: HERMES_HOME
+              value: /opt/data
+          envFrom:
+            - secretRef:
+                name: hermes-agent-env
+          image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:308bac0793647f1280ffd03c3f9c923ff783df005856398ec4d3bd2bf53d4a42
+          imagePullPolicy: IfNotPresent
+          name: gateway-multiplex
+          ports:
+            - containerPort: 9120
+              name: webapp
+              protocol: TCP
+          resources:
+            limits:
+              cpu: 1500m
+              memory: 2Gi
+            requests:
+              cpu: 500m
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsGroup: 2002
+            runAsNonRoot: true
+            runAsUser: 10000
+          volumeMounts:
+            - mountPath: /opt/data
+              name: hermes-data
+              subPath: hermes
+            - mountPath: /shared/notetaking
+              name: hermes-data
+              subPath: notetaking
+            - mountPath: /shared/mel-dynamica
+              name: hermes-data
+              subPath: mel-dynamica
+            - mountPath: /shared/personal-finances
+              name: hermes-data
+              subPath: personal-finances
+            - mountPath: /shared/images
+              name: hermes-data
+              subPath: images
+            - mountPath: /shared/3d-models
+              name: hermes-data
+              subPath: 3d-models
+            - mountPath: /shared/books
+              name: hermes-data
+              subPath: books
+            - mountPath: /opt/hermes/scripts/whatsapp-bridge/node_modules
+              name: hermes-data
+              subPath: whatsapp-bridge-node_modules
+            - mountPath: /opt/data/installs
+              name: hermes-local
+              subPath: installs
+            - mountPath: /opt/data/cache
+              name: hermes-local
+              subPath: cache
+            - mountPath: /opt/data/.local
+              name: hermes-local
+              subPath: local
+            - mountPath: /opt/local/profiles
+              name: hermes-local
+              subPath: profiles
+            - mountPath: /etc/hermes/sandbox-nix-ssh
+              name: sandbox-nix-ssh
+              readOnly: true
+            - mountPath: /usr/local/bin/hermes
+              name: cli-wrapper
+              subPath: hermes
+      imagePullSecrets:
+        - name: ghcr-registry-secret
+      initContainers:
+        - command:
+            - python3
+            - -c
+            - |
+              import json, os, shutil, time
+
+              src, dst = "/mnt/cephfs-hermes", "/mnt/local"
+              os.umask(0o002)
+              for sub in ("installs", "cache", "local"):
+                  os.makedirs(os.path.join(dst, sub), exist_ok=True)
+
+              def copy(a, b, ignore=None):
+                  shutil.copytree(a, b, symlinks=True, ignore=ignore, dirs_exist_ok=True)
+
+              marker = os.path.join(dst, ".seeded")
+              if not os.path.exists(marker):
+                  if os.path.isdir(os.path.join(src, ".local")):
+                      copy(os.path.join(src, ".local"), os.path.join(dst, "local"))
+
+                  installs = os.path.join(src, "installs")
+                  for install in os.listdir(installs) if os.path.isdir(installs) else []:
+                      a, b = os.path.join(installs, install), os.path.join(dst, "installs", install)
+                      copy(a, b, ignore=lambda d, names: ["environments"] if d == a else [])
+                      try:
+                          with open(os.path.join(a, "facts.json")) as f:
+                              packages = json.load(f)["packages"].values()
+                      except (OSError, ValueError, KeyError):
+                          continue
+                      for pkg in packages:
+                          env = pkg["environment"].split("/environments/")[1].split("/")[0]
+                          copy(os.path.join(a, "environments", env), os.path.join(b, "environments", env))
+
+                  open(marker, "w").close()
+
+              # (name, home relative to /opt/data, cache dirs). The root is the default
+              # profile; its cache/ is already a volume mount.
+              cache_dirs = [".cache", ".npm", "lsp", "cache", "home/.cache"]
+              profiles = os.path.join(src, "profiles")
+              homes = [("_root", ".", [".cache", ".npm"])] + [
+                  (p, os.path.join("profiles", p), cache_dirs)
+                  for p in sorted(os.listdir(profiles))
+                  if os.path.isdir(os.path.join(profiles, p))
+              ]
+              trash = os.path.join(src, ".local-volume-trash")
+              for name, home, dirs in homes:
+                  for d in dirs:
+                      link = os.path.join(src, home, d)
+                      rel = os.path.join(name, d)
+                      try:
+                          os.makedirs(os.path.join(dst, "profiles", rel), exist_ok=True)
+                          if os.path.islink(link):
+                              continue
+                          if not os.path.isdir(os.path.dirname(link)):
+                              continue
+                          if os.path.exists(link):
+                              # cache/ also holds inbound attachments sessions may still
+                              # reference; it is small, so keep its contents.
+                              if d == "cache":
+                                  copy(link, os.path.join(dst, "profiles", rel))
+                              os.makedirs(trash, exist_ok=True)
+                              os.rename(link, os.path.join(trash, "%s-%d" % (rel.replace("/", "__"), time.time_ns())))
+                          os.symlink(os.path.join("/opt/local/profiles", rel), link)
+                      except OSError as e:
+                          print("cache symlink %s: %s" % (link, e), flush=True)
+          image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:308bac0793647f1280ffd03c3f9c923ff783df005856398ec4d3bd2bf53d4a42
+          imagePullPolicy: IfNotPresent
+          name: seed-local-volume
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsGroup: 2002
+            runAsNonRoot: true
+            runAsUser: 10000
+          volumeMounts:
+            - mountPath: /mnt/cephfs-hermes
+              name: hermes-data
+              subPath: hermes
+            - mountPath: /mnt/local
+              name: hermes-local
+        - command:
+            - /bin/sh
+            - -c
+            - |
+              umask 0002
+              for db in /opt/data/*.db /opt/data/profiles/*/*.db /opt/data/profiles/*/cron/*.db /opt/data/cron/*.db /opt/data/kanban/boards/*/kanban.db; do
+                [ -f "$db" ] || continue
+                case "$db" in */lcm.db) continue ;; esac
+                # Header bytes 18-19 are "2 2" only for WAL. Each hermes CLI cold start costs
+                # ~40s on CephFS, so only invoke it for files that still need converting.
+                [ "$(od -An -tu1 -j18 -N2 "$db" 2>/dev/null | tr -s ' ')" = " 2 2" ] || continue
+                /opt/hermes/.venv/bin/hermes sessions set-journal-mode delete --db "$db" || true
+              done
+          env:
+            - name: HERMES_UID
+              value: "10000"
+            - name: HERMES_GID
+              value: "2002"
+            - name: HERMES_STARTUP_WATCHDOG_TIMEOUT_S
+              value: "7200"
+            - name: TZ
+              value: America/Sao_Paulo
+            - name: HERMES_MANAGED_DIR
+              value: /opt/data/managed
+            - name: HERMES_WRITE_SAFE_ROOT
+              value: ""
+            - name: AGENT_BROWSER_ENGINE
+              value: chrome
+            - name: CAMOFOX_URL
+              value: http://camofox.apps.svc.cluster.local:9377
+            - name: HINDSIGHT_MODE
+              value: local_external
+            - name: HINDSIGHT_API_URL
+              value: http://hindsight-api.apps.svc.cluster.local:8888
+            - name: HINDSIGHT_BANK_ID
+              value: hermes
+            - name: HINDSIGHT_BUDGET
+              value: mid
+            - name: HINDSIGHT_API_KEY
+              value: dummy
+            - name: HINDSIGHT_LLM_API_KEY
+              value: dummy
+            - name: GITHUB_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: GITHUB_TOKEN
+                  name: hermes-agent-env
+            - name: GH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: GH_TOKEN
+                  name: hermes-agent-env
+            - name: GIT_AUTHOR_NAME
+              value: José Victor Ferreira
+            - name: GIT_AUTHOR_EMAIL
+              value: 4625612+josevictorferreira@users.noreply.github.com
+            - name: GIT_COMMITTER_NAME
+              value: José Victor Ferreira
+            - name: GIT_COMMITTER_EMAIL
+              value: 4625612+josevictorferreira@users.noreply.github.com
+            - name: PATH
+              value: /usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/hermes/.venv/bin:/opt/data/.local/bin
+            - name: PYTHONPATH
+              value: /opt/data/.local/lib/python3.14/site-packages
+            - name: PYTHONUSERBASE
+              value: /opt/data/.local
+            - name: PIP_USER
+              value: "true"
+            - name: PIP_REQUIRE_VIRTUALENV
+              value: "false"
+            - name: TERMINAL_SSH_HOST
+              value: sandbox-nix.apps.svc.cluster.local
+            - name: TERMINAL_SSH_USER
+              value: hermes-agent
+            - name: TERMINAL_SSH_KEY
+              value: /etc/hermes/sandbox-nix-ssh/ssh-private-key
+            - name: HOME
+              value: /opt/data
+            - name: HERMES_HOME
+              value: /opt/data
+          image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:308bac0793647f1280ffd03c3f9c923ff783df005856398ec4d3bd2bf53d4a42
+          imagePullPolicy: IfNotPresent
+          name: sqlite-journal-mode
+          resources:
+            limits:
+              cpu: 500m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsGroup: 2002
+            runAsNonRoot: true
+            runAsUser: 10000
+          volumeMounts:
+            - mountPath: /opt/data
+              name: hermes-data
+              subPath: hermes
+            - mountPath: /shared/notetaking
+              name: hermes-data
+              subPath: notetaking
+            - mountPath: /shared/mel-dynamica
+              name: hermes-data
+              subPath: mel-dynamica
+            - mountPath: /shared/personal-finances
+              name: hermes-data
+              subPath: personal-finances
+            - mountPath: /shared/images
+              name: hermes-data
+              subPath: images
+            - mountPath: /shared/3d-models
+              name: hermes-data
+              subPath: 3d-models
+            - mountPath: /shared/books
+              name: hermes-data
+              subPath: books
+            - mountPath: /opt/hermes/scripts/whatsapp-bridge/node_modules
+              name: hermes-data
+              subPath: whatsapp-bridge-node_modules
+            - mountPath: /opt/data/installs
+              name: hermes-local
+              subPath: installs
+            - mountPath: /opt/data/cache
+              name: hermes-local
+              subPath: cache
+            - mountPath: /opt/data/.local
+              name: hermes-local
+              subPath: local
+            - mountPath: /opt/local/profiles
+              name: hermes-local
+              subPath: profiles
+      securityContext:
+        fsGroup: 100
+        fsGroupChangePolicy: OnRootMismatch
+        supplementalGroups:
+          - 100
+      shareProcessNamespace: true
+      terminationGracePeriodSeconds: 60
+      volumes:
+        - name: hermes-data
+          persistentVolumeClaim:
+            claimName: cephfs-shared-storage-root
+        - name: hermes-local
+          persistentVolumeClaim:
+            claimName: hermes-agent-local
+        - name: sandbox-nix-ssh
+          secret:
+            defaultMode: 288
+            secretName: hermes-agent-sandbox-nix-ssh
+        - configMap:
+            defaultMode: 493
+            name: hermes-agent-cli-wrapper
+          name: cli-wrapper
+---
+apiVersion: v1
+data:
+  hermes: |
+    #!/bin/sh
+    if [ "$(id -u)" = "0" ]; then
+      exec gosu 10000:2002 /opt/hermes/.venv/bin/hermes "$@"
+    fi
+    exec /opt/hermes/.venv/bin/hermes "$@"
+kind: ConfigMap
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 76d14816830367addff1192f6a92365db3e9045c
+  name: hermes-agent-cli-wrapper
+  namespace: apps
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 76d14816830367addff1192f6a92365db3e9045c
+  name: oci-cephfs-shared-storage-root
+spec:
+  accessModes:
+    - ReadWriteOnce
+  capacity:
+    storage: 30Gi
+  claimRef:
+    name: cephfs-shared-storage-root
+    namespace: apps
+  hostPath:
+    path: /var/lib/oci-volumes/cephfs-shared-storage-root
+    type: DirectoryOrCreate
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 76d14816830367addff1192f6a92365db3e9045c
+  name: oci-hermes-agent-local
+spec:
+  accessModes:
+    - ReadWriteOnce
+  capacity:
+    storage: 20Gi
+  claimRef:
+    name: hermes-agent-local
+    namespace: apps
+  hostPath:
+    path: /var/lib/oci-volumes/hermes-agent-local
+    type: DirectoryOrCreate
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 76d14816830367addff1192f6a92365db3e9045c
+  name: cephfs-shared-storage-root
+  namespace: apps
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 30Gi
+  storageClassName: ""
+  volumeName: oci-cephfs-shared-storage-root
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 76d14816830367addff1192f6a92365db3e9045c
+  name: hermes-agent-local
+  namespace: apps
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+  storageClassName: ""
+  volumeName: oci-hermes-agent-local
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    app: hermes-agent
+    kubenix/hash: 76d14816830367addff1192f6a92365db3e9045c
+  name: hermes-agent-gateway
+  namespace: apps
+spec:
+  ports:
+    - name: webhook
+      port: 8644
+      protocol: TCP
+      targetPort: 8644
+    - name: webapp
+      port: 9120
+      protocol: TCP
+      targetPort: 9120
+  selector:
+    app: hermes-agent
+    component: gateway
+  type: LoadBalancer
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 76d14816830367addff1192f6a92365db3e9045c
+  name: hermes-agent-dashboard
+  namespace: apps
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: hermes.josevictor.me
+      http:
+        paths:
+          - backend:
+              service:
+                name: hermes-agent-gateway
+                port:
+                  number: 9120
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - hermes.josevictor.me
+      secretName: wildcard-tls
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    app: hermes-agent
+    kubenix/hash: 76d14816830367addff1192f6a92365db3e9045c
+  name: hermes-agent-readonly
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+      - pods/log
+      - pods/status
+      - nodes
+      - services
+      - endpoints
+      - configmaps
+      - events
+      - namespaces
+      - persistentvolumes
+      - persistentvolumeclaims
+    verbs:
+      - get
+      - list
+      - watch
+      - delete
+  - apiGroups:
+      - apps
+    resources:
+      - deployments
+      - statefulsets
+      - daemonsets
+      - replicasets
+    verbs:
+      - get
+      - list
+      - watch
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    app: hermes-agent
+    kubenix/hash: 76d14816830367addff1192f6a92365db3e9045c
+  name: hermes-agent-readonly
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: hermes-agent-readonly
+subjects:
+  - kind: ServiceAccount
+    name: default
+    namespace: apps

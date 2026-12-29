@@ -1,0 +1,73 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 45e8531389efadf08c75eb68c9ce791f2b1e9cca
+  name: readeck
+  namespace: apps
+spec:
+  ports:
+    - name: main
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 45e8531389efadf08c75eb68c9ce791f2b1e9cca
+  name: sandbox-nix
+  namespace: apps
+spec:
+  ports:
+    - name: main
+      port: 22
+      targetPort: 22
+---
+addressType: IPv4
+apiVersion: discovery.k8s.io/v1
+endpoints:
+  - addresses:
+      - 10.10.10.143
+kind: EndpointSlice
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    endpointslice.kubernetes.io/managed-by: homelab
+    kubenix/hash: 45e8531389efadf08c75eb68c9ce791f2b1e9cca
+    kubernetes.io/service-name: readeck
+  name: readeck
+  namespace: apps
+ports:
+  - name: main
+    port: 8000
+    protocol: TCP
+---
+addressType: IPv4
+apiVersion: discovery.k8s.io/v1
+endpoints:
+  - addresses:
+      - 10.10.10.137
+kind: EndpointSlice
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    endpointslice.kubernetes.io/managed-by: homelab
+    kubenix/hash: 45e8531389efadf08c75eb68c9ce791f2b1e9cca
+    kubernetes.io/service-name: sandbox-nix
+  name: sandbox-nix
+  namespace: apps
+ports:
+  - name: main
+    port: 22
+    protocol: TCP

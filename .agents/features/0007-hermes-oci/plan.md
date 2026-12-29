@@ -1,0 +1,39 @@
+# Hermes, Velox and Hindsight on the Oracle cluster
+
+Goal: the agents, their LLM gateway and their memory keep working while home is off.
+Decided 2026-12-29: shared folders are two-way synced, sandbox-nix stays home, the user approves the cutover.
+
+## Design
+
+- All Hermes profiles move. The ssh-backend profiles (irenicus, jaheira, keldorn, valygar) reach
+  sandbox-nix at home through `kubenix-oci/apps/home-services.nix`; they pause when home is off.
+- Velox: arm64 images are tagged `:arm64`. In-cluster port 8080, tailnet port 8180 (Sable holds 8080).
+- Hindsight: `pgvector/pgvector:0.8.6-pg18-bookworm` replaces plain Postgres 18 on Oracle (same Debian).
+  vchord and its one index (`idx_mental_models_embedding_vchordrq`) are left behind.
+- Data: `/var/lib/oci-volumes/cephfs-shared-storage-root`. `images/` (163 GB) stays home.
+- Not copied: amd64 installs, venvs and tools, caches, `hermes/workspace` (lives with the sandbox).
+
+## Before the cutover
+
+- [x] arm64 images, manifests at 0 replicas
+- [ ] Hindsight dump + restore tested in a scratch container
+- [ ] Hermes data pre-copied (rsync from the node's CephFS mount, not kubectl exec: streams get cut)
+- [ ] Syncthing for notetaking, personal-finances, mel-dynamica, books, 3d-models
+- [ ] Home LoadBalancer addresses for camofox and loki (both unauthenticated, ClusterIP only today)
+- [ ] Home kubeconfig for the kubectl cron jobs (mel, ted); the pod's own account sees Oracle
+- [ ] `mel/scripts/valoris_failed_jobs_daily.py`: `postgresql-rw` must become 10.10.10.101
+- [ ] Camera scripts (`/shared/images`)
+- [ ] Velox `.#deploy` must build arm64
+- [ ] Velox's LAN providers at 10.10.10.10 (:8099, :11434): :11434 did not answer from Oracle on 2026-12-29
+- [ ] Backup: Hermes data in restic; the free bucket is 20 GB in total
+
+## Cutover (needs the user's go)
+
+1. Home: Hermes, Velox, Hindsight to 0. Two Hermes gateways or two OAuth agents must never run together.
+2. Swap the Oracle Postgres image (restarts the Matrix bridges' database), restore `hindsight`.
+3. Copy the `velox-oauth-state` Secret; final rsync with `--delete`.
+4. Oracle replicas to 1: Velox, Hindsight, then Hermes. Unsuspend the reaper.
+5. Home Services become selectorless and point at 100.104.138.109, as was done for tuwunel.
+6. Check a Matrix reply per profile, memory recall, a sandbox command, and Valoris/Domus/Glyph through Velox.
+
+Rollback: Oracle to 0, copy `velox-oauth-state` back (refresh tokens rotate), revert, home to 1.

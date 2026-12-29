@@ -1,0 +1,572 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    app.kubernetes.io/controller: main
+    app.kubernetes.io/instance: hindsight-api
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: hindsight-api
+    helm.sh/chart: app-template-5.3.0
+    kubenix/hash: c17e4ea3400ddb601335d733ca8b92f3460751b5
+    kubenix/module-instance: hindsight-api
+    kubenix/module-name: release
+    kubenix/module-version: 1.0.0
+  name: hindsight-api
+  namespace: apps
+spec:
+  replicas: 0
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/controller: main
+      app.kubernetes.io/instance: hindsight-api
+      app.kubernetes.io/name: hindsight-api
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/controller: main
+        app.kubernetes.io/instance: hindsight-api
+        app.kubernetes.io/name: hindsight-api
+    spec:
+      automountServiceAccountToken: true
+      containers:
+        - env:
+            - name: HINDSIGHT_API_CONSOLIDATION_LLM_MAX_CONCURRENT
+              value: "1"
+            - name: HINDSIGHT_API_CONSOLIDATION_LLM_MAX_RETRIES
+              value: "2"
+            - name: HINDSIGHT_API_CONSOLIDATION_LLM_TIMEOUT
+              value: "300"
+            - name: HINDSIGHT_API_DECISION_MODEL_BASE_URL
+              value: http://velox.apps.svc.cluster.local:8080
+            - name: HINDSIGHT_API_DECISION_MODEL_MODEL
+              value: pplx-decider-flash
+            - name: HINDSIGHT_API_DECISION_MODEL_PROVIDER
+              value: typesafe
+            - name: HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL
+              value: https://openrouter.ai/api/v1
+            - name: HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL
+              value: intfloat/multilingual-e5-large
+            - name: HINDSIGHT_API_EMBEDDINGS_PROVIDER
+              value: openai
+            - name: HINDSIGHT_API_HOST
+              value: 0.0.0.0
+            - name: HINDSIGHT_API_LLM_BASE_URL
+              value: http://velox.apps.svc.cluster.local:8080/v1
+            - name: HINDSIGHT_API_LLM_MAX_CONCURRENT
+              value: "3"
+            - name: HINDSIGHT_API_LLM_MAX_RETRIES
+              value: "2"
+            - name: HINDSIGHT_API_LLM_MODEL
+              value: pippin
+            - name: HINDSIGHT_API_LLM_PROVIDER
+              value: openai
+            - name: HINDSIGHT_API_LLM_TIMEOUT
+              value: "120"
+            - name: HINDSIGHT_API_MENTAL_MODEL_REFRESH_LLM_MODEL
+              value: glm-5-3-flash-zai
+            - name: HINDSIGHT_API_OBSERVATIONS_MISSION
+              value: |-
+                Identify evolving preferences, recurring patterns, behavioral shifts, and contradictions
+                with prior knowledge. Focus on durable patterns — not transient states. Highlight when
+                user behavior contradicts previous observations.
+            - name: HINDSIGHT_API_OPERATION_RETENTION_DAYS
+              value: "90"
+            - name: HINDSIGHT_API_PORT
+              value: "8888"
+            - name: HINDSIGHT_API_RECALL_DECISION_MODEL_FALLBACK
+              value: "true"
+            - name: HINDSIGHT_API_REFLECT_LLM_MODEL
+              value: glm-5-3-flash-zai
+            - name: HINDSIGHT_API_REFLECT_MISSION
+              value: 'You are the reflection engine for this memory bank. Answer by prioritizing explicit decisions and verified facts over loose notes or early drafts; when temporal conflicts arise, treat the most recent, well-grounded evidence as current without erasing historical context. Clearly separate: (1) direct answer, (2) active decisions/constraints, and (3) gaps or uncertainties. If the bank lacks sufficient evidence for a decision, explicitly state that there is no record rather than inferring.'
+            - name: HINDSIGHT_API_RERANKER_1_PROVIDER
+              value: rrf
+            - name: HINDSIGHT_API_RERANKER_MAX_CANDIDATES
+              value: "100"
+            - name: HINDSIGHT_API_RERANKER_PROVIDER
+              value: siliconflow
+            - name: HINDSIGHT_API_RERANKER_SILICONFLOW_BASE_URL
+              value: https://api.siliconflow.com/v1
+            - name: HINDSIGHT_API_RERANKER_SILICONFLOW_MODEL
+              value: Qwen/Qwen3-Reranker-0.6B
+            - name: HINDSIGHT_API_RERANKER_SILICONFLOW_TIMEOUT
+              value: "60"
+            - name: HINDSIGHT_API_RETAIN_LLM_MAX_CONCURRENT
+              value: "1"
+            - name: HINDSIGHT_API_RETAIN_LLM_MAX_RETRIES
+              value: "2"
+            - name: HINDSIGHT_API_RETAIN_LLM_TIMEOUT
+              value: "300"
+            - name: HINDSIGHT_API_RETAIN_MISSION
+              value: Always extract technical decisions, API design choices, architectural trade-offs, blockers, and error messages. Ignore greetings, small talk, and scheduling logistics.
+            - name: HINDSIGHT_API_TEXT_SEARCH_EXTENSION
+              value: native
+            - name: HINDSIGHT_API_TEXT_SEARCH_EXTENSION_NATIVE_LANGUAGE
+              value: portuguese
+            - name: HINDSIGHT_API_VECTOR_EXTENSION
+              value: pgvector
+            - name: HINDSIGHT_API_WORKER_CONSOLIDATION_RESERVED_SLOTS
+              value: "2"
+            - name: HINDSIGHT_API_WORKER_MAX_SLOTS
+              value: "8"
+          envFrom:
+            - secretRef:
+                name: hindsight-secrets
+          image: ghcr.io/vectorize-io/hindsight-api:1.4.1@sha256:10b79931ba63cacad8dc5116445275cc81e64eb1ee5c574176c956bcb0731b2e
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 8888
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+          name: main
+          ports:
+            - containerPort: 8888
+              name: http
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 8888
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 2Gi
+            requests:
+              cpu: 50m
+              memory: 512Mi
+          startupProbe:
+            failureThreshold: 60
+            httpGet:
+              path: /health
+              port: 8888
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+      dnsPolicy: ClusterFirst
+      enableServiceLinks: false
+      hostIPC: false
+      hostNetwork: false
+      hostPID: false
+      priorityClassName: preemptible
+      serviceAccountName: default
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+    lbipam.cilium.io/ips: 100.104.138.109
+    lbipam.cilium.io/sharing-key: hindsight-api
+  labels:
+    app.kubernetes.io/instance: hindsight-api
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: hindsight-api
+    app.kubernetes.io/service: hindsight-api
+    helm.sh/chart: app-template-5.3.0
+    kubenix/hash: c17e4ea3400ddb601335d733ca8b92f3460751b5
+    kubenix/module-instance: hindsight-api
+    kubenix/module-name: release
+    kubenix/module-version: 1.0.0
+  name: hindsight-api
+  namespace: apps
+spec:
+  ports:
+    - name: http
+      port: 8888
+      protocol: TCP
+      targetPort: 8888
+  selector:
+    app.kubernetes.io/controller: main
+    app.kubernetes.io/instance: hindsight-api
+    app.kubernetes.io/name: hindsight-api
+  type: LoadBalancer
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    app.kubernetes.io/instance: hindsight-api
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: hindsight-api
+    helm.sh/chart: app-template-5.3.0
+    kubenix/hash: c17e4ea3400ddb601335d733ca8b92f3460751b5
+    kubenix/module-instance: hindsight-api
+    kubenix/module-name: release
+    kubenix/module-version: 1.0.0
+  name: hindsight-api
+  namespace: apps
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: hindsight-api.josevictor.me
+      http:
+        paths:
+          - backend:
+              service:
+                name: hindsight-api
+                port:
+                  number: 8888
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - hindsight-api.josevictor.me
+      secretName: wildcard-tls
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    app.kubernetes.io/controller: main
+    app.kubernetes.io/instance: hindsight-cp
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: hindsight-cp
+    helm.sh/chart: app-template-5.3.0
+    kubenix/hash: c17e4ea3400ddb601335d733ca8b92f3460751b5
+    kubenix/module-instance: hindsight-cp
+    kubenix/module-name: release
+    kubenix/module-version: 1.0.0
+  name: hindsight-cp
+  namespace: apps
+spec:
+  replicas: 0
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/controller: main
+      app.kubernetes.io/instance: hindsight-cp
+      app.kubernetes.io/name: hindsight-cp
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/controller: main
+        app.kubernetes.io/instance: hindsight-cp
+        app.kubernetes.io/name: hindsight-cp
+    spec:
+      automountServiceAccountToken: true
+      containers:
+        - env:
+            - name: HINDSIGHT_CP_DATAPLANE_API_URL
+              value: http://hindsight-api:8888
+            - name: HINDSIGHT_CP_HOSTNAME
+              value: 0.0.0.0
+            - name: HINDSIGHT_CP_PORT
+              value: "3000"
+            - name: NODE_ENV
+              value: production
+          envFrom:
+            - secretRef:
+                name: hindsight-secrets
+          image: ghcr.io/vectorize-io/hindsight-control-plane:1.4.1@sha256:74c5df628471c5df3cd58fee3fd8cf419f41ed1ce179ad82a4f00a9e172820e4
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            tcpSocket:
+              port: 3000
+            timeoutSeconds: 5
+          name: main
+          ports:
+            - containerPort: 3000
+              name: http
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            tcpSocket:
+              port: 3000
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 2Gi
+            requests:
+              cpu: 250m
+              memory: 512Mi
+      dnsPolicy: ClusterFirst
+      enableServiceLinks: false
+      hostIPC: false
+      hostNetwork: false
+      hostPID: false
+      priorityClassName: preemptible
+      serviceAccountName: default
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+    lbipam.cilium.io/ips: 100.104.138.109
+    lbipam.cilium.io/sharing-key: hindsight-cp
+  labels:
+    app.kubernetes.io/instance: hindsight-cp
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: hindsight-cp
+    app.kubernetes.io/service: hindsight-cp
+    helm.sh/chart: app-template-5.3.0
+    kubenix/hash: c17e4ea3400ddb601335d733ca8b92f3460751b5
+    kubenix/module-instance: hindsight-cp
+    kubenix/module-name: release
+    kubenix/module-version: 1.0.0
+  name: hindsight-cp
+  namespace: apps
+spec:
+  ports:
+    - name: http
+      port: 3000
+      protocol: TCP
+      targetPort: 3000
+  selector:
+    app.kubernetes.io/controller: main
+    app.kubernetes.io/instance: hindsight-cp
+    app.kubernetes.io/name: hindsight-cp
+  type: LoadBalancer
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    app.kubernetes.io/instance: hindsight-cp
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: hindsight-cp
+    helm.sh/chart: app-template-5.3.0
+    kubenix/hash: c17e4ea3400ddb601335d733ca8b92f3460751b5
+    kubenix/module-instance: hindsight-cp
+    kubenix/module-name: release
+    kubenix/module-version: 1.0.0
+  name: hindsight-cp
+  namespace: apps
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: hindsight.josevictor.me
+      http:
+        paths:
+          - backend:
+              service:
+                name: hindsight-cp
+                port:
+                  number: 3000
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - hindsight.josevictor.me
+      secretName: wildcard-tls
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: c17e4ea3400ddb601335d733ca8b92f3460751b5
+  name: hindsight-reaper
+  namespace: apps
+spec:
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - command:
+                - python3
+                - -c
+                - |
+                  import json
+                  import os
+                  import ssl
+                  import sys
+                  import urllib.request
+                  from datetime import datetime, timedelta, timezone
+
+                  import sqlalchemy as sa
+                  from sqlalchemy import text
+
+                  TOKEN_PATH = '/var/run/secrets/kubernetes.io/serviceaccount/token'
+                  CA_PATH = '/var/run/secrets/kubernetes.io/serviceaccount/ca.crt'
+                  NAMESPACE_PATH = '/var/run/secrets/kubernetes.io/serviceaccount/namespace'
+
+                  STALE_MINUTES = int(os.environ.get('HINDSIGHT_REAPER_STALE_MINUTES', '5'))
+                  DB_URL = os.environ['HINDSIGHT_API_DATABASE_URL']
+
+
+                  def live_hindsight_api_pods():
+                      host = os.environ['KUBERNETES_SERVICE_HOST']
+                      port = os.environ['KUBERNETES_SERVICE_PORT']
+                      namespace = open(NAMESPACE_PATH).read().strip()
+                      token = open(TOKEN_PATH).read().strip()
+                      url = (
+                          f'https://{host}:{port}/api/v1/namespaces/{namespace}/pods'
+                          '?labelSelector=app.kubernetes.io%2Fname%3Dhindsight-api'
+                      )
+                      req = urllib.request.Request(url, headers={'Authorization': f'Bearer {token}'})
+                      ctx = ssl.create_default_context(cafile=CA_PATH)
+                      with urllib.request.urlopen(req, context=ctx, timeout=30) as resp:
+                          data = json.loads(resp.read().decode())
+                      return {item['metadata']['name'] for item in data.get('items', [])}
+
+
+                  def main():
+                      live = live_hindsight_api_pods()
+                      print(f'live hindsight-api pods: {sorted(live)}')
+
+                      if not live:
+                          print('no live hindsight-api pods; skipping reset')
+                          return
+
+                      engine = sa.create_engine(DB_URL)
+                      with engine.begin() as conn:
+                          result = conn.execute(
+                              text("""
+                                  SELECT operation_id, bank_id, operation_type, worker_id, updated_at
+                                  FROM async_operations
+                                  WHERE status = 'processing'
+                                    AND worker_id LIKE 'hindsight-api-%'
+                                    AND worker_id NOT IN :live
+                                    AND updated_at < now() - interval '1 minute' * :stale
+                                  ORDER BY updated_at
+                              """),
+                              {
+                                  'live': tuple(live),
+                                  'stale': STALE_MINUTES,
+                              },
+                          )
+                          rows = result.mappings().fetchall()
+
+                          if not rows:
+                              print('no stale processing operations found')
+                              return
+
+                          print(f'resetting {len(rows)} stale operation(s):')
+                          for row in rows:
+                              print(
+                                  f"  {row['operation_id']} {row['bank_id']}"
+                                  f" {row['operation_type']} {row['worker_id']}"
+                                  f" {row['updated_at']}"
+                              )
+
+                          ids = [row['operation_id'] for row in rows]
+                          update = conn.execute(
+                              text("""
+                                  UPDATE async_operations
+                                  SET status = 'pending',
+                                      worker_id = NULL,
+                                      claimed_at = NULL,
+                                      retry_count = 0,
+                                      next_retry_at = NULL,
+                                      updated_at = now()
+                                  WHERE operation_id = ANY(:ids)
+                                    AND status = 'processing'
+                              """),
+                              {'ids': ids},
+                          )
+                          print(f'reset {update.rowcount} operation(s) to pending')
+
+
+                  if __name__ == '__main__':
+                      try:
+                          main()
+                      except Exception as e:
+                          print(f'error: {e}', file=sys.stderr)
+                          sys.exit(1)
+              env:
+                - name: HINDSIGHT_REAPER_STALE_MINUTES
+                  value: "5"
+              envFrom:
+                - secretRef:
+                    name: hindsight-secrets
+              image: ghcr.io/vectorize-io/hindsight-api:1.4.1@sha256:10b79931ba63cacad8dc5116445275cc81e64eb1ee5c574176c956bcb0731b2e
+              imagePullPolicy: IfNotPresent
+              name: hindsight-reaper
+              resources:
+                limits:
+                  cpu: 100m
+                  memory: 128Mi
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+          restartPolicy: OnFailure
+          serviceAccountName: hindsight-reaper
+  schedule: '*/10 * * * *'
+  suspend: true
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: c17e4ea3400ddb601335d733ca8b92f3460751b5
+  name: hindsight-reaper
+  namespace: apps
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: c17e4ea3400ddb601335d733ca8b92f3460751b5
+  name: hindsight-reaper
+  namespace: apps
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - get
+      - list
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: c17e4ea3400ddb601335d733ca8b92f3460751b5
+  name: hindsight-reaper
+  namespace: apps
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: hindsight-reaper
+subjects:
+  - kind: ServiceAccount
+    name: hindsight-reaper
+    namespace: apps

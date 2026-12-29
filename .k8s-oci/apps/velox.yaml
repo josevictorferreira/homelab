@@ -1,0 +1,1655 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    app.kubernetes.io/controller: main
+    app.kubernetes.io/instance: velox
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: velox
+    helm.sh/chart: app-template-5.3.0
+    kubenix/hash: 3e8ed00a761aecc870f7983f42e8f4a2ce3e8daf
+    kubenix/module-instance: velox
+    kubenix/module-name: release
+    kubenix/module-version: 1.0.0
+  name: velox
+  namespace: apps
+spec:
+  replicas: 0
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/controller: main
+      app.kubernetes.io/instance: velox
+      app.kubernetes.io/name: velox
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      annotations:
+        velox.josevictor.me/config-hash: 03bbae5706bc45dcaa6dd545db958dbe69df5bb30be03c9b861792e0bac17781
+        velox.josevictor.me/oauth-agent-config-hash: 56586bc48139688a6e1069f9a0d25d36f367e209b88ae0783de43c3b8f546df0
+      labels:
+        app.kubernetes.io/controller: main
+        app.kubernetes.io/instance: velox
+        app.kubernetes.io/name: velox
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - args:
+            - --config
+            - /etc/velox/velox.toml
+          envFrom:
+            - secretRef:
+                name: velox-config
+          image: ghcr.io/josevictorferreira/velox:arm64
+          imagePullPolicy: Always
+          livenessProbe:
+            failureThreshold: 6
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+          name: main
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            limits:
+              cpu: 1000m
+              memory: 256Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          volumeMounts:
+            - mountPath: /etc/velox/velox.toml
+              name: config
+              readOnly: true
+              subPath: velox.toml
+            - mountPath: /etc/velox/oauth-runtime
+              name: oauth-runtime
+              readOnly: true
+      dnsPolicy: ClusterFirst
+      enableServiceLinks: false
+      hostIPC: false
+      hostNetwork: false
+      hostPID: false
+      imagePullSecrets:
+        - name: ghcr-registry-secret
+      initContainers:
+        - env:
+            - name: ANTIGRAVITY_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  key: ANTIGRAVITY_CLIENT_SECRET
+                  name: velox-config
+          image: ghcr.io/josevictorferreira/velox-oauth-agent:arm64
+          imagePullPolicy: Always
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8081
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          name: velox-oauth-agent
+          resources:
+            limits:
+              cpu: 500m
+              memory: 128Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          restartPolicy: Always
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 65532
+            runAsNonRoot: true
+            runAsUser: 65532
+          volumeMounts:
+            - mountPath: /etc/velox-oauth/agent.toml
+              name: agent-config
+              readOnly: true
+              subPath: agent.toml
+            - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+              name: agent-sa-token
+              readOnly: true
+            - mountPath: /oauth-runtime
+              name: oauth-runtime
+        - args:
+            - |
+              for _ in $(seq 1 60); do
+                if [ -f /etc/velox/oauth-runtime/claude-primary.access-token ] \
+                  && [ -f /etc/velox/oauth-runtime/codex-primary.access-token ] \
+                  && [ -f /etc/velox/oauth-runtime/antigravity-primary.access-token ] \
+                  && [ -f /etc/velox/oauth-runtime/antigravity-secondary.access-token ]; then
+                  echo "oauth credential files published"
+                  exit 0
+                fi
+                sleep 1
+              done
+              echo "timed out waiting for oauth credential files; starting Velox anyway" >&2
+              exit 0
+          command:
+            - sh
+            - -c
+          image: busybox:1.36.1
+          name: wait-for-oauth-tokens
+          resources:
+            limits:
+              cpu: 100m
+              memory: 64Mi
+            requests:
+              cpu: 50m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsGroup: 65532
+            runAsNonRoot: true
+            runAsUser: 65532
+          volumeMounts:
+            - mountPath: /etc/velox/oauth-runtime
+              name: oauth-runtime
+              readOnly: true
+      serviceAccountName: velox-oauth-agent
+      terminationGracePeriodSeconds: 45
+      volumes:
+        - configMap:
+            items:
+              - key: agent.toml
+                path: agent.toml
+            name: velox-oauth-agent-config
+          name: agent-config
+        - name: agent-sa-token
+          projected:
+            defaultMode: 420
+            sources:
+              - serviceAccountToken:
+                  expirationSeconds: 3607
+                  path: token
+              - configMap:
+                  items:
+                    - key: ca.crt
+                      path: ca.crt
+                  name: kube-root-ca.crt
+        - configMap:
+            items:
+              - key: velox.toml
+                path: velox.toml
+            name: velox-config
+          name: config
+        - emptyDir: {}
+          name: oauth-runtime
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+    lbipam.cilium.io/ips: 100.104.138.109
+    lbipam.cilium.io/sharing-key: velox
+  labels:
+    app.kubernetes.io/instance: velox
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: velox
+    app.kubernetes.io/service: velox
+    helm.sh/chart: app-template-5.3.0
+    kubenix/hash: 3e8ed00a761aecc870f7983f42e8f4a2ce3e8daf
+    kubenix/module-instance: velox
+    kubenix/module-name: release
+    kubenix/module-version: 1.0.0
+  name: velox
+  namespace: apps
+spec:
+  ports:
+    - name: http
+      port: 8080
+      protocol: TCP
+      targetPort: 8080
+  selector:
+    app.kubernetes.io/controller: main
+    app.kubernetes.io/instance: velox
+    app.kubernetes.io/name: velox
+  type: ClusterIP
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    app.kubernetes.io/instance: velox
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: velox
+    helm.sh/chart: app-template-5.3.0
+    kubenix/hash: 3e8ed00a761aecc870f7983f42e8f4a2ce3e8daf
+    kubenix/module-instance: velox
+    kubenix/module-name: release
+    kubenix/module-version: 1.0.0
+  name: velox
+  namespace: apps
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: velox.josevictor.me
+      http:
+        paths:
+          - backend:
+              service:
+                name: velox
+                port:
+                  number: 8080
+            path: /
+            pathType: Prefix
+  tls:
+    - hosts:
+        - velox.josevictor.me
+      secretName: wildcard-tls
+---
+apiVersion: v1
+data:
+  velox.toml: |
+    # Velox configuration ported from OmniRoute/9router.
+    #
+    # Scope: only providers that authenticate with a static API key and speak either
+    # the OpenAI chat-completions or the Anthropic Messages protocol. OAuth
+    # subscription providers (Claude Pro, ChatGPT/Codex, Antigravity, Gemini CLI,
+    # Kiro, Kimi-coding OAuth) and bespoke protocols (CommandCode, Vertex, Ollama)
+    # are not represented; combos that depended solely on them are absent rather
+    # than present-but-degraded.
+    #
+    # Endpoints come from 9router's open-sse/config/providers.js. Velox's `base_url`
+    # names the API root, so the `/chat/completions` and `/messages` suffixes that
+    # appear there are stripped here.
+
+    [server]
+    bind = "0.0.0.0:8080"
+    api_keys_env = "VELOX_API_KEYS"
+    log_level = "info"
+    log_format = "json"
+
+    [limits]
+    # pi encodes each image attachment up to 4.5 MiB and resends it with the
+    # history on every turn, so 4 MiB rejected any vision session with a 413.
+    max_body_bytes = 33554432
+    shutdown_drain_ms = 10000
+    shutdown_grace_ms = 30000
+    # Default TTFB (30s) kills LLM extraction calls that carry a whole story in
+    # the prompt: GLM routinely takes 30-60s before the first byte,
+    # so both combo targets time out and the request dies as 502 at ~60s.
+    # There is no total-request timeout in velox; stream_idle_timeout_ms guards
+    # a stalled stream after the head arrives. Reasoning models (e.g. gpt-5.6-luna
+    # on gandalf) can spend 60-120s thinking on large contexts.
+    time_to_first_byte_timeout_ms = 120000
+    # Gemini (radagast) sends a tool call as one event once it is fully generated,
+    # so a large `write` is silent for its whole generation: a ~29k-token call sat
+    # right at 180s and died as "upstream stream stalled" three times out of four.
+    # Kept under Cilium's http-stream-idle-timeout (300s) so a real stall still ends
+    # with velox's in-band error instead of an Envoy reset.
+    stream_idle_timeout_ms = 280000
+    # `models.<alias>.max_tokens` only fills in for a client that omits an output
+    # ceiling, which pi never does: it sends 16384 on every agent turn whatever the
+    # model, GLM spends that inside its own thinking block, and the answer comes
+    # back truncated with `finish_reason: "length"`. This raises such a ceiling to
+    # the target's declared `max_tokens`, but only on requests carrying `tools` --
+    # the one shape where a small ceiling is never a deliberate "keep it short" --
+    # and only for targets that declare one, so it can never exceed what an upstream
+    # accepts. Targets without a declared ceiling are left exactly as the client
+    # sent them. (OmniRoute did the same thing implicitly, floor 32000.)
+    min_client_max_tokens = 131072
+
+    # Apply both input compressors globally to every configured combo.
+    [compression.rtk]
+    enabled = true
+
+    [compression.caveman]
+    enabled = true
+
+    # ---------------------------------------------------------------------------
+    # Providers
+    # ---------------------------------------------------------------------------
+
+    [providers.openrouter]
+    kind = "openai-compatible"
+    base_url = "https://openrouter.ai/api/v1"
+    api_key_env = "OPENROUTER_API_KEY"
+
+    # Providers that accept image content parts. OpenRouter, Mistral, and the
+    # Google Gemini models exposed through Antigravity are marked vision-capable;
+    # vision requests are filtered against these provider capabilities.
+    [providers.openrouter.capabilities]
+    vision = true
+    decision = true
+
+    # Z.AI / GLM. API key, but the endpoint is Anthropic-shaped.
+    [providers.glm]
+    kind = "anthropic"
+    base_url = "https://api.z.ai/api/anthropic/v1"
+    api_key_env = "GLM_API_KEY"
+
+    [providers.glm.capabilities]
+    vision = true
+
+    # Claude via the claude-primary OAuth subscription (Pro Max 5x through the
+    # team org), presented with claude-code auth mode: Bearer token + Claude Code
+    # beta headers (oauth-2025-04-20 since the 2026-09-18 fix). Verified
+    # end-to-end with the agent's token: Anthropic serves Haiku fine and 429s
+    # premium models while that quota window is exhausted — the CLI's own token
+    # behaves identically, so the 429s are quota, not third-party gating. Premium
+    # aliases recover automatically when the window resets.
+    [providers.claude-oauth]
+    kind = "anthropic"
+    base_url = "https://api.anthropic.com/v1"
+    anthropic_auth_mode = "claude-code"
+    credential_file = "/etc/velox/oauth-runtime/claude-primary.access-token"
+
+    # Alibaba Model Studio token plan (OmniRoute: openai-compatible-chat-dbe58ac9).
+    [providers.alibaba-token-plan]
+    kind = "openai-compatible"
+    base_url = "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1"
+    api_key_env = "ALIBABA_TOKEN_PLAN_API_KEY"
+
+    # OmniRoute: openai-compatible-chat-06a1719a.
+    [providers.neuralwatt]
+    kind = "openai-compatible"
+    base_url = "https://api.neuralwatt.com/v1"
+    api_key_env = "NEURALWATT_API_KEY"
+
+    [providers.xiaomi-mimo]
+    kind = "openai-compatible"
+    base_url = "https://token-plan-sgp.xiaomimimo.com/v1"
+    api_key_env = "XIAOMI_MIMO_API_KEY"
+
+    [providers.cerebras]
+    kind = "openai-compatible"
+    base_url = "https://api.cerebras.ai/v1"
+    api_key_env = "CEREBRAS_API_KEY"
+
+    [providers.mistral]
+    kind = "openai-compatible"
+    base_url = "https://api.mistral.ai/v1"
+    api_key_env = "MISTRAL_API_KEY"
+
+    # The second provider that accepts image content parts, verified the same way as
+    # openrouter: sent a data: URL image and it named the colour correctly. It exists
+    # so image work survives an openrouter outage rather than stopping dead.
+    [providers.mistral.capabilities]
+    vision = true
+
+    [providers.bazaarlink]
+    kind = "openai-compatible"
+    base_url = "https://bazaarlink.ai/api/v1"
+    api_key_env = "BAZAARLINK_API_KEY"
+
+    [providers.puter]
+    kind = "openai-compatible"
+    base_url = "https://api.puter.com/puterai/openai/v1"
+    api_key_env = "PUTER_API_KEY"
+
+    # PGS Grove. Its /v1 surface is OpenAI-shaped, so the stock
+    # `openai-compatible` adapter serves it unchanged -- verified end to end
+    # against a local velox: /models, a non-streaming completion, an SSE stream,
+    # and a tool call all came back correct.
+    #
+    # GET /v1/models advertises 38 models, but that is the vendor catalog rather
+    # than an entitlement list: everything outside the plan answers 400
+    # `model_not_in_plan`, and only the three chat models aliased below actually
+    # serve. Because that refusal is a 400, an unentitled alias in a combo would
+    # fail the whole attempt rather than fall through -- so only verified-serving
+    # models are aliased here.
+    #
+    # `embeddinggemma-300m` and `kokoro-82m` are listed and reachable on this host
+    # but are billed from prepaid API credits the plan does not include (400
+    # `endpoint_not_in_plan`), so no `embedding`/`tts` capability is declared and
+    # the default openai-compatible capability set (streaming + tools, no vision)
+    # is exactly right: both entitled families refuse image parts with 400
+    # `unsupported_content`.
+    #
+    # The plan's own consumption is exposed at GET /v1/usage
+    # (weekly/daily used-percent). Velox has no quota adapter for this provider
+    # yet; see .agents/specs/0002-provider-quotas in the velox repo.
+    [providers.pgs-grove]
+    kind = "openai-compatible"
+    base_url = "https://api.pgsgrove.com/v1"
+    api_key_env = "PGS_GROVE_API_KEY"
+
+    [providers.pgs-grove.capabilities]
+    vision = true
+
+    [providers.nanogpt]
+    kind = "openai-compatible"
+    base_url = "https://nano-gpt.com/api/v1"
+    api_key_env = "NANOGPT_API_KEY"
+
+    # NanoGPT's image surface lives under a different prefix than its chat API.
+    # Serves /images/generations (incl. imageDataUrl edits) for Domus.
+    [providers.nanogpt-images]
+    kind = "openai-compatible"
+    base_url = "https://nano-gpt.com/v1"
+    api_key_env = "NANOGPT_API_KEY"
+
+    [providers.nanogpt-images.capabilities]
+    streaming = false
+    tools = false
+    image_generation = true
+
+    # OpenRouter's image surface. Same host and same key as [providers.openrouter],
+    # declared as its own instance so the image-only capability set stays accurate
+    # — exactly how openrouter-audio is split out for STT.
+    #
+    # The OpenAI-shaped /images/generations path is an alias for OpenRouter's own
+    # /images API, so no new provider kind is needed; responses always come back as
+    # data[].b64_json (+ media_type), and `response_format` is accepted but ignored.
+    #
+    # Edits work here, but NOT through the NanoGPT fields: OpenRouter takes
+    # reference images in `input_references` and silently ignores `imageDataUrl`,
+    # answering an edit request with an unrelated fresh image. That is why no
+    # openrouter model shares a combo with `hidream` — see [combos.image] below.
+    [providers.openrouter-images]
+    kind = "openai-compatible"
+    base_url = "https://openrouter.ai/api/v1"
+    api_key_env = "OPENROUTER_API_KEY"
+
+    [providers.openrouter-images.capabilities]
+    streaming = false
+    tools = false
+    image_generation = true
+
+    # Voyage AI, embeddings only. Its /embeddings surface is OpenAI-shaped, which is
+    # the prerequisite for the `embedding` capability; it serves no chat models, so
+    # streaming and tools are declared off and no combo targets it.
+    [providers.voyage]
+    kind = "openai-compatible"
+    base_url = "https://api.voyageai.com/v1"
+    api_key_env = "VOYAGE_API_KEY"
+
+    [providers.voyage.capabilities]
+    streaming = false
+    tools = false
+    embedding = true
+
+    # --- Audio (TTS) ------------------------------------------------------------
+    # Speechify TTS (11-class voice model). `voice` is supplied per request; when
+    # the client omits it the adapter applies its curated default voice. Speechify
+    # is TTS-only: do not set `stt = true` here or validation fails at startup.
+    [providers.speechify]
+    kind = "speechify"
+    base_url = "https://api.speechify.ai"
+    api_key_env = "SPEECHIFY_API_KEY"
+
+    [providers.speechify.capabilities]
+    tts = true
+
+    # Self-hosted TTS on the cluster's own LAN (10.10.10.0/24, same subnet as the
+    # nodes). It speaks the OpenAI audio shape — POST {base_url}/audio/speech, JSON
+    # in, audio bytes out — which is the `openrouter` kind: that adapter is the
+    # generic one for this protocol and its name only records where it was first
+    # needed. Extension fields such as `emotion` are relayed verbatim.
+    #
+    # The server takes no auth, but every Velox provider must name a credential
+    # variable or validation fails at startup, so LOCAL_TTS_KEY is a non-secret
+    # placeholder injected as a literal in velox.nix rather than from the sealed
+    # Secret.
+    [providers.local-tts]
+    kind = "openrouter"
+    base_url = "http://10.10.10.10:8099/v1"
+    api_key_env = "LOCAL_TTS_KEY"
+
+    [providers.local-tts.capabilities]
+    tts = true
+
+    # Self-hosted llama.cpp on the same workstation as local-tts. It serves one
+    # request at a time (a single slot, 61440 tokens of context) and takes no auth,
+    # so LOCAL_LLM_KEY is a non-secret placeholder like LOCAL_TTS_KEY.
+    [providers.local-llm]
+    kind = "openai-compatible"
+    base_url = "http://10.10.10.10:11434/v1"
+    api_key_env = "LOCAL_LLM_KEY"
+
+    [providers.local-llm.capabilities]
+    streaming = true
+    tools = true
+    structured_output = true
+
+    # ElevenLabs TTS. `xi-api-key` auth and a per-voice URL path, both handled by
+    # the adapter. The key is the shared `elevenlabs_api_key` already used by
+    # oratoria, so nothing new had to be sealed. `stt` is deliberately left off:
+    # ElevenLabs can transcribe, but STT here stays on OpenRouter Whisper until
+    # that is a decision someone makes on purpose.
+    [providers.elevenlabs]
+    kind = "elevenlabs"
+    base_url = "https://api.elevenlabs.io"
+    api_key_env = "ELEVENLABS_API_KEY"
+
+    [providers.elevenlabs.capabilities]
+    tts = true
+
+    # --- Audio (STT) -----------------------------------------------------------
+    # OpenRouter STT (bespoke `openrouter` kind: JSON body with base64 audio, not
+    # multipart). Distinct provider instance from the chat `[providers.openrouter]`
+    # so its audio adapter and `stt` capability stay isolated. Reuses the same
+    # OPENROUTER_API_KEY secret. Verified against openai/whisper-1 (0.0002 cr/min).
+    [providers.openrouter-audio]
+    kind = "openrouter"
+    base_url = "https://openrouter.ai/api/v1"
+    api_key_env = "OPENROUTER_API_KEY"
+
+    [providers.openrouter-audio.capabilities]
+    stt = true
+
+    # ---------------------------------------------------------------------------
+    # OAuth subscription providers
+    #
+    # These are served by the velox-oauth-agent sidecar, which owns the OAuth
+    # flow and refresh and publishes access-token + metadata files to the shared
+    # oauth-runtime emptyDir. Velox reads the files at dispatch time, so rotation
+    # needs no restart. The Antigravity entries below use the explicitly approved
+    # OmniRoute client registration and the two migrated account records.
+    # Full procedure: docs/oauth-operator-runbook.md in the velox repo.
+    # Claude OAuth serves the claude-oauth provider above; claude-primary's token
+    # is consumed at dispatch and refreshed by the agent.
+    #
+    [providers.codex-subscription]
+    kind = "codex"
+    base_url = "https://chatgpt.com/backend-api/codex/responses"
+    credential_file = "/etc/velox/oauth-runtime/codex-primary.access-token"
+    codex_metadata_file = "/etc/velox/oauth-runtime/codex-primary.metadata.json"
+
+    [providers.codex-subscription.capabilities]
+    streaming = true
+    tools = true
+    vision = false
+    structured_output = false
+    embedding = false
+
+    [providers.antigravity-primary]
+    kind = "antigravity"
+    base_url = "https://daily-cloudcode-pa.googleapis.com"
+    credential_file = "/etc/velox/oauth-runtime/antigravity-primary.access-token"
+    antigravity_metadata_file = "/etc/velox/oauth-runtime/antigravity-primary.metadata.json"
+
+    [providers.antigravity-primary.capabilities]
+    streaming = true
+    tools = true
+    vision = true
+    structured_output = false
+
+    [providers.antigravity-secondary]
+    kind = "antigravity"
+    base_url = "https://daily-cloudcode-pa.googleapis.com"
+    credential_file = "/etc/velox/oauth-runtime/antigravity-secondary.access-token"
+    antigravity_metadata_file = "/etc/velox/oauth-runtime/antigravity-secondary.metadata.json"
+
+    [providers.antigravity-secondary.capabilities]
+    streaming = true
+    tools = true
+    vision = true
+    structured_output = false
+
+    # ---------------------------------------------------------------------------
+    # Models
+    #
+    # One alias per (provider, upstream model) pair a combo needs. Aliases are
+    # prefixed with the provider so the same upstream model reached through two
+    # providers stays addressable.
+    #
+    # `max_tokens` appears only on aliases whose provider is `kind = "anthropic"`.
+    # The Messages API makes the field mandatory, so Velox has to send a value for
+    # the many clients that omit it (pi omits it on every agent turn), and its
+    # built-in fallback is a conservative 16384 — low enough that long answers came
+    # back truncated with `finish_reason: "length"`. The values below are the
+    # ceiling z.ai actually accepts: it reports the range as [1,131072] and rejects
+    # 200000. It treats the value as a cap rather than a reserved budget, so a large
+    # prompt does not push the request over the context window.
+    # ---------------------------------------------------------------------------
+    # TTS model aliases. The client-facing name is the `voice` combo below, which
+    # prefers the self-hosted box and falls back to Speechify then ElevenLabs.
+    # These two exist to be its targets; clients send `model="voice"`.
+    #
+    # The upstream model id is sent as Speechify `model`; the voice comes from the
+    # per-request `voice` field (adapter curated default if omitted).
+    # simba-3.2 rather than simba-english: the curated `*_32` voice ids the combo
+    # maps below belong to that model, and Speechify's docs name it as the one to
+    # use for new English integrations. It is also what oratoria already asks for.
+    [models.tts-speechify]
+    provider = "speechify"
+    upstream_model = "simba-3.2"
+
+    # simba-3.0 is the model Speechify documents as streaming-native for German,
+    # Spanish, French, Italian and Brazilian Portuguese. simba-3.2 above is English
+    # only, so pt-BR needs its own alias rather than a language parameter on that
+    # one. (simba-multilingual also covers pt-BR but is documented as switching off
+    # 2026-11-21, so it is deliberately not used here.)
+    [models.tts-speechify-multi]
+    provider = "speechify"
+    upstream_model = "simba-3.0"
+
+    # The box now runs omnivoice-base (GGUF, served locally); GET /v1/models names
+    # the exact build. It ignores the model id in a request, so "local" is kept
+    # rather than the real id, whose hash prefix changes on every rebuild.
+    #
+    # accepts_voice = false because this model has no voices at all: GET
+    # /v1/audio/voices returns an empty list, and sending a `voice` is not ignored
+    # but fatal — 400 "unknown voice" when response_format is set, and a 200 with a
+    # ZERO-BYTE body when it is not. The second is the dangerous one: it reaches a
+    # client as a successful, silent response. Velox therefore never sends one.
+    # formats: this build serves wav and pcm and nothing else — asking it for mp3
+    # returns 400 "response_format must be 'pcm' or 'wav'". Without this line Velox
+    # assumes the `openrouter` kind's full OpenAI set (all six formats) and asks for
+    # whatever the client named, which is exactly how that 400 reached clients.
+    # Declaring the real set makes Velox ask only for wav or pcm, and — when
+    # `[audio].transcode` is on — convert to whatever else was requested.
+    [models.tts-local]
+    provider = "local-tts"
+    upstream_model = "local"
+    accepts_voice = false
+    formats = ["wav", "pcm"]
+
+    # `eleven_v3` matches what oratoria already asks ElevenLabs for.
+    [models.tts-elevenlabs]
+    provider = "elevenlabs"
+    upstream_model = "eleven_v3"
+    # STT model alias: resolves `model="stt-1"` to OpenRouter Whisper. Multipart
+    # uploads (file + model); the OpenRouter adapter sends base64 audio in JSON.
+    [models.stt-1]
+    provider = "openrouter-audio"
+    upstream_model = "openai/whisper-1"
+
+    [models.glm-5-4-zai]
+    provider = "glm"
+    upstream_model = "glm-5.4"
+    max_tokens = 131072
+
+    [models.glm-5-3-zai]
+    provider = "glm"
+    upstream_model = "glm-5.3"
+    max_tokens = 131072
+
+    # Same upstream as glm-5-3-zai (which keeps Z.ai's default, full thinking),
+    # with thinking pinned off. Z.ai still returns a short thinking block, but
+    # about half the output tokens of the default.
+    [models.glm-5-3-nothink-zai]
+    provider = "glm"
+    upstream_model = "glm-5.3"
+    max_tokens = 131072
+    thinking = "disabled"
+
+    [models.glm-5-3-flash-zai]
+    provider = "glm"
+    upstream_model = "glm-5.3-flash"
+    max_tokens = 131072
+
+    [models.glm-5-2-zai]
+    provider = "glm"
+    upstream_model = "glm-5.2"
+    max_tokens = 131072
+
+    [models.glm-5-1-zai]
+    provider = "glm"
+    upstream_model = "glm-5.1"
+    max_tokens = 131072
+
+    [models.glm-4-5-air-zai]
+    provider = "glm"
+    upstream_model = "glm-4.5-air"
+    max_tokens = 131072
+
+    [models.glm-5-3-flash-pgsgrove]
+    provider = "pgs-grove"
+    upstream_model = "glm-5.3-flash"
+
+    [models.glm-5-2-alibaba]
+    provider = "alibaba-token-plan"
+    upstream_model = "glm-5.2"
+
+    [models.glm-5-2-short-neuralwatt]
+    provider = "neuralwatt"
+    upstream_model = "glm-5.2-short"
+
+    [models.glm-5-2-nanogpt]
+    provider = "nanogpt"
+    upstream_model = "glm-5.2"
+
+    # Image edit model used by Domus (DOMUS_VELOX_IMAGE_MODEL).
+    # Use NanoGPT's current HiDream O1 edit-capable model, not the legacy
+    # `hidream` generation alias, which can redraw the source room.
+    [models.hidream]
+    provider = "nanogpt-images"
+    upstream_model = "hidream-o1-image"
+
+    # OpenRouter image models. Every alias below was verified end to end against
+    # /images/generations (200 + a decoded image); the two `-preview` slugs
+    # OpenRouter also lists are the same endpoints and are deliberately omitted.
+    # These models reject `n > 1`; ask for one image per request.
+    [models.gemini-3-1-flash-image-openrouter]
+    provider = "openrouter-images"
+    upstream_model = "google/gemini-3.1-flash-image"
+
+    [models.gemini-3-1-flash-lite-image-openrouter]
+    provider = "openrouter-images"
+    upstream_model = "google/gemini-3.1-flash-lite-image"
+
+    [models.gemini-3-pro-image-openrouter]
+    provider = "openrouter-images"
+    upstream_model = "google/gemini-3-pro-image"
+
+    [models.gemini-2-5-flash-image-openrouter]
+    provider = "openrouter-images"
+    upstream_model = "google/gemini-2.5-flash-image"
+
+    [models.gpt-5-image-openrouter]
+    provider = "openrouter-images"
+    upstream_model = "openai/gpt-5-image"
+
+    [models.gpt-5-image-mini-openrouter]
+    provider = "openrouter-images"
+    upstream_model = "openai/gpt-5-image-mini"
+
+    [models.gpt-5-4-image-2-openrouter]
+    provider = "openrouter-images"
+    upstream_model = "openai/gpt-5.4-image-2"
+
+    # Not used by default; ask for it by name. No combo on purpose:
+    # when the workstation is off, requests fail rather than move to a paid target.
+    [models.qwen4-35b-local]
+    provider = "local-llm"
+    upstream_model = "Qwen4-35B-A3B-UD-IQ2_XS"
+
+    [models.qwen3-7-plus-alibaba]
+    provider = "alibaba-token-plan"
+    upstream_model = "qwen3.7-plus"
+
+    [models.qwen3-7-max-alibaba]
+    provider = "alibaba-token-plan"
+    upstream_model = "qwen3.7-max"
+
+    [models.qwen3-8-max-openrouter]
+    provider = "openrouter"
+    upstream_model = "qwen/qwen3.8-max"
+
+    [models.qwen3-6-plus-alibaba]
+    provider = "alibaba-token-plan"
+    upstream_model = "qwen3.6-plus"
+
+    [models.deepseek-v4-flash-openrouter]
+    provider = "openrouter"
+    upstream_model = "deepseek/deepseek-v4-flash-0731"
+
+    [models.deepseek-v4-flash-neuralwatt]
+    provider = "neuralwatt"
+    upstream_model = "deepseek-v4-flash"
+
+    # pgs-grove entitles the dated 0731 snapshot, not the bare `deepseek-v4-flash`
+    # slug, which answers `model_not_in_plan`. `-turbo` is a second route to the
+    # same snapshot; measured latency was indistinguishable, so it earns its place
+    # as a same-provider fallback rather than as a faster primary.
+    [models.deepseek-v4-flash-pgsgrove]
+    provider = "pgs-grove"
+    upstream_model = "deepseek-v4-flash-0731"
+
+    [models.deepseek-v4-flash-turbo-pgsgrove]
+    provider = "pgs-grove"
+    upstream_model = "deepseek-v4-flash-0731-turbo"
+
+    [models.kimi-k2-5-alibaba]
+    provider = "alibaba-token-plan"
+    upstream_model = "kimi-k2.5"
+
+    [models.kimi-k2-7-code-neuralwatt]
+    provider = "neuralwatt"
+    upstream_model = "kimi-k2.7-code"
+
+    [models.kimi-k2-7-code-nanogpt]
+    provider = "nanogpt"
+    upstream_model = "kimi-k2.7-code"
+
+    [models.minimax-m2-5-alibaba]
+    provider = "alibaba-token-plan"
+    upstream_model = "MiniMax-M2.5"
+
+    [models.mimo-v2-5-pro-xiaomi]
+    provider = "xiaomi-mimo"
+    upstream_model = "mimo-v2.5-pro"
+
+    # Not `:free`: OpenRouter retired the free tier for this model and now answers
+    # that slug with a 404 naming the paid one, which is the same weights (served
+    # by Cerebras) at a price this account already pays.
+    [models.gemma-4-26b-free-openrouter]
+    provider = "openrouter"
+    upstream_model = "google/gemma-4-26b-a4b-it:free"
+
+    [models.lfm-3-1-7b-free-openrouter]
+    provider = "openrouter"
+    upstream_model = "liquid/lfm-3-1.7b:free"
+
+    # Decision model: served on POST /v1/systemone only, not chat completions.
+    [models.pplx-decider-flash]
+    provider = "openrouter"
+    upstream_model = "perplexity/pplx-decider-flash-v1.3:free"
+
+    [models.gpt-oss-120b-openrouter]
+    provider = "openrouter"
+    upstream_model = "openai/gpt-oss-120b"
+
+    [models.gpt-oss-120b-cerebras]
+    provider = "cerebras"
+    upstream_model = "gpt-oss-120b"
+
+    [models.mistral-medium]
+    provider = "mistral"
+    upstream_model = "mistral-medium-3-5"
+
+    [models.gemma-4-bazaarlink]
+    provider = "bazaarlink"
+    upstream_model = "gemma-4-26b-a4b-it"
+
+    [models.gemini-flash-lite-puter]
+    provider = "puter"
+    upstream_model = "google/gemini-3.1-flash-lite-preview"
+
+    # Claude subscription aliases (OAuth-backed, Claude Code identity shape).
+    # Premium models answer only with the identity sentence Velox now emits;
+    # verified live: opus-5, fable-5, fable-5-1 all serve 200 on this account.
+    [models.claude-haiku-4-5-subscription]
+    provider = "claude-oauth"
+    upstream_model = "claude-haiku-4-5-20251001"
+
+    [models.claude-opus-5-subscription]
+    provider = "claude-oauth"
+    upstream_model = "claude-opus-5"
+
+    [models.claude-sonnet-5-subscription]
+    provider = "claude-oauth"
+    upstream_model = "claude-sonnet-5"
+
+    [models.claude-fable-5-subscription]
+    provider = "claude-oauth"
+    upstream_model = "claude-fable-5"
+
+    [models.claude-fable-5-1-subscription]
+    provider = "claude-oauth"
+    upstream_model = "claude-fable-5-1"
+
+    [models.gpt-5-6-luna-codex]
+    provider = "codex-subscription"
+    upstream_model = "gpt-5.6-luna-high"
+
+    [models.gpt-5-6-terra-codex]
+    provider = "codex-subscription"
+    upstream_model = "gpt-5.6-terra"
+
+    [models.gemini-4-hydrogen-sonar-antigravity-primary]
+    provider = "antigravity-primary"
+    upstream_model = "gemini-4-hydrogen-sonar"
+    max_tokens = 65536
+
+    [models.gemini-4-hydrogen-sonar-antigravity-secondary]
+    provider = "antigravity-secondary"
+    upstream_model = "gemini-4-hydrogen-sonar"
+    max_tokens = 65536
+
+    # Gemini 4 tier ids, served only to the Antigravity CLI identity Velox sends.
+    # The tier in the upstream id is the default thinking level; a client
+    # `reasoning_effort` overrides it. Probed live 2026-12-24: primary (AI Pro)
+    # serves Carbon, Hydrogen and Neon; secondary serves Hydrogen only (its catalog
+    # lists the other two as `-disabled` and they answer 404).
+    [models.gemini-4-carbon-low-antigravity-primary]
+    provider = "antigravity-primary"
+    upstream_model = "gemini-4-carbon-low"
+    max_tokens = 65536
+
+    [models.gemini-4-carbon-medium-antigravity-primary]
+    provider = "antigravity-primary"
+    upstream_model = "gemini-4-carbon-medium"
+    max_tokens = 65536
+
+    [models.gemini-4-carbon-high-antigravity-primary]
+    provider = "antigravity-primary"
+    upstream_model = "gemini-4-carbon-high"
+    max_tokens = 65536
+
+    [models.gemini-4-hydrogen-low-antigravity-primary]
+    provider = "antigravity-primary"
+    upstream_model = "gemini-4-hydrogen-low"
+    max_tokens = 65536
+
+    [models.gemini-4-hydrogen-low-antigravity-secondary]
+    provider = "antigravity-secondary"
+    upstream_model = "gemini-4-hydrogen-low"
+    max_tokens = 65536
+
+    [models.gemini-4-hydrogen-medium-antigravity-primary]
+    provider = "antigravity-primary"
+    upstream_model = "gemini-4-hydrogen-medium"
+    max_tokens = 65536
+
+    [models.gemini-4-hydrogen-medium-antigravity-secondary]
+    provider = "antigravity-secondary"
+    upstream_model = "gemini-4-hydrogen-medium"
+    max_tokens = 65536
+
+    [models.gemini-4-hydrogen-high-antigravity-primary]
+    provider = "antigravity-primary"
+    upstream_model = "gemini-4-hydrogen-high"
+    max_tokens = 65536
+
+    [models.gemini-4-hydrogen-high-antigravity-secondary]
+    provider = "antigravity-secondary"
+    upstream_model = "gemini-4-hydrogen-high"
+    max_tokens = 65536
+
+    [models.gemini-4-hydrogen-xhigh-antigravity-primary]
+    provider = "antigravity-primary"
+    upstream_model = "gemini-4-hydrogen-xhigh"
+    max_tokens = 65536
+
+    [models.gemini-4-hydrogen-xhigh-antigravity-secondary]
+    provider = "antigravity-secondary"
+    upstream_model = "gemini-4-hydrogen-xhigh"
+    max_tokens = 65536
+
+    [models.gemini-4-neon-low-antigravity-primary]
+    provider = "antigravity-primary"
+    upstream_model = "gemini-4-neon-low"
+    max_tokens = 65536
+
+    [models.gemini-4-neon-medium-antigravity-primary]
+    provider = "antigravity-primary"
+    upstream_model = "gemini-4-neon-medium"
+    max_tokens = 65536
+
+    [models.gemini-4-neon-high-antigravity-primary]
+    provider = "antigravity-primary"
+    upstream_model = "gemini-4-neon-high"
+    max_tokens = 65536
+
+    [models.gemini-4-neon-xhigh-antigravity-primary]
+    provider = "antigravity-primary"
+    upstream_model = "gemini-4-neon-xhigh"
+    max_tokens = 65536
+
+    # Embeddings. 1024 dimensions, which is what poise's photo_analyses.embedding
+    # vector column is declared as.
+    [models.voyage-3]
+    provider = "voyage"
+    upstream_model = "voyage-3"
+
+    # ---------------------------------------------------------------------------
+    # Combos
+    #
+    # Strategy is carried over from OmniRoute: `round-robin` spreads first attempts
+    # across per-provider free quotas, `priority` prefers a specific target. Under
+    # every strategy the remaining targets stay in the list as fallbacks.
+    # ---------------------------------------------------------------------------
+
+    [combos.pippin]
+    strategy = "random"
+    targets = [
+      { model = "glm-4-5-air-zai" },
+      { model = "gemma-4-26b-free-openrouter" },
+      { model = "lfm-3-1-7b-free-openrouter" },
+    ]
+
+    [combos.glm-5-4]
+    targets = [
+      { model = "glm-5-4-zai" },
+    ]
+
+    [combos.glm-5-3]
+    targets = [
+      { model = "glm-5-3-zai" },
+    ]
+
+    [combos.glm-5-3-nothink]
+    targets = [
+      { model = "glm-5-3-nothink-zai" },
+    ]
+
+
+    [combos.glm-5-3-flash]
+    targets = [
+      { model = "glm-5-3-flash-zai" },
+      { model = "glm-5-3-flash-pgsgrove" },
+    ]
+
+    [combos.glm-5-2]
+    targets = [
+      { model = "glm-5-2-zai" },
+      { model = "glm-5-2-short-neuralwatt" },
+      { model = "glm-5-2-alibaba" },
+      { model = "glm-5-2-nanogpt" },
+    ]
+
+    [combos.glm-5-1]
+    strategy = "round-robin"
+    targets = [
+      { model = "glm-5-1-zai" },
+    ]
+
+    [combos.glm-5-1-thinking]
+    targets = [{ model = "glm-5-1-zai" }]
+
+    [combos.qwen3-7-plus]
+    targets = [{ model = "qwen3-7-plus-alibaba" }]
+
+    [combos.qwen3-7-max]
+    targets = [
+      { model = "qwen3-7-max-alibaba" },
+    ]
+
+    [combos.qwen3-8-max]
+    targets = [
+      { model = "qwen3-8-max-openrouter" },
+    ]
+
+    # Vision-focused Google models, distributed across both Antigravity accounts.
+    [combos.vision]
+    strategy = "round-robin"
+    targets = [
+      { model = "gemini-4-hydrogen-medium-antigravity-primary" },
+      { model = "gemini-4-hydrogen-medium-antigravity-secondary" },
+    ]
+
+    [combos.qwen3-6-plus]
+    strategy = "round-robin"
+    targets = [
+      { model = "qwen3-6-plus-alibaba" },
+    ]
+
+    [combos.deepseek-v4-flash]
+    strategy = "priority"
+    targets = [
+      { model = "deepseek-v4-flash-pgsgrove" },
+      { model = "deepseek-v4-flash-turbo-pgsgrove" },
+    ]
+
+    [combos.kimi-k2-5]
+    strategy = "round-robin"
+    targets = [
+      { model = "kimi-k2-5-alibaba" },
+    ]
+
+    [combos.kimi-k2-7-code]
+    targets = [
+      { model = "kimi-k2-7-code-neuralwatt" },
+      { model = "kimi-k2-7-code-nanogpt" },
+    ]
+
+    [combos.minimax-m2-5]
+    strategy = "round-robin"
+    targets = [
+      { model = "minimax-m2-5-alibaba" },
+    ]
+
+    [combos.mimo-v2-5-pro]
+    targets = [
+      { model = "mimo-v2-5-pro-xiaomi" },
+    ]
+
+    # Fast general-purpose models, one per provider. Hydrogen is the tier Google
+    # serves on Antigravity in place of the 3.x Flash models, which now answer 404.
+    [combos.haldir]
+    strategy = "random"
+    targets = [
+      { model = "glm-5-3-flash-zai" },
+      { model = "deepseek-v4-flash-pgsgrove" },
+      { model = "gemini-4-hydrogen-medium-antigravity-secondary" },
+    ]
+
+    [combos.legolas]
+    strategy = "round-robin"
+    targets = [
+      { model = "gpt-oss-120b-openrouter" },
+      { model = "gemini-flash-lite-puter" },
+    ]
+
+    [combos.gemini-4-hydrogen-sonar]
+    strategy = "round-robin"
+    targets = [
+      { model = "gemini-4-hydrogen-sonar-antigravity-primary" },
+      { model = "gemini-4-hydrogen-sonar-antigravity-secondary" },
+    ]
+
+    [combos.gemini-4-carbon-low]
+    targets = [
+      { model = "gemini-4-carbon-low-antigravity-primary" },
+    ]
+
+    [combos.gemini-4-carbon-medium]
+    targets = [
+      { model = "gemini-4-carbon-medium-antigravity-primary" },
+    ]
+
+    [combos.gemini-4-carbon-high]
+    targets = [
+      { model = "gemini-4-carbon-high-antigravity-primary" },
+    ]
+
+    [combos.gemini-4-hydrogen-low]
+    strategy = "round-robin"
+    targets = [
+      { model = "gemini-4-hydrogen-low-antigravity-primary" },
+      { model = "gemini-4-hydrogen-low-antigravity-secondary" },
+    ]
+
+    [combos.gemini-4-hydrogen-medium]
+    strategy = "round-robin"
+    targets = [
+      { model = "gemini-4-hydrogen-medium-antigravity-primary" },
+      { model = "gemini-4-hydrogen-medium-antigravity-secondary" },
+    ]
+
+    [combos.gemini-4-hydrogen-high]
+    strategy = "round-robin"
+    targets = [
+      { model = "gemini-4-hydrogen-high-antigravity-primary" },
+      { model = "gemini-4-hydrogen-high-antigravity-secondary" },
+    ]
+
+    [combos.gemini-4-hydrogen-xhigh]
+    strategy = "round-robin"
+    targets = [
+      { model = "gemini-4-hydrogen-xhigh-antigravity-primary" },
+      { model = "gemini-4-hydrogen-xhigh-antigravity-secondary" },
+    ]
+
+    [combos.gemini-4-neon-low]
+    targets = [
+      { model = "gemini-4-neon-low-antigravity-primary" },
+    ]
+
+    [combos.gemini-4-neon-medium]
+    targets = [
+      { model = "gemini-4-neon-medium-antigravity-primary" },
+    ]
+
+    [combos.gemini-4-neon-high]
+    targets = [
+      { model = "gemini-4-neon-high-antigravity-primary" },
+    ]
+
+    [combos.gemini-4-neon-xhigh]
+    targets = [
+      { model = "gemini-4-neon-xhigh-antigravity-primary" },
+    ]
+
+    [combos.radagast]
+    strategy = "priority"
+    targets = [
+      { model = "gemini-4-neon-high-antigravity-primary" },
+      { model = "gemini-4-hydrogen-high-antigravity-primary" },
+      { model = "gemini-4-hydrogen-high-antigravity-secondary" },
+    ]
+
+    [combos.gandalf]
+    strategy = "priority"
+    targets = [
+      { model = "gpt-5-6-luna-codex" },
+      { model = "gpt-5-6-terra-codex" },
+    ]
+
+    # Claude subscription combos, both on the claude-oauth (claude-code auth mode)
+    # provider. Priority, so a lower target is reached only when the one above it
+    # fails — notably the 429 Anthropic serves while the premium quota window is
+    # exhausted, which is retryable and steps down a tier instead of failing.
+    [combos.saruman]
+    strategy = "priority"
+    targets = [
+      { model = "claude-opus-5-subscription" },
+      { model = "claude-sonnet-5-subscription" },
+      { model = "claude-haiku-4-5-subscription" },
+    ]
+
+    [combos.sauron]
+    strategy = "priority"
+    targets = [
+      { model = "claude-fable-5-1-subscription" },
+      { model = "claude-opus-5-subscription" },
+    ]
+
+    [combos.samwise]
+    strategy = "random"
+    targets = [
+      { model = "glm-5-2-zai" },
+      { model = "mimo-v2-5-pro-xiaomi" },
+      { model = "qwen3-7-plus-alibaba" },
+    ]
+
+    # Image generation for POST /v1/images/generations. Priority, not round-robin:
+    # these models differ in price and quality, so the order is the preference and
+    # the rest are outage fallbacks. `hidream` is NOT a target — it is the only
+    # alias that speaks the NanoGPT `imageDataUrl` edit contract, and an edit
+    # request falling through to OpenRouter would come back as an unrelated fresh
+    # image rather than an error.
+    [combos.image]
+    strategy = "priority"
+    targets = [
+      { model = "gemini-3-1-flash-image-openrouter" },
+      { model = "gemini-2-5-flash-image-openrouter" },
+      { model = "gpt-5-image-mini-openrouter" },
+    ]
+
+    # TTS. The self-hosted box first — it is free and on the LAN — then Speechify,
+    # then ElevenLabs. A box that is off answers with a connection refusal, which is
+    # retryable, so the next target runs. Note that Speechify reports a spent
+    # balance as a terminal 4xx, which does NOT fall through; the local target
+    # leading is what keeps that off the hot path rather than the combo curing it.
+    [combos.voice]
+    strategy = "priority"
+    targets = [
+      { model = "tts-local" },
+      { model = "tts-speechify" },
+      { model = "tts-speechify-multi" },
+      { model = "tts-elevenlabs" },
+    ]
+
+    # Every name here works in BOTH en-US and pt-BR, which is the rule this list is
+    # kept to — but it gets there by resolving to a NATIVE voice per language
+    # rather than by finding one voice that stretches across both:
+    #
+    #   tts-speechify       simba-3.2, English only, curated *_32 voices
+    #   tts-speechify-multi simba-3.0, Brazilian Portuguese, pt-BR voices
+    #   tts-elevenlabs      eleven_v3, carries across languages on its own
+    #
+    # The language tables below make each Speechify alias eligible only for the
+    # languages it can actually speak, so an English *_32 voice is never reached by
+    # a pt-BR request and a Brazilian voice is never reached by an English one.
+    # tts-local needs no entry at all — that model has no voice parameter.
+    #
+    # One client-facing voice name, spelled per target. The names are the ones the
+    # box reports at GET /v1/audio/voices, so a client already sending
+    # voice = "scylla" keeps working and now survives a fallback in a deliberate
+    # voice rather than whatever default the provider picks.
+    #
+    # Speechify ids are the curated simba-3.2 set from its docs; ElevenLabs ids are
+    # its premade voices. Both were taken from the providers' documentation, not
+    # from their live catalogues — the ids are real, but WHICH hosted voice best
+    # matches a given self-hosted one is a judgement made from names, genders and
+    # accents on paper. Nobody has listened to these side by side. Re-pair them
+    # freely; only the identifiers need to stay valid.
+    #
+    # Exception: the tts-speechify-multi (pt-BR) ids ARE from the live catalogue.
+    # The first set came from docs and 8 of 10 did not exist on this key — Speechify
+    # then 400s or, worse, the voice is dropped and its English default geffen_32
+    # reads Portuguese with a foreign accent. Each one here returned 200 on
+    # simba-3.0 with language pt-BR (GET /v1/voices, paginated, 2026-09-23).
+    #
+    # Two caveats worth knowing before relying on a fallback:
+    #   - ElevenLabs Default voices are documented as expiring 2026-12-31 and are
+    #     only available to accounts created before March 2026. If this account is
+    #     newer, these ids will not resolve and the target will 400. Verify against
+    #     GET /v1/voices on the real key.
+    #   - A voice a target does not map is dropped, not rejected, so a typo here
+    #     degrades quietly to a provider default instead of failing loudly.
+    #
+    # Requires a Velox image with combo voice tables. An older binary rejects the
+    # key at startup, so roll the image before this config.
+
+    # Rachel — calm US female
+    [combos.voice.voices.ariadne]
+    tts-speechify = "beatrice_32"
+    tts-speechify-multi = "adriana"
+    tts-elevenlabs = "21m00Tcm4TlvDq8ikWAM"
+
+    # Antoni — warm US male
+    [combos.voice.voices.felix]
+    tts-speechify = "dominic_32"
+    tts-speechify-multi = "davi"
+    tts-elevenlabs = "ErXwobaYiN019PkySvjV"
+
+    # Sarah — soft US female
+    [combos.voice.voices.gwen]
+    tts-speechify = "harper_32"
+    tts-speechify-multi = "luana"
+    tts-elevenlabs = "EXAVITQu4vr4xnSDxMaL"
+
+    # Daniel — British male
+    [combos.voice.voices.ink]
+    tts-speechify = "edmund_32"
+    tts-speechify-multi = "wesley"
+    tts-elevenlabs = "onwK4e9ZLuTAKqWW03F9"
+
+    # Adam — deep US male
+    [combos.voice.voices.max]
+    tts-speechify = "wyatt_32"
+    tts-speechify-multi = "gustavo"
+    tts-elevenlabs = "pNInz6obpgDQGcFmaJgB"
+
+    # George — British male
+    [combos.voice.voices.orpheus]
+    tts-speechify = "edmund_32"
+    tts-speechify-multi = "andre"
+    tts-elevenlabs = "JBFqnCBsd6RMkjVDRZzb"
+
+    # Josh — deep US male
+    [combos.voice.voices.rex]
+    tts-speechify = "hugh_32"
+    tts-speechify-multi = "lucas"
+    tts-elevenlabs = "TxGEqnHWrfWFTfGW9XjX"
+
+    # Domi — strong US female
+    [combos.voice.voices.scylla]
+    tts-speechify = "imogen_32"
+    tts-speechify-multi = "luiza"
+    tts-elevenlabs = "AZnzlk1XvdvUeBnXmlld"
+
+    # Arnold — crisp US male
+    [combos.voice.voices.stone]
+    tts-speechify = "geffen_32"
+    tts-speechify-multi = "caio"
+    tts-elevenlabs = "VR6AewLTigWG4xSOukaG"
+
+    # Alice — British female
+    [combos.voice.voices.tuesday]
+    tts-speechify = "beatrice_32"
+    tts-speechify-multi = "priscila"
+    tts-elevenlabs = "Xb7hH8MSUJpSbSDYk0k2"
+
+    # Which targets can speak what, and what each one calls it.
+    #
+    # This decides eligibility, not just spelling: a target absent from a language
+    # is not attempted for it at all.
+    #
+    # Spellings differ on purpose. Speechify wants BCP-47 locales and ElevenLabs
+    # wants an ISO 639-1 code, but the self-hosted box takes a free-form NAME —
+    # it validates nothing, accepts "pt-BR" and "portuguese" and nonsense alike,
+    # and returns different audio for each. The strings below are the ones proven
+    # against it; changing the wording changes the result, so re-check by ear
+    # rather than by status code.
+    [combos.voice.languages."en-US"]
+    tts-local = "English"
+    tts-speechify = "en-US"
+    tts-elevenlabs = "en"
+
+    [combos.voice.languages."en-GB"]
+    tts-local = "British English"
+    tts-speechify = "en-GB"
+    tts-elevenlabs = "en"
+
+    # Brazilian Portuguese. The box handles this now — that is why it changed — so
+    # it leads here like everywhere else.
+    #
+    # "Brazillian Portuguese" is spelled exactly as the string that was tested
+    # against this model. The endpoint accepts any wording, so the misspelling is
+    # harmless, but it is also unverified against the alternatives: "Brazilian
+    # Portuguese", "portuguese" and "pt-BR" all return 200 and all produce
+    # DIFFERENT audio. Worth one listen before trusting it.
+    # Brazilian Portuguese. The self-hosted box leads, as it does for every other
+    # language here; Speechify simba-3.0 and ElevenLabs follow as fallbacks.
+    #
+    # Until the Hermes plugin was fixed, `language` never left the caller at all,
+    # so the box has only just started receiving this string. What is known about
+    # how it treats it, measured against omnivoice-base-Q8_0.gguf:
+    #   - The same input returns the same 213164-byte body for "pt-BR", for
+    #     "Brazillian Portuguese", and for no language field at all, and Whisper
+    #     transcribes all three to identical Portuguese text. The words are right;
+    #     the parameter appears not to change them.
+    #   - `voice` is rejected for every value (400 "unknown voice"), and
+    #     `instructions` and `speaker` are accepted and ignored. GET /v1/voices
+    #     404s; GET /v1/audio/voices returns an empty list. So the build renders
+    #     one fixed voice, and its accent is not addressable from here.
+    # If that voice reads Portuguese in an English accent, this is the line to
+    # remove: dropping tts-local sends pt-BR to Speechify's native pt-BR voices
+    # instead, which the combo already maps per canonical name.
+    #
+    # "Brazillian Portuguese" is spelled as tested; the endpoint validates nothing.
+    [combos.voice.languages."pt-BR"]
+    tts-local = "Brazillian Portuguese"
+    tts-speechify-multi = "pt-BR"
+    tts-elevenlabs = "pt"
+
+    [combos.voice.languages."es-ES"]
+    tts-local = "Spanish"
+    tts-elevenlabs = "es"
+
+    [combos.voice.languages."it-IT"]
+    tts-local = "Italian"
+    tts-elevenlabs = "it"
+
+    # ---------------------------------------------------------------------------
+    # Web search & fetch
+    #
+    # Pools for POST /v1/search and POST /v1/web/fetch. Independent of the LLM
+    # `providers` above: no models, no combos. `pool` is the priority order for a
+    # request that does not pin a `provider`; a pinned provider never falls back.
+    #
+    # Without these tables both pools are empty and Velox answers every web call
+    # with 404 web_provider_not_found — it starts fine, so the omission only shows
+    # up at request time.
+    #
+    # SearXNG leads the search pool: it runs in this namespace, needs no key, and
+    # already fans out to its own engines (Tavily included), so Tavily is not
+    # listed here as a separate Velox provider.
+    # ---------------------------------------------------------------------------
+
+    [web.search]
+    pool = ["searxng", "exa"]
+
+    # In-cluster Service. The instance must serve `format=json`, which
+    # searxng-config.enc.nix enables (search.formats) with the limiter off;
+    # otherwise SearXNG answers 403/HTML and the adapter treats it as a failure.
+    [web.search.providers.searxng]
+    kind = "searxng"
+    base_url = "http://searxng:8080"
+
+    [web.search.providers.exa]
+    kind = "exa"
+    api_key_env = "EXA_API_KEY"
+
+    [web.fetch]
+    pool = ["firecrawl", "jina-reader"]
+
+    [web.fetch.providers.firecrawl]
+    kind = "firecrawl"
+    api_key_env = "FIRECRAWL_API_KEY"
+
+    [web.fetch.providers.jina-reader]
+    kind = "jina-reader"
+    api_key_env = "JINA_API_KEY"
+kind: ConfigMap
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 3e8ed00a761aecc870f7983f42e8f4a2ce3e8daf
+  name: velox-config
+  namespace: apps
+---
+apiVersion: v1
+data:
+  agent.toml: |
+    # velox-oauth-agent config. Never put secret values here; client_secret_env
+    # names an env var injected from velox-config.
+    #
+    # Credential shapes and the login/rollout procedure:
+    # docs/oauth-operator-runbook.md in the velox repo.
+
+    [store]
+    secret_name = "velox-oauth-state"
+    namespace = "apps"
+
+    [server]
+    # Pod probes reach this over the pod IP, so it cannot stay loopback; the
+    # metrics surface carries no sensitive data (provider/state labels only).
+    bind = "0.0.0.0:8081"
+
+    [runtime]
+    dir = "/oauth-runtime"
+
+    [credentials.claude-primary]
+    provider = "claude"
+    client_id = "9d1c250a-e61b-44d9-88ed-5944d1962f5e"
+    authorize_url = "https://claude.ai/oauth/authorize"
+    token_url = "https://api.anthropic.com/v1/oauth/token"
+    scopes = [
+      "org:create_api_key",
+      "user:profile",
+      "user:inference",
+      "user:sessions:claude_code",
+      "user:mcp_servers"
+    ]
+    # Anthropic's registration does not allow dynamic loopback ports, so login
+    # runs with --paste against this out-of-band callback page, which hands the
+    # operator a "code#state" string the CLI splits and state-checks.
+    redirect_uri = "https://platform.claude.com/oauth/code/callback"
+    # code=true selects the out-of-band code display; prompt=login forces a
+    # fresh authentication instead of silently reusing the browser session,
+    # which would invalidate the previous refresh-token family on this
+    # client_id.
+    extra_authorize_params = { code = "true", prompt = "login" }
+
+    [credentials.codex-primary]
+    provider = "codex"
+    client_id = "app_EMoamEEZ73f0CkXaXp7hrann"
+    authorize_url = "https://auth.openai.com/oauth/authorize"
+    token_url = "https://auth.openai.com/oauth/token"
+    scopes = ["openid", "profile", "email", "offline_access"]
+    workspace_id_claim = "https://api.openai.com/auth.chatgpt_account_id"
+    # A TOML inline table has to be on one line with commas. Written across
+    # several lines it does not parse, the agent refuses to start, and Velox
+    # then fails its own startup on the access-token file the agent never wrote.
+    extra_authorize_params = { id_token_add_organizations = "true", codex_cli_simplified_flow = "true", originator = "codex_cli_rs", prompt = "login" }
+
+    [credentials.antigravity-primary]
+    provider = "antigravity"
+    client_id = "1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com"
+    client_secret_env = "ANTIGRAVITY_CLIENT_SECRET"
+    authorize_url = "https://accounts.google.com/o/oauth2/v2/auth"
+    token_url = "https://oauth2.googleapis.com/token"
+    scopes = [
+      "https://www.googleapis.com/auth/cloud-platform",
+      "https://www.googleapis.com/auth/userinfo.email",
+      "https://www.googleapis.com/auth/userinfo.profile",
+      "https://www.googleapis.com/auth/cclog",
+      "https://www.googleapis.com/auth/experimentsandconfigs"
+    ]
+    metadata_urls = [
+      "https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist",
+      "https://cloudcode-pa.googleapis.com/v1internal:loadCodeAssist",
+      "https://daily-cloudcode-pa.sandbox.googleapis.com/v1internal:loadCodeAssist",
+    ]
+    metadata_body_json = "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+    metadata_extract = "cloudaicompanionProject"
+
+    [credentials.antigravity-secondary]
+    provider = "antigravity"
+    client_id = "1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com"
+    client_secret_env = "ANTIGRAVITY_CLIENT_SECRET"
+    authorize_url = "https://accounts.google.com/o/oauth2/v2/auth"
+    token_url = "https://oauth2.googleapis.com/token"
+    scopes = [
+      "https://www.googleapis.com/auth/cloud-platform",
+      "https://www.googleapis.com/auth/userinfo.email",
+      "https://www.googleapis.com/auth/userinfo.profile",
+      "https://www.googleapis.com/auth/cclog",
+      "https://www.googleapis.com/auth/experimentsandconfigs"
+    ]
+    metadata_urls = [
+      "https://daily-cloudcode-pa.googleapis.com/v1internal:loadCodeAssist",
+      "https://cloudcode-pa.googleapis.com/v1internal:loadCodeAssist",
+      "https://daily-cloudcode-pa.sandbox.googleapis.com/v1internal:loadCodeAssist",
+    ]
+    metadata_body_json = "{\"metadata\":{\"ideType\":\"ANTIGRAVITY\"}}"
+    metadata_extract = "cloudaicompanionProject"
+kind: ConfigMap
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 3e8ed00a761aecc870f7983f42e8f4a2ce3e8daf
+  name: velox-oauth-agent-config
+  namespace: apps
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 3e8ed00a761aecc870f7983f42e8f4a2ce3e8daf
+  name: velox-tailnet
+  namespace: apps
+spec:
+  ports:
+    - name: http
+      port: 8180
+      targetPort: 8080
+  selector:
+    app.kubernetes.io/name: velox
+  type: LoadBalancer
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 3e8ed00a761aecc870f7983f42e8f4a2ce3e8daf
+  name: velox-oauth-agent
+  namespace: apps
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 3e8ed00a761aecc870f7983f42e8f4a2ce3e8daf
+  name: velox-oauth-agent
+  namespace: apps
+rules:
+  - apiGroups:
+      - ""
+    resourceNames:
+      - velox-oauth-state
+    resources:
+      - secrets
+    verbs:
+      - get
+      - patch
+      - update
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 3e8ed00a761aecc870f7983f42e8f4a2ce3e8daf
+  name: velox-oauth-agent
+  namespace: apps
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: velox-oauth-agent
+subjects:
+  - kind: ServiceAccount
+    name: velox-oauth-agent
+    namespace: apps

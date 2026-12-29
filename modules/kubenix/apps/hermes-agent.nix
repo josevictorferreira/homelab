@@ -4,6 +4,8 @@ let
   name = "hermes-agent";
   namespace = homelab.kubernetes.namespaces.applications;
   image = "docker.io/nousresearch/hermes-agent:v1.1.2@sha256:308bac0793647f1280ffd03c3f9c923ff783df005856398ec4d3bd2bf53d4a42";
+  # Rendered for both clusters; the Oracle node is aarch64.
+  kubectlArch = if homelab ? kubernetesHome then "arm64" else "amd64";
   envFromSecret = [
     { secretRef.name = "${name}-env"; }
   ];
@@ -321,7 +323,7 @@ let
                         command -v kubectl >/dev/null 2>&1 || {
                           python3 -c "
         import urllib.request, os, stat, shutil
-        url = 'https://dl.k8s.io/release/v1.32.6/bin/linux/amd64/kubectl'
+        url = 'https://dl.k8s.io/release/v1.32.6/bin/linux/${kubectlArch}/kubectl'
         tmp = '/tmp/kubectl'
         dest = '/opt/data/.local/bin/kubectl'
         os.makedirs('/opt/data/.local/bin', exist_ok=True)
