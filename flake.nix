@@ -10,7 +10,6 @@
     terranix.inputs.nixpkgs.follows = "nixpkgs";
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
-    nix-openclaw.url = "git+https://github.com/openclaw/nix-openclaw?ref=main";
   };
 
   outputs =
@@ -141,19 +140,8 @@
             inherit lib;
             deploy-rs-pkg = deploy-rs.packages.${system}.default;
           };
-          openclawNixImage = import ./oci-images/openclaw-nix {
-            pkgs = sysPkgs;
-            inherit lib inputs system;
-            tagSuffix = "-lightpanda";
-            disableMatrixCredentialTouch = false;
-            legacyOpenClawPatches = false;
-          };
           postgresqlVchordImage = import ./oci-images/postgresql-vchord.nix {
             pkgs = sysPkgs;
-          };
-          openclawDebianImage = import ./oci-images/openclaw-debian.nix {
-            pkgs = sysPkgs;
-            inherit lib;
           };
           sandboxNixImage = import ./oci-images/sandbox-nix.nix {
             pkgs = sysPkgs;
@@ -167,9 +155,7 @@
             inherit system;
             modules = [ ./terraform/oci/config.nix ];
           };
-          openclaw-nix-image = openclawNixImage;
           postgresql-vchord-image = postgresqlVchordImage;
-          openclaw-debian-image = openclawDebianImage;
           sandbox-nix-image = sandboxNixImage;
           inherit (commands)
             lgroups
@@ -195,7 +181,6 @@
             image-updater
             image-scan
             image-outdated
-            push-openclaw-debian
             ghcr-size
             tf
             ;

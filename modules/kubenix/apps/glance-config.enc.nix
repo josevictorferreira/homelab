@@ -682,7 +682,6 @@ let
                   "rishikanthc/scriberr"
                   "comfyanonymous/ComfyUI"
                   "imgproxy/imgproxy"
-                  "openclaw/openclaw"
                   "nousresearch/hermes-agent"
                   "Martian-Engineering/lossless-claw"
                   "decolua/9router"

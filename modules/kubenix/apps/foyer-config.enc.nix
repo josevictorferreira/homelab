@@ -397,7 +397,6 @@ let
                   ++ grouped "ai" [
                     "open-webui/open-webui"
                     "comfyanonymous/ComfyUI"
-                    "openclaw/openclaw"
                     "nousresearch/hermes-agent"
                     "vectorize-io/hindsight"
                     "anthropics/claude-code"

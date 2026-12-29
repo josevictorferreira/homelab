@@ -46,8 +46,6 @@
       sandbox-nix = "10.10.10.137";
       matrix = "10.10.10.138";
       rabbitmq = "10.10.10.139";
-      openclaw = "10.10.10.140";
-      openclaw-nix = "10.10.10.141";
       tuwunel = "10.10.10.157";
       personal-finances = "10.10.10.142";
       readeck = "10.10.10.143";
@@ -149,7 +147,6 @@
     "hermes"
     "mel-dynamica"
     "notetaking"
-    "openclaw"
     "personal-finances"
   ];
 }

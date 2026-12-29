@@ -28,8 +28,15 @@ let
   # output — 3.5GiB but ~129k of the shared bucket's 733k versions, so they cost
   # far more in mirror and ILM-scan time than they are worth off-site. The
   # primary on lab-pi-bk still keeps them.
+  #
+  # Immich regenerates its converted videos and thumbnails, camera recordings
+  # are not worth the disk here, and OpenClaw is retired.
   mirrorExcludes = [
     "*/hermes/kanban/boards/*/workspaces/*"
+    "*/images/immich/encoded-video/*"
+    "*/images/immich/thumbs/*"
+    "*/images/cctv/*"
+    "*/openclaw/*"
   ];
 
   # Wipe-protection window: how long a version survives after the mirror

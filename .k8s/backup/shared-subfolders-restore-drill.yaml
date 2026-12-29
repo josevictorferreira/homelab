@@ -5,7 +5,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 16d1a2e0481077ce83979957fd8892be2cb7ab9d
+    kubenix/hash: 4d7771c9405b34c5234fd83b9e676901aade8f1f
   name: shared-subfolders-restore-drill
   namespace: backup
 spec:
@@ -46,7 +46,7 @@ spec:
                   SMOKE_OK=true
                   TOTAL_FILES=0
 
-                  for folder in notetaking images backups openclaw; do
+                  for folder in notetaking images backups; do
                     echo "Checking folder: $folder"
 
                     # Count files in this folder (keep rclone stderr: auth/endpoint failures
