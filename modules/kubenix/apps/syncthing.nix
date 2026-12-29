@@ -16,8 +16,8 @@ let
   oracleAddress = "100.104.138.109";
 
   deviceIds = {
-    home = "";
-    oracle = "";
+    home = "XYDY4XP-Z5T2IRY-H36PPNW-JDVCRKY-VF2JXSM-3ORUDFG-RERBU3Y-W4GGOA2";
+    oracle = "KQMCG3Z-N5DGT6H-HOYMQ2X-KGEEF2H-YLR6GED-QDYQN3Z-BXWWNSZ-AV62UQ5";
   };
 
   folders = [

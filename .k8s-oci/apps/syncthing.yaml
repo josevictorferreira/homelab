@@ -5,7 +5,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 139931ef2115bee4035725ebfcd97692197c6e97
+    kubenix/hash: f5a221f2da0b40bab8de9f9b1f71798f162e00fb
   name: syncthing
   namespace: apps
 spec:
@@ -21,7 +21,7 @@ spec:
   template:
     metadata:
       annotations:
-        checksum/config: 842f7ab9b74f2f7495cd72a5e8ef32d959a8ffcdbb354105fed96e78632aa222
+        checksum/config: 2613f16ff8f41f823d7dcaf1d17f9a42eda53918d0242ed4e4a169d6d982814b
       labels:
         app: syncthing
     spec:
@@ -90,7 +90,88 @@ spec:
 ---
 apiVersion: v1
 data:
-  config.xml: "<configuration version=\"52\">\n  \n  \n  \n  <gui enabled=\"true\" tls=\"false\">\n    <address>127.0.0.1:8384</address>\n  </gui>\n  <options>\n    <listenAddress>tcp://0.0.0.0:22000</listenAddress>\n    <globalAnnounceEnabled>false</globalAnnounceEnabled>\n    <localAnnounceEnabled>false</localAnnounceEnabled>\n    <relaysEnabled>false</relaysEnabled>\n    <natEnabled>false</natEnabled>\n    <startBrowser>false</startBrowser>\n    <urAccepted>-1</urAccepted>\n    <crashReportingEnabled>false</crashReportingEnabled>\n    <autoUpgradeIntervalH>0</autoUpgradeIntervalH>\n    <stunKeepaliveStartS>0</stunKeepaliveStartS>\n  </options>\n</configuration>\n"
+  config.xml: |
+    <configuration version="52">
+      <device id="XYDY4XP-Z5T2IRY-H36PPNW-JDVCRKY-VF2JXSM-3ORUDFG-RERBU3Y-W4GGOA2" name="home" compression="metadata">
+      <address>dynamic</address>
+    </device>
+
+      <device id="KQMCG3Z-N5DGT6H-HOYMQ2X-KGEEF2H-YLR6GED-QDYQN3Z-BXWWNSZ-AV62UQ5" name="oracle" compression="metadata">
+      <address>tcp://100.104.138.109:22000</address>
+    </device>
+
+      <folder id="notetaking" label="notetaking" path="/shared/notetaking" type="sendreceive" rescanIntervalS="60" fsWatcherEnabled="true" ignorePerms="true">
+      <device id="XYDY4XP-Z5T2IRY-H36PPNW-JDVCRKY-VF2JXSM-3ORUDFG-RERBU3Y-W4GGOA2"></device>
+    <device id="KQMCG3Z-N5DGT6H-HOYMQ2X-KGEEF2H-YLR6GED-QDYQN3Z-BXWWNSZ-AV62UQ5"></device>
+      <minDiskFree unit="%">12</minDiskFree>
+      <versioning type="trashcan">
+        <param key="cleanoutDays" val="30"></param>
+        <cleanupIntervalS>3600</cleanupIntervalS>
+        <fsPath>/state/versions/notetaking</fsPath>
+        <fsType>basic</fsType>
+      </versioning>
+    </folder>
+    <folder id="personal-finances" label="personal-finances" path="/shared/personal-finances" type="sendreceive" rescanIntervalS="60" fsWatcherEnabled="true" ignorePerms="true">
+      <device id="XYDY4XP-Z5T2IRY-H36PPNW-JDVCRKY-VF2JXSM-3ORUDFG-RERBU3Y-W4GGOA2"></device>
+    <device id="KQMCG3Z-N5DGT6H-HOYMQ2X-KGEEF2H-YLR6GED-QDYQN3Z-BXWWNSZ-AV62UQ5"></device>
+      <minDiskFree unit="%">12</minDiskFree>
+      <versioning type="trashcan">
+        <param key="cleanoutDays" val="30"></param>
+        <cleanupIntervalS>3600</cleanupIntervalS>
+        <fsPath>/state/versions/personal-finances</fsPath>
+        <fsType>basic</fsType>
+      </versioning>
+    </folder>
+    <folder id="mel-dynamica" label="mel-dynamica" path="/shared/mel-dynamica" type="sendreceive" rescanIntervalS="60" fsWatcherEnabled="true" ignorePerms="true">
+      <device id="XYDY4XP-Z5T2IRY-H36PPNW-JDVCRKY-VF2JXSM-3ORUDFG-RERBU3Y-W4GGOA2"></device>
+    <device id="KQMCG3Z-N5DGT6H-HOYMQ2X-KGEEF2H-YLR6GED-QDYQN3Z-BXWWNSZ-AV62UQ5"></device>
+      <minDiskFree unit="%">12</minDiskFree>
+      <versioning type="trashcan">
+        <param key="cleanoutDays" val="30"></param>
+        <cleanupIntervalS>3600</cleanupIntervalS>
+        <fsPath>/state/versions/mel-dynamica</fsPath>
+        <fsType>basic</fsType>
+      </versioning>
+    </folder>
+    <folder id="books" label="books" path="/shared/books" type="sendreceive" rescanIntervalS="60" fsWatcherEnabled="true" ignorePerms="true">
+      <device id="XYDY4XP-Z5T2IRY-H36PPNW-JDVCRKY-VF2JXSM-3ORUDFG-RERBU3Y-W4GGOA2"></device>
+    <device id="KQMCG3Z-N5DGT6H-HOYMQ2X-KGEEF2H-YLR6GED-QDYQN3Z-BXWWNSZ-AV62UQ5"></device>
+      <minDiskFree unit="%">12</minDiskFree>
+      <versioning type="trashcan">
+        <param key="cleanoutDays" val="30"></param>
+        <cleanupIntervalS>3600</cleanupIntervalS>
+        <fsPath>/state/versions/books</fsPath>
+        <fsType>basic</fsType>
+      </versioning>
+    </folder>
+    <folder id="3d-models" label="3d-models" path="/shared/3d-models" type="sendreceive" rescanIntervalS="60" fsWatcherEnabled="true" ignorePerms="true">
+      <device id="XYDY4XP-Z5T2IRY-H36PPNW-JDVCRKY-VF2JXSM-3ORUDFG-RERBU3Y-W4GGOA2"></device>
+    <device id="KQMCG3Z-N5DGT6H-HOYMQ2X-KGEEF2H-YLR6GED-QDYQN3Z-BXWWNSZ-AV62UQ5"></device>
+      <minDiskFree unit="%">12</minDiskFree>
+      <versioning type="trashcan">
+        <param key="cleanoutDays" val="30"></param>
+        <cleanupIntervalS>3600</cleanupIntervalS>
+        <fsPath>/state/versions/3d-models</fsPath>
+        <fsType>basic</fsType>
+      </versioning>
+    </folder>
+
+      <gui enabled="true" tls="false">
+        <address>127.0.0.1:8384</address>
+      </gui>
+      <options>
+        <listenAddress>tcp://0.0.0.0:22000</listenAddress>
+        <globalAnnounceEnabled>false</globalAnnounceEnabled>
+        <localAnnounceEnabled>false</localAnnounceEnabled>
+        <relaysEnabled>false</relaysEnabled>
+        <natEnabled>false</natEnabled>
+        <startBrowser>false</startBrowser>
+        <urAccepted>-1</urAccepted>
+        <crashReportingEnabled>false</crashReportingEnabled>
+        <autoUpgradeIntervalH>0</autoUpgradeIntervalH>
+        <stunKeepaliveStartS>0</stunKeepaliveStartS>
+      </options>
+    </configuration>
   start.sh: |
     set -eu
     umask 0002
@@ -112,7 +193,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 139931ef2115bee4035725ebfcd97692197c6e97
+    kubenix/hash: f5a221f2da0b40bab8de9f9b1f71798f162e00fb
   name: syncthing
   namespace: apps
 ---
@@ -123,7 +204,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 139931ef2115bee4035725ebfcd97692197c6e97
+    kubenix/hash: f5a221f2da0b40bab8de9f9b1f71798f162e00fb
   name: syncthing-state
   namespace: apps
 spec:
@@ -141,7 +222,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 139931ef2115bee4035725ebfcd97692197c6e97
+    kubenix/hash: f5a221f2da0b40bab8de9f9b1f71798f162e00fb
   name: syncthing
   namespace: apps
 spec:

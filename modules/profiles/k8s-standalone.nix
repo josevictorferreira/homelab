@@ -34,8 +34,10 @@ let
 
   volumesDir = "/var/lib/oci-volumes";
   dumpDir = "/var/backup/oci-cluster";
+  hermesDir = "${volumesDir}/cephfs-shared-storage-root/hermes";
 
-  # Runs before each restic snapshot: dump Postgres, then have tuwunel write a
+  # Runs before each restic snapshot: dump Postgres, copy Hermes' SQLite files
+  # through SQLite (live files may be mid-write), then have tuwunel write a
   # managed backup through its admin room (as @conduit, which tuwunel honours
   # while the emergency password is set) and wait for it to land.
   backupPrepare = pkgs.writeShellScript "oci-cluster-backup-prepare" ''
@@ -45,15 +47,24 @@ let
         config.services.k3s.package
         pkgs.coreutils
         pkgs.curl
+        pkgs.findutils
         pkgs.jq
+        pkgs.sqlite
         pkgs.zstd
       ]
     }
 
     mkdir -p ${dumpDir}
     kubectl -n databases exec postgresql-0 -- pg_dumpall -U postgres \
-      | zstd -q -o ${dumpDir}/postgres.sql.zst.tmp -f
+      | zstd -q --rsyncable -o ${dumpDir}/postgres.sql.zst.tmp -f
     mv ${dumpDir}/postgres.sql.zst.tmp ${dumpDir}/postgres.sql.zst
+
+    rm -rf ${dumpDir}/hermes-sqlite
+    find ${hermesDir} -name '*.db' -type f -printf '%P\0' | while IFS= read -r -d "" db; do
+      mkdir -p "${dumpDir}/hermes-sqlite/$(dirname "$db")"
+      sqlite3 -readonly -cmd ".timeout 30000" "${hermesDir}/$db" \
+        ".backup '${dumpDir}/hermes-sqlite/$db'" || echo "skipped unreadable database: $db" >&2
+    done
 
     hs="http://$(kubectl -n apps get svc tuwunel -o jsonpath='{.spec.clusterIP}'):8008"
     token=$(jq -n --rawfile pw ${config.sops.secrets.tuwunel_emergency_password.path} \
@@ -170,7 +181,22 @@ in
         "${volumesDir}/mautrix-discord-v2"
         "${volumesDir}/mautrix-slack-v2"
         "${volumesDir}/mautrix-whatsapp"
+        hermesDir
         dumpDir
+      ];
+      # Reinstallable or disposable; the databases go up as copies in dumpDir.
+      exclude = [
+        "${hermesDir}/**/*.db"
+        "${hermesDir}/**/*.db-wal"
+        "${hermesDir}/**/*.db-shm"
+        "${hermesDir}/**/node_modules"
+        "${hermesDir}/**/logs"
+        "${hermesDir}/backups"
+        "${hermesDir}/cache"
+        "${hermesDir}/installs"
+        "${hermesDir}/tmp"
+        "*.corrupt*"
+        "*.pre-prune-*"
       ];
       timerConfig = {
         OnCalendar = "04:30";
