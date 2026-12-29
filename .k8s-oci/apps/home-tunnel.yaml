@@ -5,7 +5,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 0114cf4cf18573110af99b014126eef53c095fa0
+    kubenix/hash: 8bad87a55faafc5c9182296f5bc04f84344dcf15
   name: monitoring
 ---
 apiVersion: apps/v1
@@ -15,7 +15,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 0114cf4cf18573110af99b014126eef53c095fa0
+    kubenix/hash: 8bad87a55faafc5c9182296f5bc04f84344dcf15
   name: home-tunnel
   namespace: apps
 spec:
@@ -55,7 +55,7 @@ spec:
             - -L
             - 0.0.0.0:3100:loki.monitoring.svc.cluster.local:3100
             - hermes-agent@sandbox-nix
-          image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:308bac0793647f1280ffd03c3f9c923ff783df005856398ec4d3bd2bf53d4a42
+          image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:9f8dd7b15c93167a77a9fc0b72eca822d1ff35c322f5cdd0381c3bb18ca3d312
           name: home-tunnel
           readinessProbe:
             periodSeconds: 10
@@ -94,7 +94,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 0114cf4cf18573110af99b014126eef53c095fa0
+    kubenix/hash: 8bad87a55faafc5c9182296f5bc04f84344dcf15
   name: camofox
   namespace: apps
 spec:
@@ -112,7 +112,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 0114cf4cf18573110af99b014126eef53c095fa0
+    kubenix/hash: 8bad87a55faafc5c9182296f5bc04f84344dcf15
   name: home-tunnel
   namespace: apps
 spec:
@@ -130,7 +130,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 0114cf4cf18573110af99b014126eef53c095fa0
+    kubenix/hash: 8bad87a55faafc5c9182296f5bc04f84344dcf15
   name: loki
   namespace: monitoring
 spec:

@@ -22,7 +22,22 @@ in
           resources.requests.storage = "30Gi";
         };
       };
-      deployments.hermes-agent-gateway.spec.replicas = lib.mkForce 0;
+      deployments.hermes-agent-gateway.spec = {
+        replicas = lib.mkForce 0;
+        template.spec = {
+          containers.gateway-multiplex = {
+            env.KUBECONFIG.value = "/etc/hermes/home-kube/config";
+            volumeMounts."/etc/hermes/home-kube" = {
+              name = "home-kubeconfig";
+              readOnly = true;
+            };
+          };
+          volumes.home-kubeconfig.secret = {
+            secretName = "hermes-agent-home-kubeconfig";
+            defaultMode = 288; # 0440
+          };
+        };
+      };
       services.hermes-agent-gateway.spec.type = lib.mkForce "LoadBalancer";
     }
   ];

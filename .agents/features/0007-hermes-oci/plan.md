@@ -22,8 +22,11 @@ Decided 2026-12-29: shared folders are two-way synced, sandbox-nix stays home, t
       without vchord: parallel HNSW builds overflow the pod's 64 MB /dev/shm.
 - [ ] Hermes data pre-copied (rsync from the node's CephFS mount, not kubectl exec: streams get cut)
 - [ ] Syncthing for notetaking, personal-finances, mel-dynamica, books, 3d-models
-- [ ] Home LoadBalancer addresses for camofox and loki (both unauthenticated, ClusterIP only today)
-- [ ] Home kubeconfig for the kubectl cron jobs (mel, ted); the pod's own account sees Oracle
+- [ ] camofox and loki through the `home-tunnel` pod (ssh into sandbox-nix). Not on the LAN: subnet routers SNAT, so
+      a source rule could not single out the Oracle node.
+- [x] Read-only home kubeconfig for the kubectl cron jobs (mel, ted): account `hermes-agent-remote`, SOPS `hermes_home_kube_token`
+- [ ] Image pins: digests in home modules were amd64-only; Oracle pins the index. After the cutover use the index for
+      both, and pin index digests on every upgrade.
 - [ ] `mel/scripts/valoris_failed_jobs_daily.py`: `postgresql-rw` must become 10.10.10.101
 - [ ] Camera scripts (`/shared/images`)
 - [ ] Velox `.#deploy` must build arm64

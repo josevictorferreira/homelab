@@ -3,9 +3,16 @@
 let
   name = "hermes-agent";
   namespace = homelab.kubernetes.namespaces.applications;
-  image = "docker.io/nousresearch/hermes-agent:v1.1.2@sha256:308bac0793647f1280ffd03c3f9c923ff783df005856398ec4d3bd2bf53d4a42";
-  # Rendered for both clusters; the Oracle node is aarch64.
-  kubectlArch = if homelab ? kubernetesHome then "arm64" else "amd64";
+  # Rendered for both clusters; the Oracle node is aarch64. It pins the
+  # multi-arch index, home still pins the amd64 image inside it.
+  isOci = homelab ? kubernetesHome;
+  imageDigest =
+    if isOci then
+      "sha256:9f8dd7b15c93167a77a9fc0b72eca822d1ff35c322f5cdd0381c3bb18ca3d312"
+    else
+      "sha256:308bac0793647f1280ffd03c3f9c923ff783df005856398ec4d3bd2bf53d4a42";
+  image = "docker.io/nousresearch/hermes-agent:v1.1.2@${imageDigest}";
+  kubectlArch = if isOci then "arm64" else "amd64";
   envFromSecret = [
     { secretRef.name = "${name}-env"; }
   ];

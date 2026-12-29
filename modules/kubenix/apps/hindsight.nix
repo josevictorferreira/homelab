@@ -3,12 +3,25 @@
 let
   namespace = homelab.kubernetes.namespaces.applications;
   secretName = "hindsight-secrets";
+  isOci = homelab ? kubernetesHome;
+  # The Oracle node is aarch64: it pins the multi-arch index, home still pins
+  # the amd64 image inside it.
+  apiDigest =
+    if isOci then
+      "sha256:1725126377c91ae634eb2cdac6056f9344402780e89bbbc1b05b9df11b2b70fc"
+    else
+      "sha256:10b79931ba63cacad8dc5116445275cc81e64eb1ee5c574176c956bcb0731b2e";
+  cpDigest =
+    if isOci then
+      "sha256:2916acd0ef1c4a66c5f90e7ea76427a004970a68c74f5f6cf1806b36141f3d06"
+    else
+      "sha256:74c5df628471c5df3cd58fee3fd8cf419f41ed1ce179ad82a4f00a9e172820e4";
   # On the Oracle cluster the home cluster reaches these over Tailscale, so
   # they are published on the node there.
-  serviceType = if homelab ? kubernetesHome then "LoadBalancer" else "ClusterIP";
+  serviceType = if isOci then "LoadBalancer" else "ClusterIP";
   apiImage = {
     repository = "ghcr.io/vectorize-io/hindsight-api";
-    tag = "1.4.1@sha256:10b79931ba63cacad8dc5116445275cc81e64eb1ee5c574176c956bcb0731b2e";
+    tag = "1.4.1@${apiDigest}";
     pullPolicy = "IfNotPresent";
   };
   apiImageRef = "${apiImage.repository}:${apiImage.tag}";
@@ -144,7 +157,7 @@ in
         inherit namespace;
         image = {
           repository = "ghcr.io/vectorize-io/hindsight-control-plane";
-          tag = "1.4.1@sha256:74c5df628471c5df3cd58fee3fd8cf419f41ed1ce179ad82a4f00a9e172820e4";
+          tag = "1.4.1@${cpDigest}";
           pullPolicy = "IfNotPresent";
         };
         port = 3000;
