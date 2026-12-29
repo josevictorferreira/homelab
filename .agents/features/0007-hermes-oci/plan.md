@@ -16,7 +16,10 @@ Decided 2026-12-29: shared folders are two-way synced, sandbox-nix stays home, t
 ## Before the cutover
 
 - [x] arm64 images, manifests at 0 replicas
-- [ ] Hindsight dump + restore tested in a scratch container
+- [x] Hindsight dump + restore tested in a scratch container (2026-12-29, about 2 min dump + 1 min restore, counts match).
+      Dump from Oracle's postgresql-0 with `pg_dump -h 10.10.10.101 -Fc`, not through home's kubectl exec (stream was cut).
+      Restore with `PGOPTIONS="-c max_parallel_maintenance_workers=0 -c maintenance_work_mem=384MB"` and a `-L` list
+      without vchord: parallel HNSW builds overflow the pod's 64 MB /dev/shm.
 - [ ] Hermes data pre-copied (rsync from the node's CephFS mount, not kubectl exec: streams get cut)
 - [ ] Syncthing for notetaking, personal-finances, mel-dynamica, books, 3d-models
 - [ ] Home LoadBalancer addresses for camofox and loki (both unauthenticated, ClusterIP only today)
