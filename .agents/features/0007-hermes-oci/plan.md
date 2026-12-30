@@ -30,17 +30,15 @@ Decided 2026-12-29: shared folders are two-way synced, sandbox-nix stays home, t
 - [x] camofox and loki through the `home-tunnel` pod (ssh into sandbox-nix). Not on the LAN: subnet routers SNAT, so
       a source rule could not single out the Oracle node.
 - [x] Read-only home kubeconfig for the kubectl cron jobs (mel, ted): account `hermes-agent-remote`, SOPS `hermes_home_kube_token`
-- [ ] Image pins: digests in home modules were amd64-only; Oracle pins the index. After the cutover use the index for
+- [x] Image pins: digests in home modules were amd64-only; Oracle pins the index. After the cutover use the index for
       both, and pin index digests on every upgrade.
-- [ ] `mel/scripts/valoris_failed_jobs_daily.py`: `postgresql-rw` must become 10.10.10.101
-- [ ] Camera scripts (`/shared/images`): only `cctv-cleanup` is scheduled (mel and ted, weekly, older than 14 days).
+- [x] `mel/scripts/valoris_failed_jobs_daily.py`: `postgresql-rw` must become 10.10.10.101
+- [x] Camera scripts (`/shared/images`): only `cctv-cleanup` is scheduled (mel and ted, weekly, older than 14 days).
       At the cutover replace both jobs with a CronJob at home. Its pattern is `2026-*`, so it stops matching in 2027.
-- [ ] Velox `.#deploy` must build arm64 and restart the Oracle deployment. Change it at the cutover, not before: until
-      then it deploys home. The workstation has no arm64 emulation, so build on the Oracle node.
 - [x] Velox's LAN providers at 10.10.10.10 (:8099, :11434): reachable, but both refuse connections from home too (not running)
 - [x] Backup: Hermes data in restic since 2026-12-29; the free bucket is 20 GB in total
 
-## Cutover (needs the user's go)
+## Cutover (done 2026-12-29, 21:58 to 22:09)
 
 1. Home: Hermes, Velox, Hindsight to 0. Two Hermes gateways or two OAuth agents must never run together.
 2. Swap the Oracle Postgres image (restarts the Matrix bridges' database), restore `hindsight`.
@@ -48,5 +46,19 @@ Decided 2026-12-29: shared folders are two-way synced, sandbox-nix stays home, t
 4. Oracle replicas to 1: Velox, Hindsight, then Hermes. Unsuspend the reaper.
 5. Home Services become selectorless and point at 100.104.138.109, as was done for tuwunel.
 6. Check a Matrix reply per profile, memory recall, a sandbox command, and Valoris/Domus/Glyph through Velox.
+
+What came up, and is fixed:
+- Oracle has no PriorityClass `preemptible`; Hindsight's pods were refused until the class was dropped there.
+- Above 85% disk the kubelet deletes images that no pod uses yet, so pre-pulled images can vanish before the start.
+- Hermes installs were rebuilt for arm64: pip packages at home's versions, `gh` in `/opt/data/bin`, profile shortcuts.
+- `protonmail-bridge` (Mel) was missing on Oracle; it now goes through `home-tunnel`.
+
+Expected while home is off: Valoris log triage (Loki), Mel's mail and Readeck jobs, and the sandbox fail.
+LAN clients cannot use 10.10.10.158:8080 any more (same as tuwunel's address); use https://velox.josevictor.me.
+
+Open:
+- [ ] Disk: about 22 GB free, eviction starts at 19.5 GB. Lowering the limit to 5% needs the user's yes.
+- [ ] Velox `.#deploy` now builds on the Oracle node, but has not been run end to end: a Rust build needs disk first.
+- [ ] Claude login in velox-oauth-agent is `invalid_grant` since before the move (seen 2026-12-23): log in again.
 
 Rollback: Oracle to 0, copy `velox-oauth-state` back (refresh tokens rotate), revert, home to 1.
