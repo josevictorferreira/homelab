@@ -606,7 +606,9 @@ in
       };
     };
     spec = {
-      replicas = 1;
+      # Runs on the Oracle cluster since 2026-12-29 (.agents/features/0007-hermes-oci).
+      # Two gateways would both answer on Matrix.
+      replicas = 0;
       strategy.type = "Recreate";
       selector.matchLabels = {
         app = name;

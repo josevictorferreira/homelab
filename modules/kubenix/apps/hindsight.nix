@@ -32,6 +32,8 @@ in
       submodule = "release";
       args = {
         inherit namespace;
+        # Runs on the Oracle cluster since 2026-12-29 (.agents/features/0007-hermes-oci).
+        replicas = 0;
         image = apiImage;
         port = 8888;
         secretName = secretName;
@@ -155,6 +157,7 @@ in
       submodule = "release";
       args = {
         inherit namespace;
+        replicas = 0;
         image = {
           repository = "ghcr.io/vectorize-io/hindsight-control-plane";
           tag = "1.4.1@${cpDigest}";
@@ -291,6 +294,7 @@ in
       inherit namespace;
     };
     spec = {
+      suspend = true;
       schedule = "*/10 * * * *";
       concurrencyPolicy = "Forbid";
       jobTemplate.spec.template.spec = {

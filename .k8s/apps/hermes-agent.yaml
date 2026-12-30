@@ -7,11 +7,11 @@ metadata:
   labels:
     app: hermes-agent
     component: gateway
-    kubenix/hash: c127a42f2518636d26d10ddf3e8d7e106b0c850c
+    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
   name: hermes-agent-gateway
   namespace: apps
 spec:
-  replicas: 1
+  replicas: 0
   selector:
     matchLabels:
       app: hermes-agent
@@ -482,7 +482,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: c127a42f2518636d26d10ddf3e8d7e106b0c850c
+    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
   name: hermes-agent-cli-wrapper
   namespace: apps
 ---
@@ -493,7 +493,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: c127a42f2518636d26d10ddf3e8d7e106b0c850c
+    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
   name: hermes-agent-local
   namespace: apps
 spec:
@@ -512,7 +512,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: c127a42f2518636d26d10ddf3e8d7e106b0c850c
+    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
   name: hermes-agent-gateway
   namespace: apps
 spec:
@@ -537,7 +537,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: c127a42f2518636d26d10ddf3e8d7e106b0c850c
+    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
   name: hermes-agent-dashboard
   namespace: apps
 spec:
@@ -566,7 +566,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: c127a42f2518636d26d10ddf3e8d7e106b0c850c
+    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
   name: hermes-agent-readonly
 rules:
   - apiGroups:
@@ -608,7 +608,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: c127a42f2518636d26d10ddf3e8d7e106b0c850c
+    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
   name: hermes-agent-readonly
 roleRef:
   apiGroup: rbac.authorization.k8s.io

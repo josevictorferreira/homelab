@@ -1,7 +1,7 @@
 { homelab, ... }:
 
 # Small single-instance Postgres for the Matrix bridges on the Oracle cluster
-# (~410 MB of data). The Service is named postgresql-rw so
+# (~410 MB of data) and Hindsight (~1.8 GB). The Service is named postgresql-rw so
 # kubenix.lib.postgresHost and the bridges' DSNs work unchanged.
 # Same superuser password as home, so DSNs kept in SOPS stay valid.
 let
@@ -28,7 +28,8 @@ in
             containers = [
               {
                 inherit name;
-                image = "postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0";
+                # Postgres 18 on the same Debian as before, plus pgvector for Hindsight.
+                image = "pgvector/pgvector:0.8.6-pg18-bookworm@sha256:2ba9ca5f2e7daa0f0e7723cba1ee9167bab54efd3640516a44ac1a928dd67e7a";
                 env = [
                   {
                     name = "POSTGRES_USER";

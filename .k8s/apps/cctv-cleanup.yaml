@@ -1,0 +1,53 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: c3ce0683ea5c9cc067e90a8844bcb3c74d516012
+  name: cctv-cleanup
+  namespace: apps
+spec:
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      template:
+        spec:
+          containers:
+            - command:
+                - sh
+                - -c
+                - |
+                  find /cctv -mindepth 2 -maxdepth 2 -type d \
+                    -name '20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]' -mtime +14 \
+                    -print -exec rm -rf {} +
+              image: busybox:1.36.1
+              name: cctv-cleanup
+              resources:
+                limits:
+                  cpu: 200m
+                  memory: 128Mi
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - mountPath: /cctv
+                  name: shared
+                  subPath: images/cctv
+          restartPolicy: Never
+          securityContext:
+            runAsGroup: 2002
+            runAsUser: 2002
+          volumes:
+            - name: shared
+              persistentVolumeClaim:
+                claimName: cephfs-shared-storage-root
+  schedule: 0 3 * * 0
+  timeZone: America/Sao_Paulo

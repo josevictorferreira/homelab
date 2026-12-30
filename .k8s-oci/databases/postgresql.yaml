@@ -6,7 +6,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app.kubernetes.io/name: postgresql
-    kubenix/hash: 011e81f5e0a53e97dda532a74c9107f7cae6ab12
+    kubenix/hash: 526d980c11d34c8e12b635641ccc114702a88b4e
   name: postgresql
   namespace: databases
 spec:
@@ -37,7 +37,7 @@ spec:
                 secretKeyRef:
                   key: password
                   name: postgresql-superuser
-          image: postgres:18-bookworm@sha256:d010eedf02d9fddccef1645e12d6ea4154b2b412606e130bc2149740613fcbc0
+          image: pgvector/pgvector:0.8.6-pg18-bookworm@sha256:2ba9ca5f2e7daa0f0e7723cba1ee9167bab54efd3640516a44ac1a928dd67e7a
           name: postgresql
           ports:
             - containerPort: 5432
@@ -81,7 +81,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app.kubernetes.io/name: postgresql
-    kubenix/hash: 011e81f5e0a53e97dda532a74c9107f7cae6ab12
+    kubenix/hash: 526d980c11d34c8e12b635641ccc114702a88b4e
   name: postgresql-rw
   namespace: databases
 spec:

@@ -217,6 +217,8 @@ in
   submodules.instances.${app} = {
     submodule = "release";
     args = {
+      # Runs on the Oracle cluster since 2026-12-29 (.agents/features/0007-hermes-oci).
+      replicas = 0;
       inherit namespace port secretName;
       image = {
         repository = "ghcr.io/josevictorferreira/velox";
