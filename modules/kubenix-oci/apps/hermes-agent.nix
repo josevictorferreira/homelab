@@ -1,7 +1,6 @@
 { lib, kubenix, homelab, ... }:
 
-# Home module, rendered with the Oracle cluster settings. At 0 until the
-# cutover: two gateways would both answer on Matrix.
+# Home module, rendered with the Oracle cluster settings.
 # The shared claim is a plain folder on the node here. It holds hermes/ plus the
 # synced shared folders; images/ stays home and is empty on this side.
 let
@@ -23,7 +22,6 @@ in
         };
       };
       deployments.hermes-agent-gateway.spec = {
-        replicas = lib.mkForce 0;
         template.spec = {
           containers.gateway-multiplex = {
             env.KUBECONFIG.value = "/etc/hermes/home-kube/config";
@@ -38,7 +36,6 @@ in
           };
         };
       };
-      services.hermes-agent-gateway.spec.type = lib.mkForce "LoadBalancer";
     }
   ];
 }

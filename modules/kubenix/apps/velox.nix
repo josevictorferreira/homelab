@@ -1,13 +1,15 @@
-{ homelab, ... }:
+{ lib, kubenix, homelab, ... }:
 
 let
   app = "velox";
   namespace = homelab.kubernetes.namespaces.applications;
   port = 8080;
   secretName = "${app}-config";
-  # Rendered for both clusters; the Oracle node is aarch64 and the images are
-  # published per architecture.
-  imageTag = if homelab ? kubernetesHome then "arm64" else "latest";
+  # Runs on the Oracle cluster since 2026-12-29 (.agents/features/0007-hermes-oci).
+  # Home keeps it at 0 for rollback and forwards the Service to the Oracle node.
+  isOci = homelab ? kubernetesHome;
+  # The Oracle node is aarch64 and the images are published per architecture.
+  imageTag = if isOci then "arm64" else "latest";
 
   # Velox refuses to start on an unknown key, a bad base_url, or a combo target
   # that names an undeclared model, so a typo here fails the pod immediately
@@ -148,6 +150,16 @@ let
   agentConfigHash = builtins.hashString "sha256" agentConfig;
 in
 {
+  imports = lib.optional (!isOci) {
+    kubernetes.resources = import ../_lib/oracle-service.nix {
+      inherit kubenix homelab;
+      name = app;
+      loadBalancer = true;
+      # Sable holds 8080 on the Oracle node.
+      ports = [ { name = "http"; inherit port; targetPort = 8180; } ];
+    };
+  };
+
   kubernetes.resources.configMaps."${app}-config" = {
     metadata = {
       name = "${app}-config";
@@ -217,8 +229,9 @@ in
   submodules.instances.${app} = {
     submodule = "release";
     args = {
-      # Runs on the Oracle cluster since 2026-12-29 (.agents/features/0007-hermes-oci).
-      replicas = 0;
+      # Never both at once: the OAuth refresh tokens rotate, so two agents would
+      # invalidate each other.
+      replicas = if isOci then 1 else 0;
       inherit namespace port secretName;
       image = {
         repository = "ghcr.io/josevictorferreira/velox";
@@ -238,6 +251,8 @@ in
         };
       };
       values = {
+        service.main = if isOci then { type = "ClusterIP"; } else { enabled = false; };
+
         defaultPodOptions.imagePullSecrets = [ { name = "ghcr-registry-secret"; } ];
 
         # Must exceed shutdown_drain_ms + shutdown_grace_ms (10s + 30s) or the

@@ -7,7 +7,7 @@ metadata:
   labels:
     app: hermes-agent
     component: gateway
-    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
+    kubenix/hash: e725d8ef864badd1c0bb4dfac8ef93e8c47210c3
   name: hermes-agent-gateway
   namespace: apps
 spec:
@@ -154,7 +154,7 @@ spec:
           envFrom:
             - secretRef:
                 name: hermes-agent-env
-          image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:308bac0793647f1280ffd03c3f9c923ff783df005856398ec4d3bd2bf53d4a42
+          image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:9f8dd7b15c93167a77a9fc0b72eca822d1ff35c322f5cdd0381c3bb18ca3d312
           imagePullPolicy: IfNotPresent
           name: gateway-multiplex
           ports:
@@ -286,7 +286,7 @@ spec:
                           os.symlink(os.path.join("/opt/local/profiles", rel), link)
                       except OSError as e:
                           print("cache symlink %s: %s" % (link, e), flush=True)
-          image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:308bac0793647f1280ffd03c3f9c923ff783df005856398ec4d3bd2bf53d4a42
+          image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:9f8dd7b15c93167a77a9fc0b72eca822d1ff35c322f5cdd0381c3bb18ca3d312
           imagePullPolicy: IfNotPresent
           name: seed-local-volume
           resources:
@@ -390,7 +390,7 @@ spec:
               value: /opt/data
             - name: HERMES_HOME
               value: /opt/data
-          image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:308bac0793647f1280ffd03c3f9c923ff783df005856398ec4d3bd2bf53d4a42
+          image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:9f8dd7b15c93167a77a9fc0b72eca822d1ff35c322f5cdd0381c3bb18ca3d312
           imagePullPolicy: IfNotPresent
           name: sqlite-journal-mode
           resources:
@@ -482,7 +482,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
+    kubenix/hash: e725d8ef864badd1c0bb4dfac8ef93e8c47210c3
   name: hermes-agent-cli-wrapper
   namespace: apps
 ---
@@ -493,7 +493,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
+    kubenix/hash: e725d8ef864badd1c0bb4dfac8ef93e8c47210c3
   name: hermes-agent-local
   namespace: apps
 spec:
@@ -511,24 +511,42 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    app: hermes-agent
-    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
+    kubenix/hash: e725d8ef864badd1c0bb4dfac8ef93e8c47210c3
   name: hermes-agent-gateway
   namespace: apps
 spec:
   ports:
     - name: webhook
       port: 8644
-      protocol: TCP
       targetPort: 8644
     - name: webapp
       port: 9120
-      protocol: TCP
       targetPort: 9120
-  selector:
-    app: hermes-agent
-    component: gateway
   type: ClusterIP
+---
+addressType: IPv4
+apiVersion: discovery.k8s.io/v1
+endpoints:
+  - addresses:
+      - 100.104.138.109
+kind: EndpointSlice
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    endpointslice.kubernetes.io/managed-by: homelab
+    kubenix/hash: e725d8ef864badd1c0bb4dfac8ef93e8c47210c3
+    kubernetes.io/service-name: hermes-agent-gateway
+  name: hermes-agent-gateway
+  namespace: apps
+ports:
+  - name: webhook
+    port: 8644
+    protocol: TCP
+  - name: webapp
+    port: 9120
+    protocol: TCP
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -537,7 +555,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
+    kubenix/hash: e725d8ef864badd1c0bb4dfac8ef93e8c47210c3
   name: hermes-agent-dashboard
   namespace: apps
 spec:
@@ -566,7 +584,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
+    kubenix/hash: e725d8ef864badd1c0bb4dfac8ef93e8c47210c3
   name: hermes-agent-readonly
 rules:
   - apiGroups:
@@ -608,7 +626,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: 1ce7aa119366e9bb7f8281dce07ec3ba7fc2d07a
+    kubenix/hash: e725d8ef864badd1c0bb4dfac8ef93e8c47210c3
   name: hermes-agent-readonly
 roleRef:
   apiGroup: rbac.authorization.k8s.io

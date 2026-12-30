@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 783737300edef858a98a7bd0f4d33ea574fd32a8
+    kubenix/hash: 68fea36ba6316df2e8d6bcac18a97c49e84333b9
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -200,38 +200,6 @@ spec:
         - emptyDir: {}
           name: oauth-runtime
 ---
-apiVersion: v1
-kind: Service
-metadata:
-  annotations:
-    kubenix/k8s-version: "1.32"
-    kubenix/project-name: ze-homelab
-    lbipam.cilium.io/ips: 10.10.10.158
-    lbipam.cilium.io/sharing-key: velox
-  labels:
-    app.kubernetes.io/instance: velox
-    app.kubernetes.io/managed-by: Helm
-    app.kubernetes.io/name: velox
-    app.kubernetes.io/service: velox
-    helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 783737300edef858a98a7bd0f4d33ea574fd32a8
-    kubenix/module-instance: velox
-    kubenix/module-name: release
-    kubenix/module-version: 1.0.0
-  name: velox
-  namespace: apps
-spec:
-  ports:
-    - name: http
-      port: 8080
-      protocol: TCP
-      targetPort: 8080
-  selector:
-    app.kubernetes.io/controller: main
-    app.kubernetes.io/instance: velox
-    app.kubernetes.io/name: velox
-  type: LoadBalancer
----
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -243,7 +211,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: velox
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: 783737300edef858a98a7bd0f4d33ea574fd32a8
+    kubenix/hash: 68fea36ba6316df2e8d6bcac18a97c49e84333b9
     kubenix/module-instance: velox
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -1473,7 +1441,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 783737300edef858a98a7bd0f4d33ea574fd32a8
+    kubenix/hash: 68fea36ba6316df2e8d6bcac18a97c49e84333b9
   name: velox-config
   namespace: apps
 ---
@@ -1579,9 +1547,28 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 783737300edef858a98a7bd0f4d33ea574fd32a8
+    kubenix/hash: 68fea36ba6316df2e8d6bcac18a97c49e84333b9
   name: velox-oauth-agent-config
   namespace: apps
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+    lbipam.cilium.io/ips: 10.10.10.158
+    lbipam.cilium.io/sharing-key: velox
+  labels:
+    kubenix/hash: 68fea36ba6316df2e8d6bcac18a97c49e84333b9
+  name: velox
+  namespace: apps
+spec:
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8180
+  type: LoadBalancer
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -1590,9 +1577,30 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 783737300edef858a98a7bd0f4d33ea574fd32a8
+    kubenix/hash: 68fea36ba6316df2e8d6bcac18a97c49e84333b9
   name: velox-oauth-agent
   namespace: apps
+---
+addressType: IPv4
+apiVersion: discovery.k8s.io/v1
+endpoints:
+  - addresses:
+      - 100.104.138.109
+kind: EndpointSlice
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    endpointslice.kubernetes.io/managed-by: homelab
+    kubenix/hash: 68fea36ba6316df2e8d6bcac18a97c49e84333b9
+    kubernetes.io/service-name: velox
+  name: velox
+  namespace: apps
+ports:
+  - name: http
+    port: 8180
+    protocol: TCP
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -1601,7 +1609,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 783737300edef858a98a7bd0f4d33ea574fd32a8
+    kubenix/hash: 68fea36ba6316df2e8d6bcac18a97c49e84333b9
   name: velox-oauth-agent
   namespace: apps
 rules:
@@ -1623,7 +1631,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 783737300edef858a98a7bd0f4d33ea574fd32a8
+    kubenix/hash: 68fea36ba6316df2e8d6bcac18a97c49e84333b9
   name: velox-oauth-agent
   namespace: apps
 roleRef:

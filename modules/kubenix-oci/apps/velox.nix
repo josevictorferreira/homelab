@@ -1,17 +1,11 @@
 { homelab, ... }:
 
-# Home module, rendered with the Oracle cluster settings. At 0 until the
-# cutover: the OAuth refresh tokens may only be used by one running agent.
+# Home module, rendered with the Oracle cluster settings.
 let
   namespace = homelab.kubernetes.namespaces.applications;
 in
 {
   imports = [ ../../kubenix/apps/velox.nix ];
-
-  submodules.instances.velox.args = {
-    replicas = 0;
-    values.service.main.type = "ClusterIP";
-  };
 
   # For the home cluster, over Tailscale. Sable already holds the node's 8080.
   kubernetes.resources.services.velox-tailnet = {

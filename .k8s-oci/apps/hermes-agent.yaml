@@ -7,11 +7,11 @@ metadata:
   labels:
     app: hermes-agent
     component: gateway
-    kubenix/hash: 15662bebbaf9cfb0791258f66a548286cb6b849a
+    kubenix/hash: 06fe6e7c9f0b6c2027f70086c3f2b1c160efc21b
   name: hermes-agent-gateway
   namespace: apps
 spec:
-  replicas: 0
+  replicas: 1
   selector:
     matchLabels:
       app: hermes-agent
@@ -491,7 +491,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 15662bebbaf9cfb0791258f66a548286cb6b849a
+    kubenix/hash: 06fe6e7c9f0b6c2027f70086c3f2b1c160efc21b
   name: hermes-agent-cli-wrapper
   namespace: apps
 ---
@@ -502,7 +502,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 15662bebbaf9cfb0791258f66a548286cb6b849a
+    kubenix/hash: 06fe6e7c9f0b6c2027f70086c3f2b1c160efc21b
   name: oci-cephfs-shared-storage-root
 spec:
   accessModes:
@@ -525,7 +525,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 15662bebbaf9cfb0791258f66a548286cb6b849a
+    kubenix/hash: 06fe6e7c9f0b6c2027f70086c3f2b1c160efc21b
   name: oci-hermes-agent-local
 spec:
   accessModes:
@@ -548,7 +548,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 15662bebbaf9cfb0791258f66a548286cb6b849a
+    kubenix/hash: 06fe6e7c9f0b6c2027f70086c3f2b1c160efc21b
   name: cephfs-shared-storage-root
   namespace: apps
 spec:
@@ -567,7 +567,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 15662bebbaf9cfb0791258f66a548286cb6b849a
+    kubenix/hash: 06fe6e7c9f0b6c2027f70086c3f2b1c160efc21b
   name: hermes-agent-local
   namespace: apps
 spec:
@@ -587,18 +587,16 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: 15662bebbaf9cfb0791258f66a548286cb6b849a
+    kubenix/hash: 06fe6e7c9f0b6c2027f70086c3f2b1c160efc21b
   name: hermes-agent-gateway
   namespace: apps
 spec:
   ports:
     - name: webhook
       port: 8644
-      protocol: TCP
       targetPort: 8644
     - name: webapp
       port: 9120
-      protocol: TCP
       targetPort: 9120
   selector:
     app: hermes-agent
@@ -612,7 +610,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: 15662bebbaf9cfb0791258f66a548286cb6b849a
+    kubenix/hash: 06fe6e7c9f0b6c2027f70086c3f2b1c160efc21b
   name: hermes-agent-dashboard
   namespace: apps
 spec:
@@ -641,7 +639,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: 15662bebbaf9cfb0791258f66a548286cb6b849a
+    kubenix/hash: 06fe6e7c9f0b6c2027f70086c3f2b1c160efc21b
   name: hermes-agent-readonly
 rules:
   - apiGroups:
@@ -683,7 +681,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app: hermes-agent
-    kubenix/hash: 15662bebbaf9cfb0791258f66a548286cb6b849a
+    kubenix/hash: 06fe6e7c9f0b6c2027f70086c3f2b1c160efc21b
   name: hermes-agent-readonly
 roleRef:
   apiGroup: rbac.authorization.k8s.io

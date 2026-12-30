@@ -10,7 +10,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: hindsight-api
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: cd5736a38d56fe5b1410bd98ea448a61b743a228
+    kubenix/hash: 593a773ddfddffbffef34999064038de902aca6c
     kubenix/module-instance: hindsight-api
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -118,7 +118,7 @@ spec:
           envFrom:
             - secretRef:
                 name: hindsight-secrets
-          image: ghcr.io/vectorize-io/hindsight-api:1.4.1@sha256:10b79931ba63cacad8dc5116445275cc81e64eb1ee5c574176c956bcb0731b2e
+          image: ghcr.io/vectorize-io/hindsight-api:1.4.1@sha256:1725126377c91ae634eb2cdac6056f9344402780e89bbbc1b05b9df11b2b70fc
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -164,38 +164,6 @@ spec:
       priorityClassName: preemptible
       serviceAccountName: default
 ---
-apiVersion: v1
-kind: Service
-metadata:
-  annotations:
-    kubenix/k8s-version: "1.32"
-    kubenix/project-name: ze-homelab
-    lbipam.cilium.io/ips: 10.10.10.145
-    lbipam.cilium.io/sharing-key: hindsight-api
-  labels:
-    app.kubernetes.io/instance: hindsight-api
-    app.kubernetes.io/managed-by: Helm
-    app.kubernetes.io/name: hindsight-api
-    app.kubernetes.io/service: hindsight-api
-    helm.sh/chart: app-template-5.3.0
-    kubenix/hash: cd5736a38d56fe5b1410bd98ea448a61b743a228
-    kubenix/module-instance: hindsight-api
-    kubenix/module-name: release
-    kubenix/module-version: 1.0.0
-  name: hindsight-api
-  namespace: apps
-spec:
-  ports:
-    - name: http
-      port: 8888
-      protocol: TCP
-      targetPort: 8888
-  selector:
-    app.kubernetes.io/controller: main
-    app.kubernetes.io/instance: hindsight-api
-    app.kubernetes.io/name: hindsight-api
-  type: ClusterIP
----
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -207,7 +175,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: hindsight-api
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: cd5736a38d56fe5b1410bd98ea448a61b743a228
+    kubenix/hash: 593a773ddfddffbffef34999064038de902aca6c
     kubenix/module-instance: hindsight-api
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -243,7 +211,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: hindsight-cp
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: cd5736a38d56fe5b1410bd98ea448a61b743a228
+    kubenix/hash: 593a773ddfddffbffef34999064038de902aca6c
     kubenix/module-instance: hindsight-cp
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -280,7 +248,7 @@ spec:
           envFrom:
             - secretRef:
                 name: hindsight-secrets
-          image: ghcr.io/vectorize-io/hindsight-control-plane:1.4.1@sha256:74c5df628471c5df3cd58fee3fd8cf419f41ed1ce179ad82a4f00a9e172820e4
+          image: ghcr.io/vectorize-io/hindsight-control-plane:1.4.1@sha256:2916acd0ef1c4a66c5f90e7ea76427a004970a68c74f5f6cf1806b36141f3d06
           imagePullPolicy: IfNotPresent
           livenessProbe:
             failureThreshold: 3
@@ -316,38 +284,6 @@ spec:
       priorityClassName: preemptible
       serviceAccountName: default
 ---
-apiVersion: v1
-kind: Service
-metadata:
-  annotations:
-    kubenix/k8s-version: "1.32"
-    kubenix/project-name: ze-homelab
-    lbipam.cilium.io/ips: 10.10.10.146
-    lbipam.cilium.io/sharing-key: hindsight-cp
-  labels:
-    app.kubernetes.io/instance: hindsight-cp
-    app.kubernetes.io/managed-by: Helm
-    app.kubernetes.io/name: hindsight-cp
-    app.kubernetes.io/service: hindsight-cp
-    helm.sh/chart: app-template-5.3.0
-    kubenix/hash: cd5736a38d56fe5b1410bd98ea448a61b743a228
-    kubenix/module-instance: hindsight-cp
-    kubenix/module-name: release
-    kubenix/module-version: 1.0.0
-  name: hindsight-cp
-  namespace: apps
-spec:
-  ports:
-    - name: http
-      port: 3000
-      protocol: TCP
-      targetPort: 3000
-  selector:
-    app.kubernetes.io/controller: main
-    app.kubernetes.io/instance: hindsight-cp
-    app.kubernetes.io/name: hindsight-cp
-  type: ClusterIP
----
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -359,7 +295,7 @@ metadata:
     app.kubernetes.io/managed-by: Helm
     app.kubernetes.io/name: hindsight-cp
     helm.sh/chart: app-template-5.3.0
-    kubenix/hash: cd5736a38d56fe5b1410bd98ea448a61b743a228
+    kubenix/hash: 593a773ddfddffbffef34999064038de902aca6c
     kubenix/module-instance: hindsight-cp
     kubenix/module-name: release
     kubenix/module-version: 1.0.0
@@ -390,7 +326,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: cd5736a38d56fe5b1410bd98ea448a61b743a228
+    kubenix/hash: 593a773ddfddffbffef34999064038de902aca6c
   name: hindsight-reaper
   namespace: apps
 spec:
@@ -507,7 +443,7 @@ spec:
               envFrom:
                 - secretRef:
                     name: hindsight-secrets
-              image: ghcr.io/vectorize-io/hindsight-api:1.4.1@sha256:10b79931ba63cacad8dc5116445275cc81e64eb1ee5c574176c956bcb0731b2e
+              image: ghcr.io/vectorize-io/hindsight-api:1.4.1@sha256:1725126377c91ae634eb2cdac6056f9344402780e89bbbc1b05b9df11b2b70fc
               imagePullPolicy: IfNotPresent
               name: hindsight-reaper
               resources:
@@ -523,15 +459,91 @@ spec:
   suspend: true
 ---
 apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 593a773ddfddffbffef34999064038de902aca6c
+  name: hindsight-api
+  namespace: apps
+spec:
+  ports:
+    - name: http
+      port: 8888
+      targetPort: 8888
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 593a773ddfddffbffef34999064038de902aca6c
+  name: hindsight-cp
+  namespace: apps
+spec:
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+  type: ClusterIP
+---
+apiVersion: v1
 kind: ServiceAccount
 metadata:
   annotations:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: cd5736a38d56fe5b1410bd98ea448a61b743a228
+    kubenix/hash: 593a773ddfddffbffef34999064038de902aca6c
   name: hindsight-reaper
   namespace: apps
+---
+addressType: IPv4
+apiVersion: discovery.k8s.io/v1
+endpoints:
+  - addresses:
+      - 100.104.138.109
+kind: EndpointSlice
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    endpointslice.kubernetes.io/managed-by: homelab
+    kubenix/hash: 593a773ddfddffbffef34999064038de902aca6c
+    kubernetes.io/service-name: hindsight-api
+  name: hindsight-api
+  namespace: apps
+ports:
+  - name: http
+    port: 8888
+    protocol: TCP
+---
+addressType: IPv4
+apiVersion: discovery.k8s.io/v1
+endpoints:
+  - addresses:
+      - 100.104.138.109
+kind: EndpointSlice
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    endpointslice.kubernetes.io/managed-by: homelab
+    kubenix/hash: 593a773ddfddffbffef34999064038de902aca6c
+    kubernetes.io/service-name: hindsight-cp
+  name: hindsight-cp
+  namespace: apps
+ports:
+  - name: http
+    port: 3000
+    protocol: TCP
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -540,7 +552,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: cd5736a38d56fe5b1410bd98ea448a61b743a228
+    kubenix/hash: 593a773ddfddffbffef34999064038de902aca6c
   name: hindsight-reaper
   namespace: apps
 rules:
@@ -559,7 +571,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: cd5736a38d56fe5b1410bd98ea448a61b743a228
+    kubenix/hash: 593a773ddfddffbffef34999064038de902aca6c
   name: hindsight-reaper
   namespace: apps
 roleRef:

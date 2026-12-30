@@ -1,39 +1,41 @@
-{ kubenix, homelab, ... }:
+{ lib, kubenix, homelab, ... }:
 
 let
   namespace = homelab.kubernetes.namespaces.applications;
   secretName = "hindsight-secrets";
+  # Runs on the Oracle cluster since 2026-12-29 (.agents/features/0007-hermes-oci).
+  # Home keeps it at 0 for rollback and forwards the Service to the Oracle node.
   isOci = homelab ? kubernetesHome;
-  # The Oracle node is aarch64: it pins the multi-arch index, home still pins
-  # the amd64 image inside it.
-  apiDigest =
-    if isOci then
-      "sha256:1725126377c91ae634eb2cdac6056f9344402780e89bbbc1b05b9df11b2b70fc"
-    else
-      "sha256:10b79931ba63cacad8dc5116445275cc81e64eb1ee5c574176c956bcb0731b2e";
-  cpDigest =
-    if isOci then
-      "sha256:2916acd0ef1c4a66c5f90e7ea76427a004970a68c74f5f6cf1806b36141f3d06"
-    else
-      "sha256:74c5df628471c5df3cd58fee3fd8cf419f41ed1ce179ad82a4f00a9e172820e4";
+  replicas = if isOci then 1 else 0;
+  toOracle =
+    name: port:
+    import ../_lib/oracle-service.nix {
+      inherit kubenix homelab name;
+      ports = [ { name = "http"; inherit port; targetPort = port; } ];
+    };
   # On the Oracle cluster the home cluster reaches these over Tailscale, so
   # they are published on the node there.
-  serviceType = if isOci then "LoadBalancer" else "ClusterIP";
+  mainService = if isOci then { type = "LoadBalancer"; } else { enabled = false; };
+  # Multi-arch index digests: home is amd64, the Oracle node aarch64.
   apiImage = {
     repository = "ghcr.io/vectorize-io/hindsight-api";
-    tag = "1.4.1@${apiDigest}";
+    tag = "1.4.1@sha256:1725126377c91ae634eb2cdac6056f9344402780e89bbbc1b05b9df11b2b70fc";
     pullPolicy = "IfNotPresent";
   };
   apiImageRef = "${apiImage.repository}:${apiImage.tag}";
 in
 {
+  imports = lib.optionals (!isOci) [
+    { kubernetes.resources = toOracle "hindsight-api" 8888; }
+    { kubernetes.resources = toOracle "hindsight-cp" 3000; }
+  ];
+
   submodules.instances = {
     hindsight-api = {
       submodule = "release";
       args = {
         inherit namespace;
-        # Runs on the Oracle cluster since 2026-12-29 (.agents/features/0007-hermes-oci).
-        replicas = 0;
+        inherit replicas;
         image = apiImage;
         port = 8888;
         secretName = secretName;
@@ -49,7 +51,7 @@ in
         };
         priorityClassName = "preemptible";
         values = {
-          service.main.type = serviceType;
+          service.main = mainService;
           controllers.main.containers.main = {
             env = {
               HINDSIGHT_API_VECTOR_EXTENSION = "pgvector";
@@ -157,10 +159,10 @@ in
       submodule = "release";
       args = {
         inherit namespace;
-        replicas = 0;
+        inherit replicas;
         image = {
           repository = "ghcr.io/vectorize-io/hindsight-control-plane";
-          tag = "1.4.1@${cpDigest}";
+          tag = "1.4.1@sha256:2916acd0ef1c4a66c5f90e7ea76427a004970a68c74f5f6cf1806b36141f3d06";
           pullPolicy = "IfNotPresent";
         };
         port = 3000;
@@ -177,7 +179,7 @@ in
         };
         priorityClassName = "preemptible";
         values = {
-          service.main.type = serviceType;
+          service.main = mainService;
           controllers.main.containers.main = {
             env = {
               HINDSIGHT_CP_DATAPLANE_API_URL = "http://hindsight-api:8888";
@@ -294,7 +296,7 @@ in
       inherit namespace;
     };
     spec = {
-      suspend = true;
+      suspend = !isOci;
       schedule = "*/10 * * * *";
       concurrencyPolicy = "Forbid";
       jobTemplate.spec.template.spec = {

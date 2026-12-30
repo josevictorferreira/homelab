@@ -1,17 +1,13 @@
-{ kubenix, homelab, ... }:
+{ lib, kubenix, homelab, ... }:
 
 let
   name = "hermes-agent";
   namespace = homelab.kubernetes.namespaces.applications;
-  # Rendered for both clusters; the Oracle node is aarch64. It pins the
-  # multi-arch index, home still pins the amd64 image inside it.
+  # Runs on the Oracle cluster since 2026-12-29 (.agents/features/0007-hermes-oci).
+  # Home keeps it at 0 for rollback and forwards the Service to the Oracle node.
   isOci = homelab ? kubernetesHome;
-  imageDigest =
-    if isOci then
-      "sha256:9f8dd7b15c93167a77a9fc0b72eca822d1ff35c322f5cdd0381c3bb18ca3d312"
-    else
-      "sha256:308bac0793647f1280ffd03c3f9c923ff783df005856398ec4d3bd2bf53d4a42";
-  image = "docker.io/nousresearch/hermes-agent:v1.1.2@${imageDigest}";
+  # Multi-arch index digest: home is amd64, the Oracle node aarch64.
+  image = "docker.io/nousresearch/hermes-agent:v1.1.2@sha256:9f8dd7b15c93167a77a9fc0b72eca822d1ff35c322f5cdd0381c3bb18ca3d312";
   kubectlArch = if isOci then "arm64" else "amd64";
   envFromSecret = [
     { secretRef.name = "${name}-env"; }
@@ -572,8 +568,29 @@ let
     multiplexGatewayContainer
   ];
 
+  gatewayPorts = [
+    {
+      name = "webhook";
+      port = 8644;
+      targetPort = 8644;
+    }
+    {
+      name = "webapp";
+      port = 9120;
+      targetPort = 9120;
+    }
+  ];
+
 in
 {
+  imports = lib.optional (!isOci) {
+    kubernetes.resources = import ../_lib/oracle-service.nix {
+      inherit kubenix homelab;
+      name = "${name}-gateway";
+      ports = gatewayPorts;
+    };
+  };
+
   kubernetes.resources.configMaps."${cliWrapper.name}" = {
     metadata.namespace = namespace;
     data.hermes = ''
@@ -606,9 +623,8 @@ in
       };
     };
     spec = {
-      # Runs on the Oracle cluster since 2026-12-29 (.agents/features/0007-hermes-oci).
-      # Two gateways would both answer on Matrix.
-      replicas = 0;
+      # Never both at once: two gateways would both answer on Matrix.
+      replicas = if isOci then 1 else 0;
       strategy.type = "Recreate";
       selector.matchLabels = {
         app = name;
@@ -652,32 +668,19 @@ in
   # Webhook platform (hermes `platforms.webhook`, port 8644) and the Webapp (port 9120),
   # both on the multiplex gateway. The webhook port is reached from the homelab-bridge
   # Funnel sidecar at /hermes/*; the Webapp serves hermes.josevictor.me through the Ingress.
-  kubernetes.resources.services."${name}-gateway" = {
+  kubernetes.resources.services."${name}-gateway" = lib.mkIf isOci {
     metadata = {
       name = "${name}-gateway";
       inherit namespace;
       labels.app = name;
     };
     spec = {
-      type = "ClusterIP";
+      type = "LoadBalancer";
       selector = {
         app = name;
         component = "gateway";
       };
-      ports = [
-        {
-          name = "webhook";
-          port = 8644;
-          targetPort = 8644;
-          protocol = "TCP";
-        }
-        {
-          name = "webapp";
-          port = 9120;
-          targetPort = 9120;
-          protocol = "TCP";
-        }
-      ];
+      ports = gatewayPorts;
     };
   };
 
