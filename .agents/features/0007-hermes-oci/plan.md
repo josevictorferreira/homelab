@@ -57,7 +57,7 @@ Expected while home is off: Valoris log triage (Loki), Mel's mail and Readeck jo
 LAN clients cannot use 10.10.10.158:8080 any more (same as tuwunel's address); use https://velox.josevictor.me.
 
 Open:
-- [ ] Disk: about 22 GB free, eviction starts at 19.5 GB. Lowering the limit to 5% needs the user's yes.
+- [x] Disk: eviction limit lowered from 10% to 5% (about 10 GB) on 2026-12-30.
 - [ ] Velox `.#deploy` now builds on the Oracle node, but has not been run end to end: a Rust build needs disk first.
 - [ ] Claude login in velox-oauth-agent is `invalid_grant` since before the move (seen 2026-12-23): log in again.
 

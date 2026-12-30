@@ -29,7 +29,8 @@ let
     "--etcd-snapshot-schedule-cron='0 */12 * * *'"
     "--kubelet-arg=system-reserved=cpu=250m,memory=256Mi"
     "--kubelet-arg=kube-reserved=cpu=250m,memory=512Mi"
-    "--kubelet-arg=eviction-hard=memory.available<500Mi,nodefs.available<10%"
+    # Offsite backups fill most of this disk; 5% is still about 10 GB.
+    "--kubelet-arg=eviction-hard=memory.available<500Mi,nodefs.available<5%"
   ];
 
   volumesDir = "/var/lib/oci-volumes";
