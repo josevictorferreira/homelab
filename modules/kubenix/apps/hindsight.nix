@@ -7,6 +7,8 @@ let
   # Home keeps it at 0 for rollback and forwards the Service to the Oracle node.
   isOci = homelab ? kubernetesHome;
   replicas = if isOci then 1 else 0;
+  # The Oracle cluster has no priority classes.
+  priorityClassName = if isOci then null else "preemptible";
   toOracle =
     name: port:
     import ../_lib/oracle-service.nix {
@@ -49,7 +51,7 @@ in
             memory = "2Gi";
           };
         };
-        priorityClassName = "preemptible";
+        inherit priorityClassName;
         values = {
           service.main = mainService;
           controllers.main.containers.main = {
@@ -177,7 +179,7 @@ in
             memory = "2Gi";
           };
         };
-        priorityClassName = "preemptible";
+        inherit priorityClassName;
         values = {
           service.main = mainService;
           controllers.main.containers.main = {
