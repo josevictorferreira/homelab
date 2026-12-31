@@ -176,6 +176,12 @@ let
             width = "288px";
             widgets = [
               {
+                type = "todo";
+                title = "Todo";
+                file = "/app/habits/Todo.md";
+                limit = 3;
+              }
+              {
                 type = "calendar";
                 title = "Calendar";
                 style = "board";
@@ -188,12 +194,6 @@ let
                   (kubenix.lib.secretsFor "calendar_ical_family")
                   "https://calendar.google.com/calendar/ical/pt.brazilian%23holiday%40group.v.calendar.google.com/public/basic.ics"
                 ];
-              }
-              {
-                type = "todo";
-                title = "Todo";
-                file = "/app/habits/Todo.md";
-                limit = 3;
               }
               {
                 type = "weather";
