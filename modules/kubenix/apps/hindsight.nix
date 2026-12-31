@@ -18,6 +18,23 @@ let
   # On the Oracle cluster the home cluster reaches these over Tailscale, so
   # they are published on the node there.
   mainService = if isOci then { type = "LoadBalancer"; } else { enabled = false; };
+  # Oracle runs both models itself (kubenix-oci/apps/hindsight-models.nix). Home keeps
+  # the hosted ones, which its rollback copy of the database was embedded with.
+  models =
+    if isOci then
+      {
+        embeddings = "hs-embed-1";
+        embeddingsUrl = "http://hindsight-models.${namespace}.svc.cluster.local:8081/v1";
+        reranker = "hs-rerank-1";
+        rerankerUrl = "http://hindsight-models.${namespace}.svc.cluster.local:8082/v1";
+      }
+    else
+      {
+        embeddings = "intfloat/multilingual-e5-large";
+        embeddingsUrl = "https://openrouter.ai/api/v1";
+        reranker = "Qwen/Qwen3-Reranker-0.6B";
+        rerankerUrl = "https://api.siliconflow.com/v1";
+      };
   # Multi-arch index digests: home is amd64, the Oracle node aarch64.
   apiImage = {
     repository = "ghcr.io/vectorize-io/hindsight-api";
@@ -70,20 +87,22 @@ in
               HINDSIGHT_API_DECISION_MODEL_PROVIDER = "typesafe";
               HINDSIGHT_API_DECISION_MODEL_MODEL = "pplx-decider-flash";
               HINDSIGHT_API_DECISION_MODEL_BASE_URL = "http://${kubenix.lib.serviceHostFor "velox" namespace}:8080";
-              # The decision model also ranks recall. When it fails (free tier), rank with the
-              # HINDSIGHT_API_RERANKER_* chain below instead of failing the recall.
-              HINDSIGHT_API_RECALL_DECISION_MODEL_FALLBACK = "true";
+              # The reranker ranks recall; the decision model keeps consolidation and reflect.
+              HINDSIGHT_API_RECALL_DECISION_MODEL_PROVIDER = "none";
+              # Changing the embedding model needs `hindsight-admin reembed` first: the stored
+              # vectors only match the model that wrote them.
               HINDSIGHT_API_EMBEDDINGS_PROVIDER = "openai";
-              HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL = "https://openrouter.ai/api/v1";
-              HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL = "intfloat/multilingual-e5-large";
+              HINDSIGHT_API_EMBEDDINGS_OPENAI_BASE_URL = models.embeddingsUrl;
+              HINDSIGHT_API_EMBEDDINGS_OPENAI_MODEL = models.embeddings;
+              # "siliconflow" is the Cohere-style /rerank client, which llama.cpp also serves.
               HINDSIGHT_API_RERANKER_PROVIDER = "siliconflow";
-              HINDSIGHT_API_RERANKER_SILICONFLOW_MODEL = "Qwen/Qwen3-Reranker-0.6B";
+              HINDSIGHT_API_RERANKER_SILICONFLOW_MODEL = models.reranker;
               HINDSIGHT_API_RERANKER_SILICONFLOW_TIMEOUT = "60";
-              HINDSIGHT_API_RERANKER_SILICONFLOW_BASE_URL = "https://api.siliconflow.com/v1";
+              HINDSIGHT_API_RERANKER_SILICONFLOW_BASE_URL = models.rerankerUrl;
               # 100 candidates for the reranker (default 300, docs recommend ~100):
-              # 32 was starving recall quality; Qwen3-0.6B via SiliconFlow handles 100 easily.
+              # 32 was starving recall quality.
               HINDSIGHT_API_RERANKER_MAX_CANDIDATES = "100";
-              # Fail-open tail: if SiliconFlow is down, recall degrades to RRF fusion
+              # Fail-open tail: if the reranker is down, recall degrades to RRF fusion
               # order instead of erroring (server seeds final scores from RRF rank).
               HINDSIGHT_API_RERANKER_1_PROVIDER = "rrf";
               # Default missions for banks that do not set their own (copied from the
