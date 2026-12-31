@@ -1,0 +1,206 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 97562fae7930e470c31d047de0a6d0114fb5c6c6
+  name: hindsight-models
+  namespace: apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hindsight-models
+  template:
+    metadata:
+      labels:
+        app: hindsight-models
+    spec:
+      containers:
+        - command:
+            - /app/llama-server
+            - --model
+            - /models/hs-embed-1-q8_0.gguf
+            - --alias
+            - hs-embed-1
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8081"
+            - --threads
+            - "2"
+            - --parallel
+            - "4"
+            - --ctx-size
+            - "32768"
+            - --batch-size
+            - "8192"
+            - --ubatch-size
+            - "8192"
+            - --no-webui
+            - --embedding
+            - --pooling
+            - mean
+          image: ghcr.io/ggml-org/llama.cpp:server-b13849@sha256:70418097fb0c345b461a32359a2ac0273e7bf455180037ee4ebc0952dbe220c2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 10
+          name: embed
+          ports:
+            - containerPort: 8081
+              name: embed
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8081
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: "2"
+              memory: 1Gi
+            requests:
+              cpu: 100m
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /models
+              name: models
+              readOnly: true
+        - command:
+            - /app/llama-server
+            - --model
+            - /models/hs-rerank-1-q8_0.gguf
+            - --alias
+            - hs-rerank-1
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8082"
+            - --threads
+            - "2"
+            - --parallel
+            - "4"
+            - --ctx-size
+            - "32768"
+            - --batch-size
+            - "8192"
+            - --ubatch-size
+            - "8192"
+            - --no-webui
+            - --rerank
+          image: ghcr.io/ggml-org/llama.cpp:server-b13849@sha256:70418097fb0c345b461a32359a2ac0273e7bf455180037ee4ebc0952dbe220c2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8082
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 10
+          name: rerank
+          ports:
+            - containerPort: 8082
+              name: rerank
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8082
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: "2"
+              memory: 1Gi
+            requests:
+              cpu: 100m
+              memory: 384Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - mountPath: /models
+              name: models
+              readOnly: true
+      securityContext:
+        runAsGroup: 65534
+        runAsNonRoot: true
+        runAsUser: 65534
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: hindsight-models
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 97562fae7930e470c31d047de0a6d0114fb5c6c6
+  name: oci-hindsight-models
+spec:
+  accessModes:
+    - ReadWriteOnce
+  capacity:
+    storage: 1Gi
+  claimRef:
+    name: hindsight-models
+    namespace: apps
+  hostPath:
+    path: /var/lib/oci-volumes/hindsight-models
+    type: DirectoryOrCreate
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 97562fae7930e470c31d047de0a6d0114fb5c6c6
+  name: hindsight-models
+  namespace: apps
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+  storageClassName: ""
+  volumeName: oci-hindsight-models
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kubenix/k8s-version: "1.32"
+    kubenix/project-name: ze-homelab
+  labels:
+    kubenix/hash: 97562fae7930e470c31d047de0a6d0114fb5c6c6
+  name: hindsight-models
+  namespace: apps
+spec:
+  ports:
+    - name: embed
+      port: 8081
+      targetPort: 8081
+    - name: rerank
+      port: 8082
+      targetPort: 8082
+  selector:
+    app: hindsight-models
