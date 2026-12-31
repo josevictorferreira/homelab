@@ -305,6 +305,12 @@ let
                 ];
               }
               {
+                type = "todo";
+                title = "Todo";
+                file = "/app/habits/Todo.md";
+                limit = 10;
+              }
+              {
                 type = "habits";
                 title = "Reading";
                 file = "/app/habits/habit-reading.md";
