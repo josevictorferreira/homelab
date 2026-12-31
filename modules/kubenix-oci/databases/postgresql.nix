@@ -40,7 +40,13 @@ in
                     valueFrom.secretKeyRef = { name = "postgresql-superuser"; key = "password"; };
                   }
                 ];
-                args = [ "-c" "max_connections=100" "-c" "shared_buffers=256MB" ];
+                # Parallel index builds overflow the container's 64 MB /dev/shm, and
+                # Hindsight then goes without its vector indexes.
+                args = [
+                  "-c" "max_connections=100"
+                  "-c" "shared_buffers=256MB"
+                  "-c" "max_parallel_maintenance_workers=0"
+                ];
                 ports = [{ name = "postgres"; containerPort = 5432; }];
                 volumeMounts = [{ name = "data"; mountPath = "/var/lib/postgresql"; }];
                 readinessProbe = {

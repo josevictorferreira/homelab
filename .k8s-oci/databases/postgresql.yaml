@@ -6,7 +6,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app.kubernetes.io/name: postgresql
-    kubenix/hash: 526d980c11d34c8e12b635641ccc114702a88b4e
+    kubenix/hash: f7c7fc13580d8aebae43f10716beecb58b635753
   name: postgresql
   namespace: databases
 spec:
@@ -26,6 +26,8 @@ spec:
             - max_connections=100
             - -c
             - shared_buffers=256MB
+            - -c
+            - max_parallel_maintenance_workers=0
           env:
             - name: POSTGRES_USER
               valueFrom:
@@ -81,7 +83,7 @@ metadata:
     kubenix/project-name: ze-homelab
   labels:
     app.kubernetes.io/name: postgresql
-    kubenix/hash: 526d980c11d34c8e12b635641ccc114702a88b4e
+    kubenix/hash: f7c7fc13580d8aebae43f10716beecb58b635753
   name: postgresql-rw
   namespace: databases
 spec:
