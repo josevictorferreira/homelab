@@ -190,6 +190,12 @@ let
                 ];
               }
               {
+                type = "todo";
+                title = "Todo";
+                file = "/app/habits/Todo.md";
+                limit = 3;
+              }
+              {
                 type = "weather";
                 title = "Weather";
                 style = "rows";
@@ -303,12 +309,6 @@ let
                     feed = kubenix.lib.secretsFor "reddit_homelab_feed";
                   }
                 ];
-              }
-              {
-                type = "todo";
-                title = "Todo";
-                file = "/app/habits/Todo.md";
-                limit = 5;
               }
               {
                 type = "habits";
