@@ -308,7 +308,7 @@ let
                 type = "todo";
                 title = "Todo";
                 file = "/app/habits/Todo.md";
-                limit = 10;
+                limit = 5;
               }
               {
                 type = "habits";
