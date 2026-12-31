@@ -99,9 +99,9 @@ in
               HINDSIGHT_API_RERANKER_SILICONFLOW_MODEL = models.reranker;
               HINDSIGHT_API_RERANKER_SILICONFLOW_TIMEOUT = "60";
               HINDSIGHT_API_RERANKER_SILICONFLOW_BASE_URL = models.rerankerUrl;
-              # 100 candidates for the reranker (default 300, docs recommend ~100):
-              # 32 was starving recall quality.
-              HINDSIGHT_API_RERANKER_MAX_CANDIDATES = "100";
+              # Hermes waits 3 s for the first recall of a session; 100 candidates take
+              # 3-5 s on the Oracle node's CPU. 32 was starving recall quality.
+              HINDSIGHT_API_RERANKER_MAX_CANDIDATES = "50";
               # Fail-open tail: if the reranker is down, recall degrades to RRF fusion
               # order instead of erroring (server seeds final scores from RRF rank).
               HINDSIGHT_API_RERANKER_1_PROVIDER = "rrf";
