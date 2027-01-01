@@ -5,7 +5,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: fc69062c0a3035ccec91ee1277cdda08952edd20
+    kubenix/hash: dac5c88ff7932b0d3bcca17bd8a6d6bd9c8537b7
   name: monitoring
 ---
 apiVersion: apps/v1
@@ -15,7 +15,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: fc69062c0a3035ccec91ee1277cdda08952edd20
+    kubenix/hash: dac5c88ff7932b0d3bcca17bd8a6d6bd9c8537b7
   name: home-tunnel
   namespace: apps
 spec:
@@ -57,7 +57,7 @@ spec:
             - -L
             - 0.0.0.0:1143:protonmail-bridge.apps.svc.cluster.local:143
             - hermes-agent@sandbox-nix
-          image: docker.io/nousresearch/hermes-agent:v1.1.2@sha256:9f8dd7b15c93167a77a9fc0b72eca822d1ff35c322f5cdd0381c3bb18ca3d312
+          image: docker.io/nousresearch/hermes-agent:v1.1.3@sha256:321d1f195d57d4662b7a3677216017ee38ca0fd461e5a01ac2ccb5cac0545527
           name: home-tunnel
           readinessProbe:
             periodSeconds: 10
@@ -96,7 +96,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: fc69062c0a3035ccec91ee1277cdda08952edd20
+    kubenix/hash: dac5c88ff7932b0d3bcca17bd8a6d6bd9c8537b7
   name: home-tunnel
   namespace: apps
 spec:
@@ -114,7 +114,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: fc69062c0a3035ccec91ee1277cdda08952edd20
+    kubenix/hash: dac5c88ff7932b0d3bcca17bd8a6d6bd9c8537b7
   name: loki
   namespace: monitoring
 spec:
@@ -128,7 +128,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: fc69062c0a3035ccec91ee1277cdda08952edd20
+    kubenix/hash: dac5c88ff7932b0d3bcca17bd8a6d6bd9c8537b7
   name: protonmail-bridge
   namespace: apps
 spec:
