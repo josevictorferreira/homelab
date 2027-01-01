@@ -36,7 +36,7 @@ in
               {
                 inherit name;
                 # Same image as the gateway, which ships ssh: nothing extra to pull.
-                image = "docker.io/nousresearch/hermes-agent:v1.1.2@sha256:9f8dd7b15c93167a77a9fc0b72eca822d1ff35c322f5cdd0381c3bb18ca3d312";
+                image = "docker.io/nousresearch/hermes-agent:v1.1.3@sha256:321d1f195d57d4662b7a3677216017ee38ca0fd461e5a01ac2ccb5cac0545527";
                 # Exits when the link drops; the kubelet restarts it.
                 command = [
                   "ssh"
