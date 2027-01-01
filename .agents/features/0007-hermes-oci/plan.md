@@ -29,6 +29,7 @@ Decided 2026-12-29: shared folders are two-way synced, sandbox-nix stays home, t
       The final rsync must leave these five folders alone.
 - [x] camofox and loki through the `home-tunnel` pod (ssh into sandbox-nix). Not on the LAN: subnet routers SNAT, so
       a source rule could not single out the Oracle node.
+      Camofox runs on Oracle itself since 2027-01-01; home keeps its own for Valoris.
 - [x] Read-only home kubeconfig for the kubectl cron jobs (mel, ted): account `hermes-agent-remote`, SOPS `hermes_home_kube_token`
 - [x] Image pins: digests in home modules were amd64-only; Oracle pins the index. After the cutover use the index for
       both, and pin index digests on every upgrade.

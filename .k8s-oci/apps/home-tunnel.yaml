@@ -5,7 +5,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: a1f2c347e64a6c15355d49b86f6e3f4b1bdd829a
+    kubenix/hash: fc69062c0a3035ccec91ee1277cdda08952edd20
   name: monitoring
 ---
 apiVersion: apps/v1
@@ -15,7 +15,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: a1f2c347e64a6c15355d49b86f6e3f4b1bdd829a
+    kubenix/hash: fc69062c0a3035ccec91ee1277cdda08952edd20
   name: home-tunnel
   namespace: apps
 spec:
@@ -51,8 +51,6 @@ spec:
             - -o
             - ConnectTimeout=10
             - -L
-            - 0.0.0.0:9377:camofox.apps.svc.cluster.local:9377
-            - -L
             - 0.0.0.0:3100:loki.monitoring.svc.cluster.local:3100
             - -L
             - 0.0.0.0:1025:protonmail-bridge.apps.svc.cluster.local:25
@@ -64,7 +62,7 @@ spec:
           readinessProbe:
             periodSeconds: 10
             tcpSocket:
-              port: 9377
+              port: 3100
           resources:
             limits:
               memory: 64Mi
@@ -98,25 +96,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: a1f2c347e64a6c15355d49b86f6e3f4b1bdd829a
-  name: camofox
-  namespace: apps
-spec:
-  ports:
-    - name: http
-      port: 9377
-      targetPort: 9377
-  selector:
-    app: home-tunnel
----
-apiVersion: v1
-kind: Service
-metadata:
-  annotations:
-    kubenix/k8s-version: "1.32"
-    kubenix/project-name: ze-homelab
-  labels:
-    kubenix/hash: a1f2c347e64a6c15355d49b86f6e3f4b1bdd829a
+    kubenix/hash: fc69062c0a3035ccec91ee1277cdda08952edd20
   name: home-tunnel
   namespace: apps
 spec:
@@ -134,7 +114,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: a1f2c347e64a6c15355d49b86f6e3f4b1bdd829a
+    kubenix/hash: fc69062c0a3035ccec91ee1277cdda08952edd20
   name: loki
   namespace: monitoring
 spec:
@@ -148,7 +128,7 @@ metadata:
     kubenix/k8s-version: "1.32"
     kubenix/project-name: ze-homelab
   labels:
-    kubenix/hash: a1f2c347e64a6c15355d49b86f6e3f4b1bdd829a
+    kubenix/hash: fc69062c0a3035ccec91ee1277cdda08952edd20
   name: protonmail-bridge
   namespace: apps
 spec:

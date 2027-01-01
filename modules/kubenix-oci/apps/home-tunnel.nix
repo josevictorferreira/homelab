@@ -1,7 +1,7 @@
 { homelab, ... }:
 
-# Camofox and Loki have no login and the Proton Mail bridge is cluster-internal,
-# so home does not publish them on the LAN.
+# Loki has no login and the Proton Mail bridge is cluster-internal, so home does
+# not publish them on the LAN.
 # Hermes reaches them here through an SSH tunnel into sandbox-nix, under the
 # same names as at home. Tailscale's subnet routers hide the client address,
 # so an address-based rule at home could not tell this node from other devices.
@@ -10,7 +10,6 @@ let
   namespace = homelab.kubernetes.namespaces.applications;
   labels.app = name;
 
-  camofoxPort = 9377;
   lokiPort = 3100;
   # The pod is not root, so the mail ports are unprivileged on this side.
   smtpPort = 1025;
@@ -62,8 +61,6 @@ in
                   "-o"
                   "ConnectTimeout=10"
                   "-L"
-                  "0.0.0.0:${toString camofoxPort}:camofox.apps.svc.cluster.local:${toString camofoxPort}"
-                  "-L"
                   "0.0.0.0:${toString lokiPort}:loki.monitoring.svc.cluster.local:${toString lokiPort}"
                   "-L"
                   "0.0.0.0:${toString smtpPort}:protonmail-bridge.apps.svc.cluster.local:25"
@@ -72,7 +69,7 @@ in
                   "hermes-agent@sandbox-nix"
                 ];
                 readinessProbe = {
-                  tcpSocket.port = camofoxPort;
+                  tcpSocket.port = lokiPort;
                   periodSeconds = 10;
                 };
                 resources = {
@@ -101,13 +98,6 @@ in
     };
 
     services = {
-      camofox = {
-        metadata = { name = "camofox"; inherit namespace; };
-        spec = {
-          selector = labels;
-          ports = [{ name = "http"; port = camofoxPort; targetPort = camofoxPort; }];
-        };
-      };
       protonmail-bridge = {
         metadata = { name = "protonmail-bridge"; inherit namespace; };
         spec = {
