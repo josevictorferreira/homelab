@@ -87,8 +87,11 @@ in
               HINDSIGHT_API_DECISION_MODEL_PROVIDER = "typesafe";
               HINDSIGHT_API_DECISION_MODEL_MODEL = "pplx-decider-flash";
               HINDSIGHT_API_DECISION_MODEL_BASE_URL = "http://${kubenix.lib.serviceHostFor "velox" namespace}:8080";
-              # The reranker ranks recall; the decision model keeps consolidation and reflect.
-              HINDSIGHT_API_RECALL_DECISION_MODEL_PROVIDER = "none";
+              # The decision model also ranks recall (better and faster than the reranker on
+              # our memories). It runs on a rate-limited free tier, so when it fails the
+              # reranker below takes over. The default timeout of 60 s would delay that.
+              HINDSIGHT_API_RECALL_DECISION_MODEL_FALLBACK = "true";
+              HINDSIGHT_API_DECISION_MODEL_TIMEOUT = "5";
               # Changing the embedding model needs `hindsight-admin reembed` first: the stored
               # vectors only match the model that wrote them.
               HINDSIGHT_API_EMBEDDINGS_PROVIDER = "openai";
